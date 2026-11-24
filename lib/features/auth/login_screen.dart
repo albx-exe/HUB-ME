@@ -50,8 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
         context.read<SessionProvider>().auth.isGoogleAvailable;
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.seaGradient),
+      body: NightBackdrop(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -65,14 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Center(child: HubLogo()),
                     const SizedBox(height: 24),
-                    Text(
-                      AppConstants.appName,
-                      textAlign: TextAlign.center,
-                      style: text.displaySmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    const Center(child: HubTitle(AppConstants.appName)),
                     const SizedBox(height: 8),
                     Text(
                       'Messina, vista da chi la vive.',

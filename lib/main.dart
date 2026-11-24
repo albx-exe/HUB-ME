@@ -122,11 +122,7 @@ class _SplashScreen extends StatelessWidget {
   const _SplashScreen();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(gradient: AppColors.seaGradient),
-          alignment: Alignment.center,
-          child: const HubLogo(),
-        ),
+  Widget build(BuildContext context) => const Scaffold(
+        body: NightBackdrop(child: Center(child: HubLogo())),
       );
 }

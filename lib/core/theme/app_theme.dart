@@ -12,9 +12,9 @@ abstract final class AppColors {
   static const outline = Color(0xFFE3E8EF);
 
   // Notte sullo Stretto.
-  static const nightBackground = Color(0xFF0A131F);
-  static const nightCard = Color(0xFF142233);
-  static const nightOutline = Color(0xFF27394E);
+  static const nightBackground = Color(0xFF05080D);
+  static const nightCard = Color(0xFF0C1219);
+  static const nightOutline = Color(0xFF303B49);
   static const nightInk = Color(0xFFEAF1F8);
   static const nightMuted = Color(0xFF9FB2C6);
   static const nightPrimary = Color(0xFF6FC7F2);
@@ -88,8 +88,26 @@ abstract final class AppTheme {
     final rounded =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
 
+    final isDark = scheme.brightness == Brightness.dark;
+    final base =
+        ThemeData(brightness: scheme.brightness, fontFamily: 'Manrope')
+            .textTheme;
+    TextStyle? title(TextStyle? style) =>
+        style?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w700);
+
     return ThemeData(
       colorScheme: scheme,
+      fontFamily: 'Manrope',
+      textTheme: base.copyWith(
+        displaySmall: title(base.displaySmall),
+        headlineMedium: title(base.headlineMedium),
+        headlineSmall: title(base.headlineSmall),
+        titleLarge: title(base.titleLarge),
+        titleMedium: title(base.titleMedium),
+      ).apply(
+        bodyColor: scheme.onSurface,
+        displayColor: scheme.onSurface,
+      ),
       scaffoldBackgroundColor: scheme.surface,
       // Effetto tocco senza shader: permette di eseguire i test ovunque.
       splashFactory: InkRipple.splashFactory,
@@ -102,11 +120,11 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: card,
         surfaceTintColor: Colors.transparent,
-        elevation: scheme.brightness == Brightness.dark ? 0 : 1.5,
+        elevation: isDark ? 0 : 1.5,
         shadowColor: Colors.black26,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
@@ -137,6 +155,9 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          // Blu pieno anche di notte, con testo bianco ben leggibile.
+          backgroundColor: isDark ? const Color(0xFF1766B5) : scheme.primary,
+          foregroundColor: Colors.white,
           minimumSize: const Size(64, 52),
           shape: rounded,
         ),

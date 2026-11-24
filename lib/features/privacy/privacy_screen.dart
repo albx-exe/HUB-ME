@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../providers/session_provider.dart';
+import '../../widgets/hub_logo.dart';
 
 /// Sfondo del dialog di consenso, mostrato subito dopo l'accesso.
 class PrivacyScreen extends StatefulWidget {
@@ -35,11 +36,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(gradient: AppColors.seaGradient),
-        ),
-      );
+  Widget build(BuildContext context) => const Scaffold(body: NightBackdrop());
 }
 
 class PrivacyChoice {
