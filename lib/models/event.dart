@@ -66,6 +66,7 @@ class Event {
     this.registrationUrl,
     this.interests = const {},
     this.reviews = const [],
+    this.isDemo = false,
   });
 
   final String id;
@@ -83,6 +84,9 @@ class Event {
   final String? registrationUrl;
   final Set<Interest> interests;
   final List<EventReview> reviews;
+
+  /// Evento inventato per la dimostrazione: la scheda deve dichiararlo.
+  final bool isDemo;
 
   /// Decide la scheda: "Passati" oppure "In programma" (anche in corso).
   bool isPastAt(DateTime now) => endDate.isBefore(now);
@@ -109,6 +113,7 @@ class Event {
       registrationUrl: readNullableString(json, 'registrationUrl'),
       interests: Interest.listFromJson(json, 'interests'),
       reviews: readList(json, 'reviews', EventReview.fromJson),
+      isDemo: readBool(json, 'isDemo'),
     );
   }
 
@@ -126,5 +131,6 @@ class Event {
         'registrationUrl': registrationUrl,
         'interests': Interest.listToJson(interests),
         'reviews': reviews.map((review) => review.toJson()).toList(),
+        'isDemo': isDemo,
       };
 }

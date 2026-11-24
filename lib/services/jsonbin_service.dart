@@ -1,0 +1,291 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/config/api_config.dart';
+import '../core/utils/json_utils.dart';
+import '../models/itinerary.dart';
+import '../models/post.dart';
+import '../models/user_account.dart';
+
+/// Errore con un messaggio già adatto all'utente.
+class JsonBinException implements Exception {
+  const JsonBinException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Indirizzi e chiave dei bin; sostituibile nei test.
+class JsonBinConfig {
+  const JsonBinConfig({required this.accessKey, required this.binIds});
+
+  /// Valori presi da env.json; null se incompleti (modalità demo locale).
+  static JsonBinConfig? fromEnvironment() => !ApiConfig.isJsonBinConfigured
+      ? null
+      : const JsonBinConfig(
+          accessKey: ApiConfig.jsonBinAccessKey,
+          binIds: {
+            'users': ApiConfig.usersBinId,
+            'posts': ApiConfig.postsBinId,
+            'itineraries': ApiConfig.itinerariesBinId,
+          },
+        );
+
+  final String accessKey;
+  final Map<String, String> binIds;
+}
+
+/// Database dell'app su JSONBin.io.
+///
+/// Un bin è un unico documento: ogni modifica lo rilegge, lo cambia e lo
+/// riscrive. Le scritture di questo telefono sono messe in coda; due telefoni
+/// nello stesso istante possono invece sovrascriversi, perché JSONBin non
+/// offre transazioni. È il limite principale del prototipo.
+///
+/// - Con le chiavi: si lavora in rete. Se la lettura fallisce si usa l'ultima
+///   copia locale; se fallisce la scrittura si segnala l'errore.
+/// - Senza chiavi: si lavora solo sul dispositivo (modalità demo).
+class JsonBinService {
+  JsonBinService({
+    http.Client? client,
+    JsonBinConfig? config,
+    bool useEnvironment = true,
+  })  : _client = client ?? http.Client(),
+        _config =
+            config ?? (useEnvironment ? JsonBinConfig.fromEnvironment() : null);
+
+  static const _timeout = Duration(seconds: 12);
+
+  final http.Client _client;
+  final JsonBinConfig? _config;
+  final Map<String, Future<void>> _queues = {};
+
+  bool get isLocalOnly => _config == null;
+
+  /// Vero se l'ultima lettura viene dalla copia locale per un problema di rete.
+  bool get isShowingCachedData => _isShowingCachedData;
+  bool _isShowingCachedData = false;
+
+  // --- Account -------------------------------------------------------------
+
+  Future<UserAccount?> fetchUser(String id) async {
+    for (final item in await _read('users')) {
+      if (item['id'] == id) return UserAccount.fromJson(item);
+    }
+    return null;
+  }
+
+  Future<void> saveUser(UserAccount user) => _upsert('users', user.toJson());
+
+  // --- Post e commenti -----------------------------------------------------
+
+  /// Dal più recente al più vecchio.
+  Future<List<Post>> fetchPosts() async =>
+      (await _read('posts')).map(Post.fromJson).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  Future<void> addPost(Post post) => _upsert('posts', post.toJson());
+
+  Future<void> addComment(String postId, Comment comment) => _updatePost(
+        postId,
+        (post) => post.copyWith(comments: [
+          ...post.comments.where((item) => item.id != comment.id),
+          comment,
+        ]),
+      );
+
+  Future<void> toggleLike(String postId, String userId) => _updatePost(
+        postId,
+        (post) => post.copyWith(
+          likedBy: post.likedBy.contains(userId)
+              ? post.likedBy.difference({userId})
+              : {...post.likedBy, userId},
+        ),
+      );
+
+  Future<void> _updatePost(String id, Post Function(Post) change) =>
+      _modify('posts', (items) {
+        final index = items.indexWhere((item) => item['id'] == id);
+        if (index < 0) {
+          throw const JsonBinException('Questo post non esiste più.');
+        }
+        items[index] = change(Post.fromJson(items[index])).toJson();
+      });
+
+  // --- Itinerari -----------------------------------------------------------
+
+  Future<List<Itinerary>> fetchItineraries(String ownerId) async =>
+      (await _read('itineraries'))
+          .where((item) => item['ownerId'] == ownerId)
+          .map(Itinerary.fromJson)
+          .toList()
+        ..sort((a, b) => a.startDate.compareTo(b.startDate));
+
+  Future<void> saveItinerary(Itinerary itinerary) =>
+      _upsert('itineraries', itinerary.toJson());
+
+  Future<void> deleteItinerary(String id) => _modify('itineraries',
+      (items) => items.removeWhere((item) => item['id'] == id));
+
+  // --- Privacy (GDPR) ------------------------------------------------------
+
+  /// Diritto alla cancellazione: elimina tutto ciò che riguarda l'utente.
+  Future<void> deleteUserData(String userId) async {
+    await _modify('itineraries',
+        (items) => items.removeWhere((item) => item['ownerId'] == userId));
+    await _modify('posts', (items) {
+      items.removeWhere((item) => item['authorId'] == userId);
+      for (var i = 0; i < items.length; i++) {
+        final post = Post.fromJson(items[i]);
+        items[i] = post
+            .copyWith(
+              likedBy: post.likedBy.difference({userId}),
+              comments: post.comments
+                  .where((comment) => comment.authorId != userId)
+                  .toList(),
+            )
+            .toJson();
+      }
+    });
+    await _modify(
+        'users', (items) => items.removeWhere((item) => item['id'] == userId));
+  }
+
+  // --- Operazioni di base --------------------------------------------------
+
+  Future<void> _upsert(String collection, JsonMap value) =>
+      _modify(collection, (items) {
+        final index = items.indexWhere((item) => item['id'] == value['id']);
+        if (index < 0) {
+          items.add(value);
+        } else {
+          items[index] = value;
+        }
+      });
+
+  Future<List<JsonMap>> _read(String collection) async {
+    final config = _config;
+    if (config == null) return _readLocal(collection);
+    try {
+      final items = await _readRemote(config, collection);
+      _isShowingCachedData = false;
+      await _writeLocal(collection, items);
+      return items;
+    } on JsonBinException {
+      if (!await _hasLocal(collection)) rethrow;
+      _isShowingCachedData = true;
+      return _readLocal(collection);
+    }
+  }
+
+  /// Accoda la modifica dopo le precedenti sulla stessa raccolta.
+  Future<void> _modify(
+      String collection, void Function(List<JsonMap>) change) {
+    final result = (_queues[collection] ?? Future<void>.value())
+        .then((_) => _modifyNow(collection, change));
+    // Un errore non deve bloccare le modifiche successive in coda.
+    _queues[collection] = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> _modifyNow(
+      String collection, void Function(List<JsonMap>) change) async {
+    final config = _config;
+    if (config == null) {
+      final items = await _readLocal(collection);
+      change(items);
+      return _writeLocal(collection, items);
+    }
+    // Mai partire dalla copia locale: cancellerebbe i dati degli altri.
+    final items = await _readRemote(config, collection);
+    change(items);
+    await _writeRemote(config, collection, items);
+    await _writeLocal(collection, items);
+  }
+
+  // --- Rete ----------------------------------------------------------------
+
+  Future<List<JsonMap>> _readRemote(
+      JsonBinConfig config, String collection) async {
+    final id = config.binIds[collection];
+    final response = await _send(() => _client.get(
+          Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id/latest'),
+          headers: {
+            'X-Access-Key': config.accessKey,
+            'X-Bin-Meta': 'false',
+          },
+        ));
+    Object? body;
+    try {
+      body = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      body = null;
+    }
+    // Se il bin non ha la forma attesa ci si ferma, per non sovrascriverlo.
+    if (body is! JsonMap || body[collection] is! List) {
+      throw const JsonBinException('Il database ha un formato inatteso.');
+    }
+    return readList(body, collection, (item) => item);
+  }
+
+  Future<void> _writeRemote(
+      JsonBinConfig config, String collection, List<JsonMap> items) async {
+    final id = config.binIds[collection];
+    await _send(() => _client.put(
+          Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id'),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Access-Key': config.accessKey,
+            'X-Bin-Versioning': 'false',
+          },
+          body: jsonEncode({collection: items}),
+        ));
+  }
+
+  Future<http.Response> _send(Future<http.Response> Function() call) async {
+    final http.Response response;
+    try {
+      response = await call().timeout(_timeout);
+    } on TimeoutException {
+      throw const JsonBinException('Il database non risponde. Riprova.');
+    } on Exception {
+      throw const JsonBinException('Connessione assente o instabile.');
+    }
+    if (response.statusCode == 200) return response;
+    throw JsonBinException(switch (response.statusCode) {
+      401 || 403 => 'Accesso al database negato o richieste esaurite.',
+      404 => 'Database non trovato: controlla gli ID dei bin.',
+      429 => 'Troppe richieste: attendi qualche secondo.',
+      _ => 'Errore del database (${response.statusCode}).',
+    });
+  }
+
+  // --- Copia sul dispositivo -----------------------------------------------
+
+  String _localKey(String collection) =>
+      isLocalOnly ? 'demo_$collection' : 'cache_$collection';
+
+  Future<bool> _hasLocal(String collection) async =>
+      (await SharedPreferences.getInstance())
+          .containsKey(_localKey(collection));
+
+  Future<List<JsonMap>> _readLocal(String collection) async {
+    final preferences = await SharedPreferences.getInstance();
+    final text = preferences.getString(_localKey(collection));
+    if (text == null) return [];
+    try {
+      return readList({'items': jsonDecode(text)}, 'items', (item) => item);
+    } on FormatException {
+      return [];
+    }
+  }
+
+  Future<void> _writeLocal(String collection, List<JsonMap> items) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_localKey(collection), jsonEncode(items));
+  }
+}

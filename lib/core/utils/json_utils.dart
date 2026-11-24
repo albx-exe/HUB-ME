@@ -69,3 +69,8 @@ LatLng? parseLatLng(JsonMap map) {
 
 JsonMap writeLatLng(LatLng point) =>
     {'lat': point.latitude, 'lng': point.longitude};
+
+double readDouble(JsonMap json, String key, [double fallback = 0]) {
+  final value = json[key];
+  return value is num && value.isFinite ? value.toDouble() : fallback;
+}

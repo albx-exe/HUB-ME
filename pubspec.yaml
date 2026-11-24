@@ -49,4 +49,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # La sezione "assets" si aggiunge nella fase 2, insieme ai dati iniziali.
+  assets:
+    - assets/data/

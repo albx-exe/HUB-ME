@@ -46,6 +46,8 @@ class AtmLine {
     required this.stopIds,
     required this.path,
     required this.headwayMinutes,
+    this.averageSpeedKmh = 18,
+    this.notice = '',
   });
 
   final String id;
@@ -61,13 +63,22 @@ class AtmLine {
   /// Minuti tra una corsa e la successiva.
   final int headwayMinutes;
 
+  /// Velocità media, soste comprese: serve al simulatore.
+  final double averageSpeedKmh;
+
+  /// Avviso da mostrare (es. servizio sospeso, orari indicativi).
+  final String notice;
+
   factory AtmLine.fromJson(JsonMap json) => AtmLine(
         id: readString(json, 'id'),
         name: readString(json, 'name'),
         type: AtmLineType.values.asNameMap()[json['type']] ?? AtmLineType.bus,
         stopIds: readStringList(json, 'stopIds'),
         path: readList(json, 'path', parseLatLng).nonNulls.toList(),
-        headwayMinutes: readInt(json, 'headwayMinutes', 20),
+        headwayMinutes: readInt(json, 'headwayMinutes', 20).clamp(1, 240),
+        averageSpeedKmh:
+            readDouble(json, 'averageSpeedKmh', 18).clamp(1.0, 100.0),
+        notice: readString(json, 'notice'),
       );
 
   JsonMap toJson() => {
@@ -77,6 +88,8 @@ class AtmLine {
         'stopIds': stopIds,
         'path': path.map(writeLatLng).toList(),
         'headwayMinutes': headwayMinutes,
+        'averageSpeedKmh': averageSpeedKmh,
+        'notice': notice,
       };
 }
 
@@ -111,6 +124,7 @@ class AtmTrip {
     required this.alightingStop,
     required this.walkingMeters,
     required this.estimatedArrival,
+    required this.finalWalkingMeters,
     required this.rideDuration,
     required this.isSimulated,
   });
@@ -121,6 +135,9 @@ class AtmTrip {
 
   /// Distanza a piedi fino alla fermata di salita.
   final double walkingMeters;
+
+  /// Distanza a piedi dalla fermata di discesa alla meta.
+  final double finalWalkingMeters;
 
   /// Arrivo stimato del mezzo alla fermata.
   final DateTime estimatedArrival;

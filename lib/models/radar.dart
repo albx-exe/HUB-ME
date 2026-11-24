@@ -55,6 +55,7 @@ class RadarState {
     this.heading,
     this.pitch,
     this.view = RadarView.radar,
+    this.mapBlend = 0,
     this.readings = const [],
   });
 
@@ -69,5 +70,8 @@ class RadarState {
   /// la corregge con l'accelerometro, per evitare la deriva.
   final double? pitch;
   final RadarView view;
+
+  /// 0 = radar, 1 = mappa: permette una dissolvenza continua.
+  final double mapBlend;
   final List<RadarReading> readings;
 }
