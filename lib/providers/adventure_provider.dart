@@ -11,7 +11,7 @@ import '../services/notification_service.dart';
 /// Tappa consigliata e il motivo, da mostrare all'utente.
 typedef Suggestion = ({ItineraryStop stop, String reason});
 
-/// "Programma Avventura": itinerari dell'utente e relativi promemoria.
+/// "Programma Avventura": itinerari dell'utente, promemoria e Ricordi.
 class AdventureProvider extends ChangeNotifier {
   AdventureProvider({required this.database, required this.notifications});
 
@@ -19,8 +19,16 @@ class AdventureProvider extends ChangeNotifier {
   final NotificationService notifications;
 
   String? _ownerId;
-  List<Itinerary> _itineraries = [];
-  List<Itinerary> get itineraries => _itineraries;
+  List<Itinerary> _all = [];
+
+  /// Avventure in programma, dalla più vicina.
+  List<Itinerary> get itineraries =>
+      _all.where((item) => !item.isMemory).toList();
+
+  /// Avventure concluse, dalla più recente.
+  List<Itinerary> get memories =>
+      _all.where((item) => item.isMemory).toList()
+        ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -28,12 +36,15 @@ class AdventureProvider extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
+  Itinerary? byId(String id) =>
+      _all.where((item) => item.id == id).firstOrNull;
+
   /// Chiamato a ogni cambio di sessione.
   void setUser(UserAccount? user) {
     if (user?.id == _ownerId) return;
     final hadUser = _ownerId != null;
     _ownerId = user?.id;
-    _itineraries = [];
+    _all = [];
     _error = null;
     if (hadUser) notifications.cancelAll();
   }
@@ -47,9 +58,9 @@ class AdventureProvider extends ChangeNotifier {
     try {
       final loaded = await database.fetchItineraries(owner);
       if (owner == _ownerId) {
-        _itineraries = loaded;
+        _all = loaded;
         // Ripristina i promemoria, per esempio su un telefono nuovo.
-        for (final itinerary in loaded) {
+        for (final itinerary in itineraries) {
           await notifications.schedule(itinerary, askPermission: false);
         }
       }
@@ -63,19 +74,14 @@ class AdventureProvider extends ChangeNotifier {
   /// Salva e programma il promemoria.
   Future<ReminderResult> save(Itinerary itinerary) async {
     await database.saveItinerary(itinerary);
-    _itineraries = [
-      ..._itineraries.where((item) => item.id != itinerary.id),
-      itinerary,
-    ]..sort((a, b) => a.startDate.compareTo(b.startDate));
-    notifyListeners();
+    _put(itinerary);
     return notifications.schedule(itinerary);
   }
 
   Future<void> delete(Itinerary itinerary) async {
     await database.deleteItinerary(itinerary.id);
     await notifications.cancel(itinerary);
-    _itineraries =
-        _itineraries.where((item) => item.id != itinerary.id).toList();
+    _all = _all.where((item) => item.id != itinerary.id).toList();
     notifyListeners();
   }
 
@@ -83,6 +89,50 @@ class AdventureProvider extends ChangeNotifier {
   Future<void> addStop(Itinerary itinerary, ItineraryStop stop) async {
     if (itinerary.stops.any((item) => item.refId == stop.refId)) return;
     await save(itinerary.copyWith(stops: [...itinerary.stops, stop]));
+  }
+
+  /// Spunta o toglie la spunta. Appare subito; se il salvataggio fallisce
+  /// torna com'era.
+  Future<void> setDone(String itineraryId, String refId, bool isDone) async {
+    final current = byId(itineraryId);
+    if (current == null) return;
+    _put(_withDone(current, refId, isDone));
+    try {
+      await database.saveItinerary(byId(itineraryId)!);
+    } on JsonBinException {
+      final latest = byId(itineraryId);
+      // Solo questa spunta: altre, nel frattempo, possono essere riuscite.
+      if (latest != null) _put(_withDone(latest, refId, !isDone));
+      rethrow;
+    }
+  }
+
+  /// Conclude l'avventura: nei Ricordi vanno le tappe fatte e, tra le altre,
+  /// solo quelle che l'utente ha scelto di tenere ([keepUndone]).
+  Future<void> complete(Itinerary itinerary, Set<String> keepUndone) async {
+    final memory = itinerary.copyWith(
+      stops: itinerary.stops
+          .where((stop) => stop.isDone || keepUndone.contains(stop.refId))
+          .toList(),
+      completedAt: DateTime.now(),
+    );
+    await database.saveItinerary(memory);
+    _put(memory);
+    await notifications.cancel(itinerary);
+  }
+
+  static Itinerary _withDone(Itinerary itinerary, String refId, bool isDone) =>
+      itinerary.copyWith(stops: [
+        for (final stop in itinerary.stops)
+          stop.refId == refId ? stop.copyWith(isDone: isDone) : stop,
+      ]);
+
+  void _put(Itinerary itinerary) {
+    _all = [
+      ..._all.where((item) => item.id != itinerary.id),
+      itinerary,
+    ]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    notifyListeners();
   }
 
   /// Tappe coerenti con gli interessi: prima quelle con più interessi in
@@ -101,8 +151,9 @@ class AdventureProvider extends ChangeNotifier {
     final scored = <(int, Suggestion)>[];
 
     void consider(String id, String title, StopType type,
-        Set<Interest> matching, String prefix) {
-      final common = matching.intersection(interests);
+        Set<Interest> topics, String text, String prefix) {
+      final common =
+          Interest.matching(user: interests, topics: topics, text: text);
       if (common.isEmpty || used.contains(id)) return;
       scored.add((
         common.length,
@@ -120,12 +171,24 @@ class AdventureProvider extends ChangeNotifier {
         continue;
       }
       final demo = event.isDemo ? 'demo, ' : '';
-      consider(event.id, event.title, StopType.event, event.interests,
-          'Evento ($demo${formatDay(event.startDate)}) · ');
+      consider(
+        event.id,
+        event.title,
+        StopType.event,
+        event.interests,
+        '${event.title} ${event.description}',
+        'Evento ($demo${event.startDate.day}/${event.startDate.month}) · ',
+      );
     }
     for (final place in places) {
       consider(
-          place.id, place.fullName, StopType.place, place.interests, '');
+        place.id,
+        place.fullName,
+        StopType.place,
+        place.interests,
+        '${place.name} ${place.overview} ${place.aliases.join(' ')}',
+        '',
+      );
     }
     // Ordinamento stabile: a parità restano prima gli eventi.
     final indexed = scored.indexed.toList()
@@ -135,6 +198,4 @@ class AdventureProvider extends ChangeNotifier {
       });
     return [for (final item in indexed.take(limit)) item.$2.$2];
   }
-
-  static String formatDay(DateTime date) => '${date.day}/${date.month}';
 }

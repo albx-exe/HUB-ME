@@ -189,7 +189,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
       if (nearest != null)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.pin_drop, color: AppColors.strait),
+          leading: Icon(Icons.pin_drop, color: context.accent),
           title: Text('Fermata più vicina: ${nearest.$1.name}'),
           subtitle: Text(formatDistance(nearest.$2)),
           trailing: IconButton(
@@ -256,9 +256,9 @@ class _TripCard extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 12, color: AppColors.messinaRed)),
                 if (trip.isSimulated)
-                  const Text('Orari simulati',
+                  Text('Orari simulati',
                       style:
-                          TextStyle(fontSize: 12, color: AppColors.muted)),
+                          TextStyle(fontSize: 12, color: context.muted)),
               ],
             ),
           ),

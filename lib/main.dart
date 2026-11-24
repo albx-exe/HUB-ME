@@ -11,6 +11,7 @@ import 'providers/adventure_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/feed_provider.dart';
 import 'providers/session_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/atm_mock_service.dart';
 import 'services/atm_service.dart';
 import 'services/auth_service.dart';
@@ -58,6 +59,7 @@ class HubMeApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: session),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(
           create: (_) =>
               FeedProvider(database: session.database, seed: seed),
@@ -76,14 +78,18 @@ class HubMeApp extends StatelessWidget {
         Provider.value(value: atm),
         Provider.value(value: groq),
       ],
-      child: MaterialApp(
+      child: Builder(
+        builder: (context) => MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: context.watch<ThemeProvider>().mode,
         locale: const Locale('it'),
         supportedLocales: const [Locale('it')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const _SessionGate(),
+        ),
       ),
     );
   }

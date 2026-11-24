@@ -12,7 +12,6 @@ Future<void> showCommentsSheet(BuildContext context, String postId) =>
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
       builder: (_) => _CommentsSheet(postId: postId),
     );
 
@@ -83,7 +82,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               trailing: Text(
                                 formatAge(comment.createdAt, DateTime.now()),
                                 style:
-                                    const TextStyle(color: AppColors.muted),
+                                    TextStyle(color: context.muted),
                               ),
                             ),
                         ],
@@ -109,7 +108,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                     IconButton(
                       tooltip: 'Invia',
                       onPressed: _isSending ? null : _send,
-                      icon: const Icon(Icons.send, color: AppColors.strait),
+                      icon: Icon(Icons.send, color: context.accent),
                     ),
                   ],
                 ),

@@ -251,7 +251,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               _suggestedByAi
                   ? 'Suggeriti dall’AI: tocca per aggiungerli'
                   : 'AI non disponibile: suggerimenti automatici',
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.muted),
             ),
           ],
           const SizedBox(height: 8),

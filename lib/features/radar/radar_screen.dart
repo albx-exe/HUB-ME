@@ -167,7 +167,6 @@ class _RadarScreenState extends State<RadarScreen>
     final navigate = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -345,8 +344,9 @@ class _RadarScreenState extends State<RadarScreen>
         children: [
           SegmentedButton<_ViewMode>(
             style: SegmentedButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: context.card,
               selectedBackgroundColor: AppColors.citrus,
+              selectedForegroundColor: AppColors.ink,
               visualDensity: VisualDensity.compact,
             ),
             showSelectedIcon: false,
@@ -380,7 +380,6 @@ class _RadarScreenState extends State<RadarScreen>
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
         builder: (context) => StatefulBuilder(
           builder: (context, refresh) {
             void change(VoidCallback action) {

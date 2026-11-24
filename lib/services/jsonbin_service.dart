@@ -70,6 +70,20 @@ class JsonBinService {
   bool get isShowingCachedData => _isShowingCachedData;
   bool _isShowingCachedData = false;
 
+  /// Verifica la lettura dei tre bin; null se funziona.
+  Future<String?> check() async {
+    final config = _config;
+    if (config == null) return 'Non configurato: dati solo sul telefono';
+    for (final collection in config.binIds.keys) {
+      try {
+        await _readRemote(config, collection);
+      } on JsonBinException catch (error) {
+        return '$collection: ${error.message}';
+      }
+    }
+    return null;
+  }
+
   // --- Account -------------------------------------------------------------
 
   Future<UserAccount?> fetchUser(String id) async {
@@ -79,7 +93,7 @@ class JsonBinService {
     return null;
   }
 
-  Future<void> saveUser(UserAccount user) => _upsert('users', user.toJson());
+  Future<void> saveUser(UserAccount user) => _upsert('users', user.toRemoteJson());
 
   // --- Post e commenti -----------------------------------------------------
 

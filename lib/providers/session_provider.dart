@@ -114,6 +114,9 @@ class SessionProvider extends ChangeNotifier {
     if (user == null) return false;
     _user = user.copyWith(interests: interests, onboardingCompleted: true);
     await _saveUserLocally();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(_privateKey(user),
+        Interest.listToJson(interests.where((item) => item.isPrivate)));
     final synced = await _sync();
     notifyListeners();
     return synced;
@@ -136,6 +139,7 @@ class SessionProvider extends ChangeNotifier {
     await preferences.remove(_privacyKey(user));
     await preferences.remove('${_privacyKey(user)}_date');
     await preferences.remove(_sensorsKey(user));
+    await preferences.remove(_privateKey(user));
     if (user.isDemo) await preferences.remove(_guestKey);
     await auth.signOut(user);
     await _closeSession();
@@ -144,6 +148,7 @@ class SessionProvider extends ChangeNotifier {
   // --- Supporto ------------------------------------------------------------
 
   String _privacyKey(UserAccount user) => 'privacy_${user.id}';
+  String _privateKey(UserAccount user) => 'private_interests_${user.id}';
   String _sensorsKey(UserAccount user) => 'sensors_${user.id}';
 
   Future<void> _closeSession() async {
@@ -172,7 +177,12 @@ class SessionProvider extends ChangeNotifier {
     try {
       final remote = await database.fetchUser(user.id);
       if (remote == null) return;
-      _user = remote;
+      // Gli interessi privati non stanno nel database: si riprendono da qui.
+      final preferences = await SharedPreferences.getInstance();
+      final private = Interest.listFromJson(
+          {'items': preferences.getStringList(_privateKey(user)) ?? []},
+          'items');
+      _user = remote.copyWith(interests: {...remote.interests, ...private});
       await _saveUserLocally();
     } on JsonBinException {
       // Senza rete si prosegue con l'onboarding.

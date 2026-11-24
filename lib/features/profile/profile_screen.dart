@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../providers/session_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../services/jsonbin_service.dart';
 import '../onboarding/onboarding_screen.dart';
+import 'services_screen.dart';
 
 /// Profilo: interessi, consensi, uscita e cancellazione dei dati.
 class ProfileScreen extends StatelessWidget {
@@ -78,7 +80,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(user.displayName, style: text.titleLarge),
                     Text(
                       user.isDemo ? 'Modalità Demo' : 'Account Google',
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: context.muted),
                     ),
                   ],
                 ),
@@ -124,7 +126,46 @@ class ProfileScreen extends StatelessWidget {
                       ? 'Dati solo su questo telefono'
                       : 'Dati salvati su JSONBin.io'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.network_check),
+                  title: const Text('Verifica servizi'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ServicesScreen(),
+                    ),
+                  ),
+                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Aspetto',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                          value: ThemeMode.system, label: Text('Auto')),
+                      ButtonSegment(
+                          value: ThemeMode.light, label: Text('Chiaro')),
+                      ButtonSegment(
+                          value: ThemeMode.dark, label: Text('Scuro')),
+                    ],
+                    selected: {context.watch<ThemeProvider>().mode},
+                    onSelectionChanged: (value) =>
+                        context.read<ThemeProvider>().setMode(value.first),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -140,7 +181,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton.icon(
             style: TextButton.styleFrom(
-                foregroundColor: AppColors.messinaRed),
+                foregroundColor: context.alert),
             onPressed: () => _delete(context),
             icon: const Icon(Icons.delete_outline),
             label: const Text('Cancella i miei dati'),

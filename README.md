@@ -50,14 +50,14 @@ push su `main`. L'APK si scarica da *Actions → esecuzione → Artifacts*.
 1. Crea su GitHub un repository **privato** e vuoto, e caricaci questa cartella
    come radice.
 2. La prima compilazione funziona anche senza segreti, in modalità demo.
-3. Crea una sola volta la chiave di firma e conservane una copia (per la password
-   usa solo lettere e numeri):
-   `keytool -genkeypair -keystore hubme.jks -alias hubme -keyalg RSA -keysize 2048 -validity 10000`
+3. Su Windows esegui `powershell -ExecutionPolicy Bypass -File tool\prepara_firma.ps1`:
+   crea la chiave di firma, mostra lo SHA-1 e copia il valore per GitHub.
 4. In *Settings → Secrets and variables → Actions* aggiungi:
    - `ENV_JSON`: il contenuto di `env.json`
    - `KEYSTORE_BASE64`: `hubme.jks` codificato in base64
    - `KEYSTORE_PASSWORD`: la password scelta
-5. Usa per Google lo SHA-1 di `keytool -list -v -keystore hubme.jks -alias hubme`.
+5. Usa per Google lo SHA-1 mostrato dallo script. Nell'app, *Profilo → Verifica
+   servizi* controlla JSONBin e Groq dal vivo.
 
 ## Comandi
 

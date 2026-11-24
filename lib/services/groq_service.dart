@@ -37,6 +37,24 @@ class GroqService {
   final String _model;
   final Map<String, AiResult<String>> _summaryCache = {};
 
+  /// Verifica la chiave e il modello; null se funziona.
+  Future<String?> check() async {
+    if (_apiKey.isEmpty) return 'Non configurato: suggerimenti locali';
+    try {
+      final response = await _client.get(
+        Uri.parse('${ApiConfig.groqBaseUrl}/models'),
+        headers: {'Authorization': 'Bearer $_apiKey'},
+      ).timeout(_timeout);
+      if (response.statusCode == 401) return 'Chiave non valida';
+      if (response.statusCode != 200) return 'Errore ${response.statusCode}';
+      final body = jsonDecode(utf8.decode(response.bodyBytes)) as JsonMap;
+      final models = readList(body, 'data', (item) => item['id']);
+      return models.contains(_model) ? null : 'Modello $_model non disponibile';
+    } catch (_) {
+      return 'Non raggiungibile';
+    }
+  }
+
   /// Hashtag senza "#", pronti da mostrare come suggerimenti.
   Future<AiResult<List<String>>> suggestHashtags({
     required String description,

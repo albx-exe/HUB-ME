@@ -38,10 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           AppConstants.appName,
           style:
-              TextStyle(color: AppColors.strait, fontWeight: FontWeight.w800),
+              TextStyle(color: context.accent, fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
           for (final (outlined, filled, label) in _sections)
             NavigationDestination(
               icon: Icon(outlined),
-              selectedIcon: Icon(filled, color: AppColors.strait),
+              selectedIcon: Icon(filled, color: context.accent),
               label: label,
             ),
         ],

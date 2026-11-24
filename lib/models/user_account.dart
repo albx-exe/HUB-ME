@@ -49,6 +49,13 @@ class UserAccount {
         'onboardingCompleted': onboardingCompleted,
       };
 
+  /// Versione per il database: senza gli interessi privati.
+  JsonMap toRemoteJson() => {
+        ...toJson(),
+        'interests':
+            Interest.listToJson(interests.where((item) => !item.isPrivate)),
+      };
+
   UserAccount copyWith({
     Set<Interest>? interests,
     bool? onboardingCompleted,

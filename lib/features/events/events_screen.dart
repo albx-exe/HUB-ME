@@ -75,7 +75,7 @@ class _EventsScreenState extends State<EventsScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               children: [
-                for (final interest in Interest.values)
+                for (final interest in catalog.eventInterests)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
@@ -150,7 +150,7 @@ class EventCard extends StatelessWidget {
                     ),
                     Text(
                       '${event.venue}, ${event.municipality}',
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: context.muted),
                     ),
                     const SizedBox(height: 4),
                     Wrap(

@@ -23,7 +23,6 @@ Future<void> addToAdventure(
   final choice = await showModalBottomSheet<Object>(
     context: context,
     showDragHandle: true,
-    backgroundColor: Colors.white,
     builder: (context) => SafeArea(
       child: ListView(
         shrinkWrap: true,

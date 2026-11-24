@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
 import 'hub_image.dart';
 
 /// Mappa OpenStreetMap con attribuzione, usata in tutta l'app.
@@ -52,6 +53,7 @@ class HubMap extends StatelessWidget {
               urlTemplate: AppConstants.osmTileUrl,
               userAgentPackageName: AppConstants.packageName,
               maxNativeZoom: 19,
+              tileBuilder: context.isDark ? darkModeTileBuilder : null,
             ),
           if (polylines.isNotEmpty) PolylineLayer(polylines: polylines),
           MarkerLayer(markers: markers),
@@ -66,7 +68,7 @@ class HubMap extends StatelessWidget {
                 color: Colors.white70,
                 padding: const EdgeInsets.all(3),
                 child: const Text(AppConstants.osmAttribution,
-                    style: TextStyle(fontSize: 11)),
+                    style: TextStyle(fontSize: 11, color: AppColors.ink)),
               ),
             ),
           ),

@@ -5,16 +5,17 @@ import '../../core/theme/app_theme.dart';
 import '../../models/interest.dart';
 import '../../providers/session_provider.dart';
 
-const interestIcons = {
-  Interest.gastronomia: Icons.restaurant,
-  Interest.cultura: Icons.account_balance,
-  Interest.mare: Icons.beach_access,
-  Interest.informatica: Icons.computer,
-  Interest.luoghiDiCulto: Icons.church,
-  Interest.movida: Icons.nightlife,
-  Interest.natura: Icons.park,
-  Interest.sport: Icons.directions_run,
-  Interest.musica: Icons.music_note,
+const _categoryIcons = {
+  InterestCategory.cultura: Icons.palette,
+  InterestCategory.tecnologia: Icons.memory,
+  InterestCategory.artigianato: Icons.handyman,
+  InterestCategory.gusto: Icons.restaurant,
+  InterestCategory.natura: Icons.beach_access,
+  InterestCategory.sport: Icons.directions_run,
+  InterestCategory.svago: Icons.music_note,
+  InterestCategory.societa: Icons.groups,
+  InterestCategory.spiritualita: Icons.self_improvement,
+  InterestCategory.personali: Icons.star,
 };
 
 /// Scelta degli interessi, al primo accesso o in modifica dal profilo.
@@ -31,7 +32,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final Set<Interest> _selected = {
     ...?context.read<SessionProvider>().user?.interests,
   };
+  final _search = TextEditingController();
   bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _toggle(Interest interest) => setState(() {
+        if (!_selected.remove(interest)) _selected.add(interest);
+      });
+
+  void _addCustom() {
+    final interest = Interest.custom(_search.text);
+    if (interest == null) return;
+    setState(() => _selected.add(interest));
+    _search.clear();
+  }
 
   Future<void> _save() async {
     setState(() => _isSaving = true);
@@ -52,6 +71,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final query = _search.text.trim().toLowerCase();
+    final customSelected =
+        _selected.where((interest) => interest.isCustom).toList();
+    List<Interest> inCategory(InterestCategory category) =>
+        (category == InterestCategory.personali
+                ? customSelected
+                : Interest.values
+                    .where((interest) => interest.category == category))
+            .where((interest) => interest.label.toLowerCase().contains(query))
+            .toList();
+    final isInCatalog = [...Interest.values, ...customSelected]
+        .any((interest) => interest.label.toLowerCase() == query);
+
     return Scaffold(
       appBar: widget.isEditing
           ? AppBar(title: const Text('I tuoi interessi'))
@@ -61,37 +93,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                 children: [
                   Text(
                     'Cosa ti piace?',
                     style: text.headlineMedium
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Text(
-                    'Scegli almeno un interesse: lo useremo per consigliarti '
-                    'luoghi ed eventi.',
-                    style: text.bodyLarge
-                        ?.copyWith(color: AppColors.muted),
+                    'Scegli almeno un interesse, oppure scrivine uno tuo.',
+                    style: TextStyle(color: context.muted),
                   ),
-                  const SizedBox(height: 24),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final interest in Interest.values)
-                        _InterestChip(
-                          interest: interest,
-                          isSelected: _selected.contains(interest),
-                          onTap: () => setState(() {
-                            if (!_selected.remove(interest)) {
-                              _selected.add(interest);
-                            }
-                          }),
-                        ),
-                    ],
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _search,
+                    maxLength: 30,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _addCustom(),
+                    decoration: const InputDecoration(
+                      hintText: 'Cerca o aggiungi un interesse',
+                      prefixIcon: Icon(Icons.search),
+                      counterText: '',
+                    ),
                   ),
+                  if (query.isNotEmpty && !isInCatalog)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: OutlinedButton.icon(
+                        onPressed: _addCustom,
+                        icon: const Icon(Icons.add),
+                        label: Text('Aggiungi “${_search.text.trim()}”',
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  for (final category in InterestCategory.values)
+                    if (inCategory(category) case final items
+                        when items.isNotEmpty)
+                      _CategorySection(
+                        category: category,
+                        items: items,
+                        selected: _selected,
+                        onToggle: _toggle,
+                      ),
                 ],
               ),
             ),
@@ -116,6 +160,62 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
+class _CategorySection extends StatelessWidget {
+  const _CategorySection({
+    required this.category,
+    required this.items,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  final InterestCategory category;
+  final List<Interest> items;
+  final Set<Interest> selected;
+  final ValueChanged<Interest> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPrivate = items.first.isPrivate;
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(_categoryIcons[category], size: 20, color: AppColors.sea),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(category.label,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+            ],
+          ),
+          if (isPrivate)
+            Text(
+              'Per la tua privacy questi restano solo su questo telefono.',
+              style: TextStyle(fontSize: 12, color: context.muted),
+            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final interest in items)
+                _InterestChip(
+                  interest: interest,
+                  isSelected: selected.contains(interest),
+                  onTap: () => onToggle(interest),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _InterestChip extends StatelessWidget {
   const _InterestChip({
     required this.interest,
@@ -128,20 +228,15 @@ class _InterestChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? Colors.white : AppColors.ink;
-    return FilterChip(
-      selected: isSelected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      avatar: Icon(interestIcons[interest], size: 20, color: color),
-      label: Text(interest.label),
-      labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-      backgroundColor: Colors.white,
-      selectedColor: AppColors.strait,
-      side: BorderSide(
-          color: isSelected ? AppColors.strait : AppColors.outline),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-    );
-  }
+  Widget build(BuildContext context) => FilterChip(
+        selected: isSelected,
+        showCheckmark: false,
+        onSelected: (_) => onTap(),
+        label: Text(interest.label),
+        labelStyle: TextStyle(
+          color: isSelected ? Colors.white : context.ink,
+          fontWeight: FontWeight.w600,
+        ),
+        selectedColor: AppColors.strait,
+      );
 }

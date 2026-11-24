@@ -21,18 +21,21 @@ class ItineraryEditorScreen extends StatefulWidget {
     this.itinerary,
     this.initialStops = const [],
     this.initialDate,
+    this.initialTitle,
   });
 
   final Itinerary? itinerary;
   final List<ItineraryStop> initialStops;
   final DateTime? initialDate;
+  final String? initialTitle;
 
   @override
   State<ItineraryEditorScreen> createState() => _ItineraryEditorScreenState();
 }
 
 class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
-  late final _title = TextEditingController(text: widget.itinerary?.title);
+  late final _title = TextEditingController(
+      text: widget.itinerary?.title ?? widget.initialTitle);
   late final List<ItineraryStop> _stops = [
     ...?widget.itinerary?.stops,
     ...widget.initialStops,
@@ -159,35 +162,6 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
     if (mounted) setState(() => _isSaving = false);
   }
 
-  Future<void> _delete(Itinerary itinerary) async {
-    final navigator = Navigator.of(context);
-    final adventure = context.read<AdventureProvider>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Eliminare il programma?'),
-        content: Text('“${itinerary.title}” e il suo promemoria.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annulla'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Elimina'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await adventure.delete(itinerary);
-      navigator.pop();
-    } on JsonBinException catch (error) {
-      _show(error.message);
-    }
-  }
-
   Future<void> _preview() async {
     final itinerary = _build();
     if (itinerary == null) return;
@@ -213,12 +187,6 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
             onPressed: _preview,
             icon: const Icon(Icons.notifications_active_outlined),
           ),
-          if (existing != null)
-            IconButton(
-              tooltip: 'Elimina programma',
-              onPressed: () => _delete(existing),
-              icon: const Icon(Icons.delete_outline),
-            ),
         ],
       ),
       body: ListView(
@@ -235,7 +203,7 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.date_range, color: AppColors.strait),
+            leading: Icon(Icons.date_range, color: context.accent),
             title: Text(formatRange(_start, _end)),
             subtitle: const Text('Promemoria 2 giorni prima'),
             trailing: TextButton(

@@ -35,6 +35,11 @@ class CatalogProvider extends ChangeNotifier {
   List<String> get eventMunicipalities =>
       {for (final event in _events) event.municipality}.toList()..sort();
 
+  /// Argomenti presenti tra gli eventi, per il filtro.
+  List<Interest> get eventInterests =>
+      {for (final event in _events) ...event.interests}.toList()
+        ..sort((a, b) => a.label.compareTo(b.label));
+
   /// [municipality] null = tutta la provincia; [interests] vuoto = tutti.
   List<Event> filterEvents({
     required bool past,

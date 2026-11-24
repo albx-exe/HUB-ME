@@ -34,12 +34,6 @@ class _PlacesScreenState extends State<PlacesScreen> {
             decoration: InputDecoration(
               hintText: 'Cerca un luogo o un comune',
               prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
-              ),
             ),
           ),
         ),

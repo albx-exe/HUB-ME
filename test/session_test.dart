@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -42,6 +43,8 @@ void main() {
     expect(find.text('Cosa ti piace?'), findsOneWidget);
     await tapText(tester, 'Inizia a esplorare');
     expect(session.step, SessionStep.onboarding);
+    await tester.scrollUntilVisible(find.text('Mare'), 200,
+        scrollable: find.byType(Scrollable).first);
     await tapText(tester, 'Mare');
     await tapText(tester, 'Inizia a esplorare');
 

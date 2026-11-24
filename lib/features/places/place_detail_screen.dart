@@ -54,7 +54,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: Text(credit,
                   style:
-                      const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      TextStyle(fontSize: 11, color: context.muted)),
             ),
           Padding(
             padding: const EdgeInsets.all(20),
@@ -65,7 +65,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                     style: text.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w800)),
                 Text('${place.address}, ${place.municipality}',
-                    style: const TextStyle(color: AppColors.muted)),
+                    style: TextStyle(color: context.muted)),
                 const SizedBox(height: 16),
                 Text(place.overview, style: text.bodyLarge),
                 const SizedBox(height: 20),
@@ -132,7 +132,7 @@ class _SummaryBox extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.auto_awesome, color: AppColors.strait),
+                    Icon(Icons.auto_awesome, color: context.accent),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text('Sintesi della Community',
@@ -151,9 +151,9 @@ class _SummaryBox extends StatelessWidget {
                   Text(result.value),
                   if (result.isAi) ...[
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Generata dall’AI dai post degli utenti: può sbagliare.',
-                      style: TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, color: context.muted),
                     ),
                   ],
                 ] else

@@ -64,7 +64,7 @@ class _PrivacyDialogState extends State<PrivacyDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      icon: const Icon(Icons.shield_outlined, color: AppColors.strait),
+      icon: Icon(Icons.shield_outlined, color: context.accent),
       title: const Text('La tua privacy'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -73,7 +73,8 @@ class _PrivacyDialogState extends State<PrivacyDialog> {
           const _Point(
             icon: Icons.cloud_outlined,
             text: 'Su JSONBin.io salviamo nome, foto del profilo, interessi, '
-                'post, commenti e itinerari. L’email non viene salvata.',
+                'post, commenti e itinerari. L’email non viene salvata; gli '
+                'interessi religiosi o scritti da te restano sul telefono.',
           ),
           const _Point(
             icon: Icons.public,

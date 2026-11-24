@@ -99,7 +99,7 @@ class _PostCardState extends State<PostCard> {
                 : Text(placeName, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: Text(
               formatAge(post.createdAt, DateTime.now()),
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.muted),
             ),
           ),
           GestureDetector(
@@ -155,7 +155,7 @@ class _PostCardState extends State<PostCard> {
                   child: Icon(
                     isLiked ? Icons.favorite : Icons.favorite_border,
                     key: ValueKey(isLiked),
-                    color: isLiked ? AppColors.messinaRed : AppColors.ink,
+                    color: isLiked ? AppColors.messinaRed : context.ink,
                   ),
                 ),
               ),
@@ -185,8 +185,8 @@ class _PostCardState extends State<PostCard> {
                   const SizedBox(height: 6),
                   Text(
                     post.hashtags.map((tag) => '#$tag').join(' '),
-                    style: const TextStyle(
-                      color: AppColors.strait,
+                    style: TextStyle(
+                      color: context.accent,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
