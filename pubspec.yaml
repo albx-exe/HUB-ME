@@ -1,0 +1,52 @@
+name: hub_me
+description: "Hub-ME: social turistico georeferenziato di Messina e provincia."
+publish_to: 'none'
+version: 1.0.0+1
+
+# Versioni lette da pub.dev il 24/11/2026 e scelte per Flutter 3.50.1 stable.
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Interfaccia ---
+  # Da Flutter 3.47 Material 3 vive in questo pacchetto: si importa
+  # material_ui al posto di flutter/material.dart (ora deprecato).
+  material_ui: ^1.11.1
+  cached_network_image: ^4.0.7 # Cache delle foto del feed
+  intl: ^0.20.3                # Formattazione date in italiano
+  provider: ^6.1.5             # Gestione dello stato
+
+  # --- Accesso e dati ---
+  google_sign_in: ^7.2.0
+  http: ^1.6.0                 # REST verso JSONBin.io e Groq
+  shared_preferences: ^2.5.6   # Consenso privacy e sessione sul dispositivo
+  uuid: ^4.6.0
+
+  # --- Mappe e sensori ---
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  geolocator: ^14.1.2          # GPS
+  flutter_compass: ^0.8.1      # Bussola
+  sensors_plus: ^7.1.1         # Giroscopio e accelerometro
+
+  # --- Notifiche ---
+  # Versione esatta: la serie 23 viene aggiornata ogni pochi giorni.
+  flutter_local_notifications: 23.0.3
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+
+  # --- Link esterni (iscrizione agli eventi) ---
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # La sezione "assets" si aggiunge nella fase 2, insieme ai dati iniziali.

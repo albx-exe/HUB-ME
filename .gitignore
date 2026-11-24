@@ -1,0 +1,21 @@
+# Chiavi API: non vanno mai su Git
+env.json
+
+# Firma Android
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# IDE
+.idea/
+*.iml

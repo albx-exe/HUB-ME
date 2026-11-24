@@ -1,0 +1,81 @@
+# Analizza, testa e compila l'APK a ogni push su main, o a mano dalla scheda
+# "Actions". L'APK si scarica dagli Artifacts della singola esecuzione.
+name: APK Hub-ME
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Il workflow può solo leggere il repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installa Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Dipendenze
+        run: |
+          flutter --suppress-analytics --version
+          flutter pub get --enforce-lockfile
+
+      - name: Analisi e test
+        run: |
+          flutter analyze
+          flutter test
+
+      # I segreti passano da variabili d'ambiente e non compaiono nei log.
+      - name: Chiavi e firma
+        env:
+          ENV_JSON: ${{ secrets.ENV_JSON }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$ENV_JSON" ]; then
+            printf '%s' "$ENV_JSON" > env.json
+          else
+            echo "::warning::ENV_JSON assente: APK in sola modalità demo."
+            cp env.example.json env.json
+          fi
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/hubme.jks
+            printf 'storeFile=hubme.jks\nkeyAlias=hubme\npassword=%s\n' "$KEYSTORE_PASSWORD" > android/key.properties
+          else
+            echo "::warning::Firma fissa assente: Google Sign-In non funzionerà."
+          fi
+
+      - name: Compila l'APK
+        run: flutter build apk --release --dart-define-from-file=env.json
+
+      # L'APK contiene le chiavi: tenere privato il repository.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hub-me-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Rimuovi i segreti
+        if: always()
+        run: rm -f env.json android/hubme.jks android/key.properties
