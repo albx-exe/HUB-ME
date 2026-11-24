@@ -87,8 +87,9 @@ class _PrivacyDialogState extends State<PrivacyDialog> {
           ),
           const _Point(
             icon: Icons.map_outlined,
-            text: 'Le mappe arrivano da OpenStreetMap, che riceve l’area '
-                'visualizzata e il tuo indirizzo IP.',
+            text: 'Mappe e foto arrivano da OpenStreetMap, Wikimedia e dai siti '
+                'indicati nei post, che ricevono il tuo indirizzo IP e, per '
+                'le mappe, l’area visualizzata.',
           ),
           const _Point(
             icon: Icons.delete_outline,

@@ -67,30 +67,40 @@ class SensorRadarService extends ChangeNotifier {
   }
 
   /// Avvia i sensori. Senza consenso privacy non si attiva nulla.
-  Future<RadarStartResult> start({required bool privacyConsent}) async {
+  ///
+  /// [demoPosition]: per le prove fuori Messina sostituisce il GPS, che in
+  /// questo caso non viene acceso. Bussola e giroscopio restano reali.
+  Future<RadarStartResult> start({
+    required bool privacyConsent,
+    LatLng? demoPosition,
+  }) async {
     if (!privacyConsent) return RadarStartResult.privacyConsentMissing;
     if (isRunning) return RadarStartResult.started;
     final session = ++_session;
 
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      return RadarStartResult.locationServiceOff;
-    }
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (session != _session) return RadarStartResult.cancelled;
-    if (permission == LocationPermission.deniedForever) {
-      return RadarStartResult.permissionDeniedForever;
-    }
-    if (permission == LocationPermission.denied) {
-      return RadarStartResult.permissionDenied;
+    if (demoPosition == null) {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        return RadarStartResult.locationServiceOff;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (session != _session) return RadarStartResult.cancelled;
+      if (permission == LocationPermission.deniedForever) {
+        return RadarStartResult.permissionDeniedForever;
+      }
+      if (permission == LocationPermission.denied) {
+        return RadarStartResult.permissionDenied;
+      }
     }
 
     _clock
       ..reset()
       ..start();
-    _listenToGps();
+    _position = demoPosition;
+    _hasChanged = true;
+    if (demoPosition == null) _listenToGps();
     _listenToCompass();
     _listenToTilt();
     // I sensori emettono molti valori: lo schermo si aggiorna a circa 16 Hz.

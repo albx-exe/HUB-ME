@@ -90,30 +90,39 @@ class JsonBinService {
 
   Future<void> addPost(Post post) => _upsert('posts', post.toJson());
 
-  Future<void> addComment(String postId, Comment comment) => _updatePost(
+  /// [seed]: post dimostrativo da creare se non è ancora nel database.
+  Future<void> addComment(String postId, Comment comment, {Post? seed}) =>
+      _updatePost(
         postId,
         (post) => post.copyWith(comments: [
           ...post.comments.where((item) => item.id != comment.id),
           comment,
         ]),
+        seed,
       );
 
-  Future<void> toggleLike(String postId, String userId) => _updatePost(
+  Future<void> toggleLike(String postId, String userId, {Post? seed}) =>
+      _updatePost(
         postId,
         (post) => post.copyWith(
           likedBy: post.likedBy.contains(userId)
               ? post.likedBy.difference({userId})
               : {...post.likedBy, userId},
         ),
+        seed,
       );
 
-  Future<void> _updatePost(String id, Post Function(Post) change) =>
+  Future<void> _updatePost(
+          String id, Post Function(Post) change, Post? seed) =>
       _modify('posts', (items) {
         final index = items.indexWhere((item) => item['id'] == id);
-        if (index < 0) {
+        if (index >= 0) {
+          items[index] = change(Post.fromJson(items[index])).toJson();
+        } else if (seed != null) {
+          items.add(change(seed).toJson());
+        } else {
           throw const JsonBinException('Questo post non esiste più.');
         }
-        items[index] = change(Post.fromJson(items[index])).toJson();
       });
 
   // --- Itinerari -----------------------------------------------------------

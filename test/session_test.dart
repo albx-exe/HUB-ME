@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hub_me/main.dart';
 import 'package:hub_me/models/interest.dart';
 import 'package:hub_me/providers/session_provider.dart';
 import 'package:hub_me/services/auth_service.dart';
 import 'package:hub_me/services/jsonbin_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'test_support.dart';
 
 void main() {
   late JsonBinService database;
@@ -20,22 +20,9 @@ void main() {
   });
 
   Future<SessionProvider> start(WidgetTester tester) async {
-    // Telefono piccolo: fa emergere i testi che escono dallo schermo.
-    tester.view.physicalSize = const Size(360, 720);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final session = newSession();
-    await tester.pumpWidget(HubMeApp(session: session));
-    await session.restore();
-    await tester.pumpAndSettle();
+    await startApp(tester, session);
     return session;
-  }
-
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.ensureVisible(find.text(text));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(text));
-    await tester.pumpAndSettle();
   }
 
   testWidgets('percorso completo: demo, privacy, interessi, home',

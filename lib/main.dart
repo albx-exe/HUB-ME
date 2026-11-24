@@ -7,9 +7,14 @@ import 'features/auth/login_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/privacy/privacy_screen.dart';
+import 'providers/feed_provider.dart';
 import 'providers/session_provider.dart';
+import 'services/atm_mock_service.dart';
+import 'services/atm_service.dart';
 import 'services/auth_service.dart';
+import 'services/groq_service.dart';
 import 'services/jsonbin_service.dart';
+import 'services/seed_data_service.dart';
 import 'widgets/hub_logo.dart';
 
 void main() {
@@ -18,19 +23,43 @@ void main() {
     auth: AuthService(),
     database: JsonBinService(),
   );
-  runApp(HubMeApp(session: session));
+  runApp(HubMeApp(
+    session: session,
+    seed: SeedDataService(),
+    // Per usare le vere API ATM basta cambiare questa riga.
+    atm: AtmMockService(),
+    groq: GroqService(),
+  ));
   session.restore();
 }
 
 class HubMeApp extends StatelessWidget {
-  const HubMeApp({super.key, required this.session});
+  const HubMeApp({
+    super.key,
+    required this.session,
+    required this.seed,
+    required this.atm,
+    required this.groq,
+  });
 
   final SessionProvider session;
+  final SeedDataService seed;
+  final AtmService atm;
+  final GroqService groq;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: session,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: session),
+        ChangeNotifierProvider(
+          create: (_) =>
+              FeedProvider(database: session.database, seed: seed),
+        ),
+        Provider.value(value: seed),
+        Provider.value(value: atm),
+        Provider.value(value: groq),
+      ],
       child: MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,

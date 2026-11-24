@@ -45,6 +45,7 @@ class Post {
     required this.imageRef,
     required this.description,
     required this.createdAt,
+    this.imageCredit,
     this.authorPhotoUrl,
     this.placeId,
     this.placeName,
@@ -61,6 +62,9 @@ class Post {
 
   /// URL https oppure percorso di un asset locale.
   final String imageRef;
+
+  /// Autore e licenza della foto, da mostrare.
+  final String? imageCredit;
   final String description;
   final DateTime createdAt;
 
@@ -84,6 +88,7 @@ class Post {
         authorName: readString(json, 'authorName', 'Utente'),
         authorPhotoUrl: readNullableString(json, 'authorPhotoUrl'),
         imageRef: readString(json, 'imageRef'),
+        imageCredit: readNullableString(json, 'imageCredit'),
         description: readString(json, 'description'),
         createdAt: readDate(json, 'createdAt'),
         placeId: readNullableString(json, 'placeId'),
@@ -102,6 +107,7 @@ class Post {
       'authorName': authorName,
       'authorPhotoUrl': authorPhotoUrl,
       'imageRef': imageRef,
+      'imageCredit': imageCredit,
       'description': description,
       'createdAt': writeDate(createdAt),
       'placeId': placeId,
@@ -119,6 +125,7 @@ class Post {
         authorName: authorName,
         authorPhotoUrl: authorPhotoUrl,
         imageRef: imageRef,
+        imageCredit: imageCredit,
         description: description,
         createdAt: createdAt,
         placeId: placeId,

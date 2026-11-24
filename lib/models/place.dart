@@ -17,6 +17,7 @@ class Place {
     required this.position,
     this.address = '',
     this.imageRef,
+    this.imageCredit,
     this.interests = const {},
     this.aliases = const [],
   });
@@ -34,6 +35,9 @@ class Place {
 
   /// URL https oppure percorso di un asset locale.
   final String? imageRef;
+
+  /// Autore e licenza della foto, da mostrare.
+  final String? imageCredit;
   final Set<Interest> interests;
 
   /// Nomi alternativi per l'autocompletamento.
@@ -58,6 +62,7 @@ class Place {
         position: readLatLng(json, 'position') ?? AppConstants.messinaCenter,
         address: readString(json, 'address'),
         imageRef: readNullableString(json, 'imageRef'),
+        imageCredit: readNullableString(json, 'imageCredit'),
         interests: Interest.listFromJson(json, 'interests'),
         aliases: readStringList(json, 'aliases'),
       );
@@ -70,6 +75,7 @@ class Place {
         'position': writeLatLng(position),
         'address': address,
         'imageRef': imageRef,
+        'imageCredit': imageCredit,
         'interests': Interest.listToJson(interests),
         'aliases': aliases,
       };
