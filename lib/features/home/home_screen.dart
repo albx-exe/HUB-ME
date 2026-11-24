@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../adventure/adventure_screen.dart';
+import '../events/events_screen.dart';
 import '../feed/create_post_screen.dart';
 import '../feed/feed_screen.dart';
+import '../places/places_screen.dart';
 import '../profile/profile_screen.dart';
 import '../radar/radar_screen.dart';
 
@@ -33,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final (_, icon, name) = _sections[_index];
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -58,8 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
       // spengono.
       body: switch (_index) {
         0 => const FeedScreen(),
+        1 => const EventsScreen(),
         2 => const RadarScreen(),
-        _ => _ComingSoon(icon: icon, name: name),
+        3 => const PlacesScreen(),
+        _ => const AdventureScreen(),
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -75,24 +79,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.icon, required this.name});
-
-  final IconData icon;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 64, color: AppColors.sea),
-            const SizedBox(height: 16),
-            Text(name, style: Theme.of(context).textTheme.headlineSmall),
-            const Text('In arrivo nella fase 5'),
-          ],
-        ),
-      );
 }

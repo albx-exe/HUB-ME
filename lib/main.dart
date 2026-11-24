@@ -7,6 +7,8 @@ import 'features/auth/login_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/privacy/privacy_screen.dart';
+import 'providers/adventure_provider.dart';
+import 'providers/catalog_provider.dart';
 import 'providers/feed_provider.dart';
 import 'providers/session_provider.dart';
 import 'services/atm_mock_service.dart';
@@ -14,6 +16,7 @@ import 'services/atm_service.dart';
 import 'services/auth_service.dart';
 import 'services/groq_service.dart';
 import 'services/jsonbin_service.dart';
+import 'services/notification_service.dart';
 import 'services/seed_data_service.dart';
 import 'widgets/hub_logo.dart';
 
@@ -29,6 +32,7 @@ void main() {
     // Per usare le vere API ATM basta cambiare questa riga.
     atm: AtmMockService(),
     groq: GroqService(),
+    notifications: NotificationService(),
   ));
   session.restore();
 }
@@ -40,12 +44,14 @@ class HubMeApp extends StatelessWidget {
     required this.seed,
     required this.atm,
     required this.groq,
+    required this.notifications,
   });
 
   final SessionProvider session;
   final SeedDataService seed;
   final AtmService atm;
   final GroqService groq;
+  final NotificationService notifications;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,16 @@ class HubMeApp extends StatelessWidget {
           create: (_) =>
               FeedProvider(database: session.database, seed: seed),
         ),
+        ChangeNotifierProvider(create: (_) => CatalogProvider(seed)),
+        // Segue la sessione: uscendo, itinerari e promemoria spariscono.
+        ChangeNotifierProxyProvider<SessionProvider, AdventureProvider>(
+          lazy: false,
+          create: (_) => AdventureProvider(
+            database: session.database,
+            notifications: notifications,
+          ),
+          update: (_, session, adventure) => adventure!..setUser(session.user),
+        ),
         Provider.value(value: seed),
         Provider.value(value: atm),
         Provider.value(value: groq),
@@ -64,6 +80,9 @@ class HubMeApp extends StatelessWidget {
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const _SessionGate(),
       ),
     );

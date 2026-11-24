@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_me/main.dart';
+import 'package:hub_me/models/itinerary.dart';
 import 'package:hub_me/providers/session_provider.dart';
 import 'package:hub_me/services/atm_mock_service.dart';
 import 'package:hub_me/services/groq_service.dart';
+import 'package:hub_me/services/notification_service.dart';
 import 'package:hub_me/services/seed_data_service.dart';
 import 'package:hub_me/widgets/hub_image.dart';
 
@@ -16,8 +18,34 @@ class DiskBundle extends CachingAssetBundle {
       ByteData.sublistView(File(key).readAsBytesSync());
 }
 
+/// Registra i promemoria invece di usare Android.
+class FakeNotifications extends NotificationService {
+  final Map<int, Itinerary> scheduled = {};
+
+  @override
+  Future<ReminderResult> schedule(Itinerary itinerary,
+      {bool askPermission = true}) async {
+    if (!itinerary.canScheduleReminder(DateTime.now())) {
+      return ReminderResult.tooLate;
+    }
+    scheduled[itinerary.notificationId] = itinerary;
+    return ReminderResult.scheduled;
+  }
+
+  @override
+  Future<void> cancel(Itinerary itinerary) async =>
+      scheduled.remove(itinerary.notificationId);
+
+  @override
+  Future<void> cancelAll() async => scheduled.clear();
+}
+
 /// Avvia l'app su un telefono piccolo, che fa emergere i testi troppo lunghi.
-Future<void> startApp(WidgetTester tester, SessionProvider session) async {
+Future<void> startApp(
+  WidgetTester tester,
+  SessionProvider session, {
+  FakeNotifications? notifications,
+}) async {
   HubImage.networkEnabled = false;
   tester.view.physicalSize = const Size(360, 720);
   tester.view.devicePixelRatio = 1;
@@ -28,6 +56,7 @@ Future<void> startApp(WidgetTester tester, SessionProvider session) async {
     seed: SeedDataService(bundle: bundle),
     atm: AtmMockService(bundle: bundle),
     groq: GroqService(apiKey: ''),
+    notifications: notifications ?? FakeNotifications(),
   ));
   await session.restore();
   await tester.pumpAndSettle();

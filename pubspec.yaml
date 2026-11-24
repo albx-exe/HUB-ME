@@ -17,7 +17,6 @@ dependencies:
   # material_ui al posto di flutter/material.dart (ora deprecato).
   material_ui: ^1.11.1
   cached_network_image: ^4.0.7 # Cache delle foto del feed
-  intl: ^0.20.3                # Formattazione date in italiano
   provider: ^6.1.5             # Gestione dello stato
 
   # --- Accesso e dati ---
