@@ -29,11 +29,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Conserva le dipendenze Gradle: le compilazioni successive sono
+          # più rapide.
+          cache: gradle
 
       - name: Installa Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Cache dei pacchetti Dart
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ hashFiles('pubspec.lock') }}
 
       - name: Dipendenze
         run: |
