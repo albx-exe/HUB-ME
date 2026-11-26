@@ -101,7 +101,7 @@ void main() {
     expect(find.textContaining('posizione demo'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Orari simulati').first, 100,
         scrollable: find.byType(Scrollable).last);
-    final line = find.textContaining('durata').first;
+    final line = find.textContaining('min di viaggio').first;
     await tester.ensureVisible(line);
     await tester.pumpAndSettle();
     await tester.tap(line);
@@ -130,7 +130,7 @@ void main() {
     await tapText(tester, 'Salva programma');
 
     final saved =
-        (await database.fetchItineraries(session.user!.id)).single;
+        (await session.demoDatabase.fetchItineraries(session.user!.id)).single;
     expect(saved.title, 'Weekend');
     expect(saved.stops.single.isSuggested, isTrue);
     expect(notifications.scheduled.keys, [saved.notificationId]);
@@ -142,12 +142,12 @@ void main() {
     await tester.tap(find.byType(CheckboxListTile));
     await tester.pumpAndSettle();
     expect(
-        (await database.fetchItineraries(session.user!.id)).single.doneCount,
+        (await session.demoDatabase.fetchItineraries(session.user!.id)).single.doneCount,
         1);
     await tester.tap(find.byTooltip('Elimina programma'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Elimina');
-    expect(await database.fetchItineraries(session.user!.id), isEmpty);
+    expect(await session.demoDatabase.fetchItineraries(session.user!.id), isEmpty);
     expect(notifications.scheduled, isEmpty);
   });
 
@@ -177,7 +177,7 @@ void main() {
   testWidgets('ricordi: fatte, mancate tenute con la X e da rifare',
       (tester) async {
     final notifications = FakeNotifications();
-    await database.saveItinerary(adventure());
+    await session.demoDatabase.saveItinerary(adventure());
     await startApp(tester, session, notifications: notifications);
     await tapText(tester, 'Avventura');
     expect(notifications.scheduled, isNotEmpty);
@@ -192,7 +192,7 @@ void main() {
     expect(find.text('Scartata C'), findsNothing);
     expect(notifications.scheduled, isEmpty);
     final memory =
-        (await database.fetchItineraries(session.user!.id)).single;
+        (await session.demoDatabase.fetchItineraries(session.user!.id)).single;
     expect(memory.isMemory, isTrue);
     expect(memory.stops.map((stop) => stop.refId), ['a', 'b']);
 
@@ -239,7 +239,7 @@ void main() {
         Interest.values.firstWhere((item) => item.name == 'cristianesimo');
     await session.saveInterests({Interest.mare, faith, custom});
     expect(session.user!.interests, contains(faith));
-    expect((await database.fetchUser(session.user!.id))!.interests,
+    expect((await session.demoDatabase.fetchUser(session.user!.id))!.interests,
         {Interest.mare});
   });
 
@@ -269,7 +269,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
-    for (final name in ['Eventi', 'Radar', 'Posti', 'Avventura', 'Feed']) {
+    for (final name in ['Eventi', 'Posti', 'Avventura', 'Feed']) {
       await tapText(tester, name);
     }
   });

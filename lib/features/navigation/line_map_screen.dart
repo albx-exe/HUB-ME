@@ -58,8 +58,10 @@ class _LineMapScreenState extends State<LineMapScreen> {
                       polylines: [
                         Polyline(
                           points: line.path,
-                          color: AppColors.strait,
+                          color: AppColors.sea,
                           strokeWidth: 5,
+                          borderColor: Colors.black26,
+                          borderStrokeWidth: 2,
                         ),
                       ],
                       markers: [
@@ -89,11 +91,9 @@ class _LineMapScreenState extends State<LineMapScreen> {
                             point: vehicle.position,
                             width: 40,
                             height: 40,
-                            child: CircleAvatar(
-                              backgroundColor: AppColors.citrus,
-                              child: Icon(atmLineIcon(line.type),
-                                  color: AppColors.ink),
-                            ),
+                            child: MapDot(
+                                icon: atmLineIcon(line.type),
+                                color: AppColors.citrus),
                           ),
                       ],
                     ),

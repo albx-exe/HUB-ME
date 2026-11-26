@@ -9,7 +9,8 @@ class ThemeProvider extends ChangeNotifier {
 
   static const _key = 'theme_mode';
 
-  ThemeMode _mode = ThemeMode.system;
+  /// Scuro di partenza, come lo stile grafico scelto per l'app.
+  ThemeMode _mode = ThemeMode.dark;
   ThemeMode get mode => _mode;
 
   Future<void> _load() async {

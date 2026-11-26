@@ -6,6 +6,8 @@ import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/jsonbin_service.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../feed/post_card.dart';
+import 'edit_profile_screen.dart';
 import 'services_screen.dart';
 
 /// Profilo: interessi, consensi, uscita e cancellazione dei dati.
@@ -60,32 +62,48 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: AppColors.strait,
-                foregroundImage: photo == null ? null : NetworkImage(photo),
-                onForegroundImageError: photo == null ? null : (_, _) {},
-                child: Text(
-                  user.displayName.characters.firstOrNull ?? '?',
-                  style: const TextStyle(color: Colors.white, fontSize: 26),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(user.displayName, style: text.titleLarge),
-                    Text(
-                      user.isDemo ? 'Modalità Demo' : 'Account Google',
-                      style: TextStyle(color: context.muted),
-                    ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      UserAvatar(
+                          name: user.displayName, photo: photo, radius: 34),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(user.displayName, style: text.titleLarge),
+                            Text(
+                              user.isDemo ? 'Modalità Demo' : 'Account Google',
+                              style: TextStyle(color: context.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Modifica profilo',
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const EditProfileScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                    ],
+                  ),
+                  if (user.bio.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Text(user.bio),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 20),
           Wrap(
@@ -119,10 +137,10 @@ class ProfileScreen extends StatelessWidget {
                   onChanged: session.setSensorsAllowed,
                 ),
                 ListTile(
-                  leading: Icon(session.database.isLocalOnly
+                  leading: Icon(session.store.isLocalOnly
                       ? Icons.phone_android
                       : Icons.cloud_done_outlined),
-                  title: Text(session.database.isLocalOnly
+                  title: Text(session.store.isLocalOnly
                       ? 'Dati solo su questo telefono'
                       : 'Dati salvati su JSONBin.io'),
                 ),

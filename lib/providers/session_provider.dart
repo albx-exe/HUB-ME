@@ -19,10 +19,24 @@ enum SessionStep { loading, login, privacy, onboarding, ready }
 /// facoltativi e revocabili. Prima dell'informativa non si invia nulla a
 /// JSONBin e prima del secondo consenso non si attivano GPS e sensori.
 class SessionProvider extends ChangeNotifier {
-  SessionProvider({required this.auth, required this.database});
+  SessionProvider({
+    required this.auth,
+    required this.database,
+    JsonBinService? demoDatabase,
+  }) : demoDatabase =
+            demoDatabase ?? JsonBinService(useEnvironment: false, namespace: 'demo');
 
   final AuthService auth;
+
+  /// Database ufficiale (JSONBin, o il telefono se non configurato).
   final JsonBinService database;
+
+  /// Dati della modalità Demo: solo sul telefono, mai mescolati ai veri.
+  final JsonBinService demoDatabase;
+
+  /// Database della modalità in uso.
+  JsonBinService get store =>
+      _user?.isDemo ?? false ? demoDatabase : database;
 
   static const _userKey = 'session_user';
   static const _guestKey = 'session_guest';
@@ -122,6 +136,25 @@ class SessionProvider extends ChangeNotifier {
     return synced;
   }
 
+  /// Nome, foto e presentazione del profilo.
+  Future<bool> updateProfile({
+    required String displayName,
+    required String bio,
+    String? photoUrl,
+  }) async {
+    final user = _user;
+    if (user == null) return false;
+    _user = user.copyWith(
+      displayName: displayName,
+      bio: bio,
+      photoUrl: photoUrl ?? user.photoUrl,
+    );
+    await _saveUserLocally();
+    final synced = await _sync();
+    notifyListeners();
+    return synced;
+  }
+
   Future<void> signOut() async {
     final user = _user;
     if (user == null) return;
@@ -134,7 +167,7 @@ class SessionProvider extends ChangeNotifier {
   Future<void> deleteAccount() async {
     final user = _user;
     if (user == null) return;
-    await database.deleteUserData(user.id);
+    await store.deleteUserData(user.id);
     final preferences = await SharedPreferences.getInstance();
     await preferences.remove(_privacyKey(user));
     await preferences.remove('${_privacyKey(user)}_date');
@@ -175,7 +208,7 @@ class SessionProvider extends ChangeNotifier {
     final user = _user;
     if (user == null || user.onboardingCompleted) return;
     try {
-      final remote = await database.fetchUser(user.id);
+      final remote = await store.fetchUser(user.id);
       if (remote == null) return;
       // Gli interessi privati non stanno nel database: si riprendono da qui.
       final preferences = await SharedPreferences.getInstance();
@@ -194,7 +227,7 @@ class SessionProvider extends ChangeNotifier {
     if (user == null || !_privacyAccepted) return false;
     final preferences = await SharedPreferences.getInstance();
     try {
-      await database.saveUser(user);
+      await store.saveUser(user);
       await preferences.remove(_pendingSyncKey);
       return true;
     } on JsonBinException {

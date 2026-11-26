@@ -16,6 +16,12 @@ class DiskBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async =>
       ByteData.sublistView(File(key).readAsBytesSync());
+
+  // Lettura diretta: per i file grandi il bundle userebbe un isolate, che
+  // l'orologio simulato dei test non aspetta.
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async =>
+      File(key).readAsStringSync();
 }
 
 /// Registra i promemoria invece di usare Android.

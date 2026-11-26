@@ -119,16 +119,16 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 if (from != null)
                   Marker(
                     point: from,
-                    child: const Icon(Icons.my_location,
-                        color: AppColors.strait),
+                    width: 44,
+                    height: 44,
+                    child: const UserLocationDot(),
                   ),
                 Marker(
                   point: widget.destination,
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.topCenter,
-                  child: const Icon(Icons.location_on,
-                      size: 48, color: AppColors.messinaRed),
+                  width: 40,
+                  height: 40,
+                  child: const MapDot(
+                      icon: Icons.flag, color: AppColors.messinaRed),
                 ),
               ],
             ),
@@ -200,7 +200,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
         ),
       if (_trips.isEmpty)
         const Text('Nessun collegamento diretto tra le linee incluse.'),
-      for (final trip in _trips) _TripCard(trip),
+      for (final trip in _trips.take(6)) _TripCard(trip),
     ];
   }
 }
@@ -213,6 +213,9 @@ class _TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wait = trip.estimatedArrival.difference(DateTime.now()).inMinutes;
+    final number = trip.line.type == AtmLineType.tram
+        ? '28'
+        : trip.line.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
@@ -227,38 +230,61 @@ class _TripCard extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(atmLineIcon(trip.line.type),
-                        color: AppColors.strait),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(trip.line.name,
-                          style:
-                              const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
+                Container(
+                  constraints: const BoxConstraints(minWidth: 52),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.seaGradient,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(atmLineIcon(trip.line.type),
+                          color: Colors.white, size: 20),
+                      Text(number,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800)),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text('Arrivo ${formatTime(trip.estimatedArrival)} '
-                    '(tra ${wait < 1 ? 'meno di 1' : wait} min) · '
-                    'durata ${trip.rideDuration.inMinutes} min'),
-                Text('Sali a ${trip.boardingStop.name} '
-                    '(${formatDistance(trip.walkingMeters)} a piedi), '
-                    'scendi a ${trip.alightingStop.name} '
-                    '(${formatDistance(trip.finalWalkingMeters)} alla meta)'),
-                if (trip.line.notice.isNotEmpty)
-                  Text(trip.line.notice,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.messinaRed)),
-                if (trip.isSimulated)
-                  Text('Orari simulati',
-                      style:
-                          TextStyle(fontSize: 12, color: context.muted)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(trip.line.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Passa alle ${formatTime(trip.estimatedArrival)} '
+                        '(tra ${wait < 1 ? 'meno di 1' : wait} min) · '
+                        '${trip.rideDuration.inMinutes} min di viaggio',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        'Sali a ${trip.boardingStop.name} '
+                        '(${formatDistance(trip.walkingMeters)} a piedi), '
+                        'scendi a ${trip.alightingStop.name} '
+                        '(${formatDistance(trip.finalWalkingMeters)} alla meta)',
+                        style: TextStyle(color: context.muted, fontSize: 13),
+                      ),
+                      if (trip.line.notice.isNotEmpty)
+                        Text(trip.line.notice,
+                            style: TextStyle(fontSize: 12, color: context.alert)),
+                      if (trip.isSimulated)
+                        Text('Orari simulati',
+                            style: TextStyle(fontSize: 12, color: context.muted)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
               ],
             ),
           ),

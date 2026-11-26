@@ -38,6 +38,18 @@ abstract final class ApiConfig {
   static const googleServerClientId =
       String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
+  // --- Cloudinary (foto e video degli utenti) ---
+  /// Caricamento "unsigned" con un upload preset: nessun segreto nell'app,
+  /// ma chiunque abbia l'APK può caricare file. Limita il preset a immagini e
+  /// video e a una cartella dedicata.
+  static const cloudinaryCloudName =
+      String.fromEnvironment('CLOUDINARY_CLOUD_NAME');
+  static const cloudinaryUploadPreset =
+      String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET');
+
+  static bool get isCloudinaryConfigured =>
+      cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
+
   // --- Controlli: senza chiavi l'app passa alla modalità demo locale ---
   static bool get isJsonBinConfigured =>
       jsonBinAccessKey.isNotEmpty &&

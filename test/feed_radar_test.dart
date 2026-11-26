@@ -8,7 +8,10 @@ import 'package:hub_me/features/navigation/navigation_screen.dart';
 import 'package:hub_me/features/radar/radar_view.dart';
 import 'package:hub_me/models/interest.dart';
 import 'package:hub_me/models/radar.dart';
+import 'package:hub_me/models/post.dart';
+import 'package:hub_me/models/user_account.dart';
 import 'package:hub_me/providers/feed_provider.dart';
+import 'package:hub_me/widgets/rating_heart.dart';
 import 'package:hub_me/providers/session_provider.dart';
 import 'package:hub_me/services/auth_service.dart';
 import 'package:hub_me/services/jsonbin_service.dart';
@@ -44,12 +47,22 @@ void main() {
     Finder inFirst(String tooltip) => find.descendant(
         of: first, matching: find.byTooltip(tooltip));
 
-    await tester.ensureVisible(inFirst('Mi piace'));
+    // Gradimento: tieni premuto sul cuore e scorri di due passi a destra.
+    final heart =
+        find.descendant(of: first, matching: find.byType(RatingHeart));
+    await tester.ensureVisible(heart);
     await tester.pumpAndSettle();
-    await tester.tap(inFirst('Mi piace'));
+    final gesture = await tester.startGesture(tester.getCenter(heart));
+    await tester.pump(const Duration(milliseconds: 700));
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.up();
     await tester.pumpAndSettle();
-    expect(inFirst('Togli mi piace'), findsOneWidget);
-    expect((await database.fetchPosts()).single.likedBy, {session.user!.id});
+    final demo = session.demoDatabase;
+    expect((await demo.fetchPosts()).single.ratings, {session.user!.id: 5});
+    expect(await database.fetchPosts(), isEmpty); // niente nei dati ufficiali
 
     await tester.tap(inFirst('Commenti'));
     await tester.pumpAndSettle();
@@ -57,7 +70,7 @@ void main() {
     await tester.tap(find.byTooltip('Invia'));
     await tester.pumpAndSettle();
     expect(find.text('Che meraviglia'), findsOneWidget);
-    expect((await database.fetchPosts()).single.comments.last.text,
+    expect((await demo.fetchPosts()).single.comments.last.text,
         'Che meraviglia');
     await tester.tapAt(const Offset(180, 20));
     await tester.pumpAndSettle();
@@ -65,7 +78,7 @@ void main() {
     await tester.tap(inFirst('Naviga verso il luogo'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationScreen), findsOneWidget);
-    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+    expect(find.textContaining('© OpenStreetMap contributors'), findsOneWidget);
   });
 
   testWidgets('nuovo post con luogo suggerito e hashtag', (tester) async {
@@ -88,9 +101,9 @@ void main() {
     expect(find.text('AI non disponibile: suggerimenti automatici'),
         findsOneWidget);
     await tapText(tester, '#granita');
-    await tapText(tester, 'Pubblica');
+    await tapText(tester, 'Post ME');
 
-    final saved = (await database.fetchPosts()).single;
+    final saved = (await session.demoDatabase.fetchPosts()).single;
     expect(saved.placeId, 'cairoli');
     expect(saved.hashtags, ['granita']);
     expect(saved.imageCredit, contains('Wikimedia'));
@@ -104,22 +117,80 @@ void main() {
           accessKey: 'k',
           binIds: {'users': 'u', 'posts': 'p', 'itineraries': 'i'}),
     );
-    final feed = FeedProvider(
-        database: offline, seed: SeedDataService(bundle: DiskBundle()));
+    await session.signInAsGuest();
+    final feed = FeedProvider(seed: SeedDataService(bundle: DiskBundle()))
+      ..setSession(session.user, offline);
     await feed.load();
     expect(feed.posts, isNotEmpty);
     expect(feed.notice, isNotNull);
-    await session.signInAsGuest();
-    await expectLater(feed.toggleLike(feed.posts.first, session.user!),
+    await expectLater(feed.rate(feed.posts.first, session.user!, 4),
         throwsA(isA<JsonBinException>()));
-    expect(feed.posts.first.likedBy, isEmpty);
+    expect(feed.posts.first.ratings, isEmpty);
+  });
+
+  test('modalità separate e post privati', () async {
+    final seed = SeedDataService(bundle: DiskBundle());
+    await session.signInAsGuest();
+    final guest = session.user!;
+    final demoFeed = FeedProvider(seed: seed)
+      ..setSession(guest, session.demoDatabase);
+    await demoFeed.load();
+    expect(demoFeed.posts.every((post) => post.id.startsWith('seed-')), isTrue);
+    await demoFeed.publish(Post(
+      id: 'p-privato',
+      authorId: guest.id,
+      authorName: 'Ospite',
+      imageRef: 'card:mare',
+      description: 'Solo mio',
+      createdAt: DateTime(2026, 11, 26),
+      isPrivate: true,
+    ));
+    expect(demoFeed.postById('p-privato'), isNotNull);
+    expect(demoFeed.posts.first.id, 'p-privato');
+
+    // Un altro utente non vede il post privato.
+    final other = guest.copyWith(displayName: 'Altro');
+    final otherFeed = FeedProvider(seed: seed)
+      ..setSession(
+          UserAccount(
+            id: 'altro',
+            displayName: other.displayName,
+            provider: AuthProvider.demo,
+            createdAt: DateTime(2026),
+          ),
+          session.demoDatabase);
+    await otherFeed.load();
+    expect(otherFeed.posts.map((post) => post.id), isNot(contains('p-privato')));
+
+    // La modalità ufficiale non mostra né i post demo né quelli dimostrativi.
+    final official = FeedProvider(seed: seed)..setSession(
+        UserAccount(
+          id: 'g1',
+          displayName: 'Google',
+          provider: AuthProvider.google,
+          createdAt: DateTime(2026),
+        ),
+        database);
+    await official.load();
+    expect(official.posts, isEmpty);
+  });
+
+  testWidgets('cuore riempito in proporzione alla media', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: const Scaffold(body: FilledHeart(fraction: 0.6)),
+    ));
+    final clip = tester.widget<ClipRect>(find.byType(ClipRect));
+    final rect = clip.clipper!.getClip(const Size(28, 28));
+    expect(rect.top, closeTo(28 * 0.4, 0.01));
   });
 
   testWidgets('radar: senza consenso non parte e lo chiede',
       (tester) async {
     await signIn();
     await startApp(tester, session);
-    await tapText(tester, 'Radar');
+    await tester.tap(find.byTooltip('Radar Bussola'));
+    await tester.pumpAndSettle();
     expect(find.text('Attiva il radar'), findsOneWidget);
     await tapText(tester, 'Attiva il radar');
     await tapText(tester, 'Non ora');

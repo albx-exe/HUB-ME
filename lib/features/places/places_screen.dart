@@ -17,13 +17,15 @@ class PlacesScreen extends StatefulWidget {
 
 class _PlacesScreenState extends State<PlacesScreen> {
   String _query = '';
+  bool _showHidden = false;
 
   @override
   Widget build(BuildContext context) {
-    final places = context
-        .watch<CatalogProvider>()
-        .places
+    final catalog = context.watch<CatalogProvider>();
+    final hidden = catalog.hiddenIds;
+    final places = catalog.places
         .where((place) => _query.trim().isEmpty || place.matches(_query))
+        .where((place) => _showHidden || !hidden.contains(place.id))
         .toList();
     return Column(
       children: [
@@ -37,6 +39,18 @@ class _PlacesScreenState extends State<PlacesScreen> {
             ),
           ),
         ),
+        if (hidden.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: FilterChip(
+                label: Text('Mostra nascosti (${hidden.length})'),
+                selected: _showHidden,
+                onSelected: (value) => setState(() => _showHidden = value),
+              ),
+            ),
+          ),
         Expanded(
           child: places.isEmpty
               ? const Center(child: Text('Nessun luogo trovato.'))
@@ -50,7 +64,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
                     childAspectRatio: 0.82,
                   ),
                   itemCount: places.length,
-                  itemBuilder: (_, index) => _PlaceTile(places[index]),
+                  itemBuilder: (_, index) => _PlaceTile(
+                    places[index],
+                    isHidden: hidden.contains(places[index].id),
+                  ),
                 ),
         ),
       ],
@@ -59,9 +76,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
 }
 
 class _PlaceTile extends StatelessWidget {
-  const _PlaceTile(this.place);
+  const _PlaceTile(this.place, {required this.isHidden});
 
   final Place place;
+  final bool isHidden;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -76,13 +94,32 @@ class _PlaceTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              HubImage(place.imageRef),
+              Opacity(
+                opacity: isHidden ? 0.35 : 1,
+                child: HubImage(place.imageRef),
+              ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.center,
                     end: Alignment.bottomCenter,
                     colors: [Colors.transparent, Colors.black87],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  tooltip: isHidden
+                      ? 'Mostra ${place.name}'
+                      : 'Nascondi ${place.name}',
+                  style: IconButton.styleFrom(backgroundColor: Colors.black45),
+                  onPressed: () =>
+                      context.read<CatalogProvider>().toggleHidden(place.id),
+                  icon: Icon(
+                    isHidden ? Icons.visibility : Icons.visibility_off_outlined,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
               ),

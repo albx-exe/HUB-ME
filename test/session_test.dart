@@ -49,7 +49,9 @@ void main() {
     await tapText(tester, 'Inizia a esplorare');
 
     expect(session.step, SessionStep.ready);
-    final saved = await database.fetchUser(session.user!.id);
+    // La Demo salva solo nel suo archivio, mai nei dati ufficiali.
+    final saved = await session.demoDatabase.fetchUser(session.user!.id);
+    expect(await database.fetchUser(session.user!.id), isNull);
     expect(saved!.interests, {Interest.mare});
 
     // Profilo: consenso ai sensori concesso in seguito.
@@ -63,7 +65,7 @@ void main() {
     await tapText(tester, 'Cancella');
     expect(session.step, SessionStep.login);
     expect(find.text('Entra in modalità Demo'), findsOneWidget);
-    expect(await database.fetchUser(saved.id), isNull);
+    expect(await session.demoDatabase.fetchUser(saved.id), isNull);
   });
 
   testWidgets('rifiutando la privacy si torna al login senza salvare',
@@ -73,7 +75,7 @@ void main() {
     final id = session.user!.id;
     await tapText(tester, 'Rifiuta ed esci');
     expect(session.step, SessionStep.login);
-    expect(await database.fetchUser(id), isNull);
+    expect(await session.demoDatabase.fetchUser(id), isNull);
   });
 
   test('alla riapertura la sessione viene ripristinata', () async {
@@ -97,7 +99,7 @@ void main() {
     expect(second.step, SessionStep.ready);
   });
 
-  test('prima del consenso nessuna richiesta parte verso il database',
+  test('la modalità Demo non contatta mai il database ufficiale',
       () async {
     var calls = 0;
     database = JsonBinService(
@@ -115,12 +117,12 @@ void main() {
     await session.signInAsGuest();
     expect(calls, 0);
 
-    // Senza rete l'onboarding si completa lo stesso, da inviare più tardi.
+    // La Demo lavora solo sul telefono: nemmeno dopo il consenso si
+    // contatta il database ufficiale.
     await session.acceptPrivacy(allowSensors: false);
-    expect(await session.saveInterests({Interest.mare}), isFalse);
+    expect(await session.saveInterests({Interest.mare}), isTrue);
     expect(session.step, SessionStep.ready);
-    final before = calls;
     await newSession().restore();
-    expect(calls, greaterThan(before));
+    expect(calls, 0);
   });
 }

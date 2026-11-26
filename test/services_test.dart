@@ -50,13 +50,18 @@ void main() {
       final service = JsonBinService(useEnvironment: false);
       await service.addPost(post('1'));
       await service.addComment('1', comment('c'));
-      await service.toggleLike('1', 'u');
+      await service.setRating('1', 'u', 4);
+      await service.setRating('1', 'v', 9); // ricondotto a 5
       var saved = (await service.fetchPosts()).single;
       expect(saved.comments.single.id, 'c');
-      expect(saved.likedBy, {'u'});
-      await service.toggleLike('1', 'u');
+      expect(saved.ratings, {'u': 4, 'v': 5});
+      expect(saved.averageRating, 4.5);
+      await service.setRating('1', 'u', null);
       saved = (await service.fetchPosts()).single;
-      expect(saved.likedBy, isEmpty);
+      expect(saved.ratings, {'v': 5});
+      // Solo l'autore può eliminare il proprio post.
+      await service.deletePost('1', 'qualcun-altro');
+      expect(await service.fetchPosts(), hasLength(1));
       await service.deleteUserData('u2');
       expect((await service.fetchPosts()).single.comments, isEmpty);
     });
@@ -214,6 +219,14 @@ void main() {
         expect(trip.rideDuration.inMinutes, inInclusiveRange(3, 40));
         expect(trip.boardingStop.id, isNot(trip.alightingStop.id));
       }
+    });
+
+    test('verso Gravitelli propone anche la linea 16', () async {
+      final lines = await atm.getLines();
+      expect(lines.length, greaterThanOrEqualTo(20));
+      final trips = await atm.planTrips(
+          from: cairoli, to: const LatLng(38.1945515, 15.5404961));
+      expect(trips.map((trip) => trip.line.id), contains('16'));
     });
 
     test('Taormina non è raggiungibile con ATM', () async {

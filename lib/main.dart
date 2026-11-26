@@ -17,6 +17,7 @@ import 'services/atm_service.dart';
 import 'services/auth_service.dart';
 import 'services/groq_service.dart';
 import 'services/jsonbin_service.dart';
+import 'services/media_service.dart';
 import 'services/notification_service.dart';
 import 'services/seed_data_service.dart';
 import 'widgets/hub_logo.dart';
@@ -39,20 +40,22 @@ void main() {
 }
 
 class HubMeApp extends StatelessWidget {
-  const HubMeApp({
+  HubMeApp({
     super.key,
     required this.session,
     required this.seed,
     required this.atm,
     required this.groq,
     required this.notifications,
-  });
+    MediaService? media,
+  }) : media = media ?? MediaService();
 
   final SessionProvider session;
   final SeedDataService seed;
   final AtmService atm;
   final GroqService groq;
   final NotificationService notifications;
+  final MediaService media;
 
   @override
   Widget build(BuildContext context) {
@@ -60,21 +63,23 @@ class HubMeApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: session),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(
-          create: (_) =>
-              FeedProvider(database: session.database, seed: seed),
+        ChangeNotifierProxyProvider<SessionProvider, FeedProvider>(
+          create: (_) => FeedProvider(seed: seed),
+          update: (_, session, feed) =>
+              feed!..setSession(session.user, session.store),
         ),
         ChangeNotifierProvider(create: (_) => CatalogProvider(seed)),
         // Segue la sessione: uscendo, itinerari e promemoria spariscono.
         ChangeNotifierProxyProvider<SessionProvider, AdventureProvider>(
           lazy: false,
           create: (_) => AdventureProvider(
-            database: session.database,
+            database: session.store,
             notifications: notifications,
           ),
-          update: (_, session, adventure) => adventure!..setUser(session.user),
+          update: (_, session, adventure) => adventure!..setUser(session.user, session.store),
         ),
         Provider.value(value: seed),
+        Provider.value(value: media),
         Provider.value(value: atm),
         Provider.value(value: groq),
       ],

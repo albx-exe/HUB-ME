@@ -54,6 +54,7 @@ class JsonBinService {
     http.Client? client,
     JsonBinConfig? config,
     bool useEnvironment = true,
+    this.namespace,
   })  : _client = client ?? http.Client(),
         _config =
             config ?? (useEnvironment ? JsonBinConfig.fromEnvironment() : null);
@@ -63,6 +64,10 @@ class JsonBinService {
   final http.Client _client;
   final JsonBinConfig? _config;
   final Map<String, Future<void>> _queues = {};
+
+  /// Prefisso della copia sul telefono: separa, per esempio, i dati della
+  /// modalità Demo da quelli ufficiali.
+  final String? namespace;
 
   bool get isLocalOnly => _config == null;
 
@@ -115,16 +120,15 @@ class JsonBinService {
         seed,
       );
 
-  Future<void> toggleLike(String postId, String userId, {Post? seed}) =>
-      _updatePost(
-        postId,
-        (post) => post.copyWith(
-          likedBy: post.likedBy.contains(userId)
-              ? post.likedBy.difference({userId})
-              : {...post.likedBy, userId},
-        ),
-        seed,
-      );
+  /// Gradimento da 1 a 5; null lo toglie.
+  Future<void> setRating(String postId, String userId, int? value,
+          {Post? seed}) =>
+      _updatePost(postId, (post) => post.withRating(userId, value), seed);
+
+  /// Elimina un post, ma solo se è dell'autore indicato.
+  Future<void> deletePost(String postId, String authorId) =>
+      _modify('posts', (items) => items.removeWhere((item) =>
+          item['id'] == postId && item['authorId'] == authorId));
 
   Future<void> _updatePost(
           String id, Post Function(Post) change, Post? seed) =>
@@ -166,7 +170,7 @@ class JsonBinService {
         final post = Post.fromJson(items[i]);
         items[i] = post
             .copyWith(
-              likedBy: post.likedBy.difference({userId}),
+              ratings: {...post.ratings}..remove(userId),
               comments: post.comments
                   .where((comment) => comment.authorId != userId)
                   .toList(),
@@ -290,7 +294,11 @@ class JsonBinService {
   // --- Copia sul dispositivo -----------------------------------------------
 
   String _localKey(String collection) =>
-      isLocalOnly ? 'demo_$collection' : 'cache_$collection';
+      namespace != null
+          ? '${namespace}_$collection'
+          : isLocalOnly
+              ? 'local_$collection'
+              : 'cache_$collection';
 
   Future<bool> _hasLocal(String collection) async =>
       (await SharedPreferences.getInstance())

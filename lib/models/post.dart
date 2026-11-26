@@ -35,6 +35,8 @@ class Comment {
       };
 }
 
+enum MediaType { image, video }
+
 /// Post del feed. I dati del luogo e dell'autore sono copiati nel post, così
 /// il feed si mostra con una sola lettura da JSONBin.
 class Post {
@@ -45,14 +47,16 @@ class Post {
     required this.imageRef,
     required this.description,
     required this.createdAt,
+    this.mediaType = MediaType.image,
     this.imageCredit,
     this.authorPhotoUrl,
     this.placeId,
     this.placeName,
     this.position,
     this.hashtags = const [],
-    this.likedBy = const {},
+    this.ratings = const {},
     this.comments = const [],
+    this.isPrivate = false,
   });
 
   final String id;
@@ -60,8 +64,9 @@ class Post {
   final String authorName;
   final String? authorPhotoUrl;
 
-  /// URL https oppure percorso di un asset locale.
+  /// URL https, asset, "cartolina" oppure, in Demo, file sul telefono.
   final String imageRef;
+  final MediaType mediaType;
 
   /// Autore e licenza della foto, da mostrare.
   final String? imageCredit;
@@ -75,29 +80,57 @@ class Post {
   /// Senza il simbolo "#".
   final List<String> hashtags;
 
-  /// ID degli utenti: un insieme impedisce i "mi piace" doppi.
-  final Set<String> likedBy;
+  /// Gradimento da 1 a 5 per ogni utente: uno solo a testa.
+  final Map<String, int> ratings;
   final List<Comment> comments;
+
+  /// Visibile solo all'autore nell'app. Non è cifrato nel database.
+  final bool isPrivate;
 
   /// L'icona del globo è attiva solo se il post ha una posizione.
   bool get canNavigate => position != null;
 
-  factory Post.fromJson(JsonMap json) => Post(
-        id: readString(json, 'id'),
-        authorId: readString(json, 'authorId'),
-        authorName: readString(json, 'authorName', 'Utente'),
-        authorPhotoUrl: readNullableString(json, 'authorPhotoUrl'),
-        imageRef: readString(json, 'imageRef'),
-        imageCredit: readNullableString(json, 'imageCredit'),
-        description: readString(json, 'description'),
-        createdAt: readDate(json, 'createdAt'),
-        placeId: readNullableString(json, 'placeId'),
-        placeName: readNullableString(json, 'placeName'),
-        position: readLatLng(json, 'position'),
-        hashtags: readStringList(json, 'hashtags'),
-        likedBy: readStringList(json, 'likedBy').toSet(),
-        comments: readList(json, 'comments', Comment.fromJson),
+  bool get isVideo => mediaType == MediaType.video;
+
+  /// Media da 1 a 5; null se nessuno ha votato.
+  double? get averageRating => ratings.isEmpty
+      ? null
+      : ratings.values.fold<int>(0, (sum, value) => sum + value) /
+          ratings.length;
+
+  Post withRating(String userId, int? value) => copyWith(
+        ratings: value == null
+            ? ({...ratings}..remove(userId))
+            : {...ratings, userId: value.clamp(1, 5)},
       );
+
+  factory Post.fromJson(JsonMap json) {
+    final ratings = <String, int>{
+      // I vecchi "mi piace" valgono 5.
+      for (final id in readStringList(json, 'likedBy')) id: 5,
+      for (final entry in readMap(json, 'ratings').entries)
+        if (entry.value is num) entry.key: (entry.value as num).round().clamp(1, 5),
+    };
+    return Post(
+      id: readString(json, 'id'),
+      authorId: readString(json, 'authorId'),
+      authorName: readString(json, 'authorName', 'Utente'),
+      authorPhotoUrl: readNullableString(json, 'authorPhotoUrl'),
+      imageRef: readString(json, 'imageRef'),
+      mediaType: MediaType.values.asNameMap()[json['mediaType']] ??
+          MediaType.image,
+      imageCredit: readNullableString(json, 'imageCredit'),
+      description: readString(json, 'description'),
+      createdAt: readDate(json, 'createdAt'),
+      placeId: readNullableString(json, 'placeId'),
+      placeName: readNullableString(json, 'placeName'),
+      position: readLatLng(json, 'position'),
+      hashtags: readStringList(json, 'hashtags'),
+      ratings: ratings,
+      comments: readList(json, 'comments', Comment.fromJson),
+      isPrivate: readBool(json, 'isPrivate'),
+    );
+  }
 
   JsonMap toJson() {
     final point = position;
@@ -107,6 +140,7 @@ class Post {
       'authorName': authorName,
       'authorPhotoUrl': authorPhotoUrl,
       'imageRef': imageRef,
+      'mediaType': mediaType.name,
       'imageCredit': imageCredit,
       'description': description,
       'createdAt': writeDate(createdAt),
@@ -114,17 +148,19 @@ class Post {
       'placeName': placeName,
       'position': point == null ? null : writeLatLng(point),
       'hashtags': hashtags,
-      'likedBy': likedBy.toList(),
+      'ratings': ratings,
       'comments': comments.map((comment) => comment.toJson()).toList(),
+      'isPrivate': isPrivate,
     };
   }
 
-  Post copyWith({Set<String>? likedBy, List<Comment>? comments}) => Post(
+  Post copyWith({Map<String, int>? ratings, List<Comment>? comments}) => Post(
         id: id,
         authorId: authorId,
         authorName: authorName,
         authorPhotoUrl: authorPhotoUrl,
         imageRef: imageRef,
+        mediaType: mediaType,
         imageCredit: imageCredit,
         description: description,
         createdAt: createdAt,
@@ -132,7 +168,8 @@ class Post {
         placeName: placeName,
         position: position,
         hashtags: hashtags,
-        likedBy: likedBy ?? this.likedBy,
+        ratings: ratings ?? this.ratings,
         comments: comments ?? this.comments,
+        isPrivate: isPrivate,
       );
 }

@@ -15,7 +15,8 @@ typedef Suggestion = ({ItineraryStop stop, String reason});
 class AdventureProvider extends ChangeNotifier {
   AdventureProvider({required this.database, required this.notifications});
 
-  final JsonBinService database;
+  /// Cambia con la modalità: Demo sul telefono, ufficiale su JSONBin.
+  JsonBinService database;
   final NotificationService notifications;
 
   String? _ownerId;
@@ -40,7 +41,8 @@ class AdventureProvider extends ChangeNotifier {
       _all.where((item) => item.id == id).firstOrNull;
 
   /// Chiamato a ogni cambio di sessione.
-  void setUser(UserAccount? user) {
+  void setUser(UserAccount? user, JsonBinService store) {
+    database = store;
     if (user?.id == _ownerId) return;
     final hadUser = _ownerId != null;
     _ownerId = user?.id;

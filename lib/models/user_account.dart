@@ -14,15 +14,24 @@ class UserAccount {
     required this.provider,
     required this.createdAt,
     this.photoUrl,
+    this.bio = '',
     this.interests = const {},
     this.onboardingCompleted = false,
   });
+
+  static const maxNameLength = 40;
+  static const maxBioLength = 150;
 
   final String id;
   final String displayName;
   final AuthProvider provider;
   final DateTime createdAt;
+
+  /// URL https (Google o Cloudinary) oppure, in Demo, file sul telefono.
   final String? photoUrl;
+
+  /// Breve presentazione, visibile agli altri utenti.
+  final String bio;
   final Set<Interest> interests;
   final bool onboardingCompleted;
 
@@ -35,6 +44,7 @@ class UserAccount {
             AuthProvider.demo,
         createdAt: readDate(json, 'createdAt'),
         photoUrl: readNullableString(json, 'photoUrl'),
+        bio: readString(json, 'bio'),
         interests: Interest.listFromJson(json, 'interests'),
         onboardingCompleted: readBool(json, 'onboardingCompleted'),
       );
@@ -45,6 +55,7 @@ class UserAccount {
         'provider': provider.name,
         'createdAt': writeDate(createdAt),
         'photoUrl': photoUrl,
+        'bio': bio,
         'interests': Interest.listToJson(interests),
         'onboardingCompleted': onboardingCompleted,
       };
@@ -57,15 +68,19 @@ class UserAccount {
       };
 
   UserAccount copyWith({
+    String? displayName,
+    String? photoUrl,
+    String? bio,
     Set<Interest>? interests,
     bool? onboardingCompleted,
   }) =>
       UserAccount(
         id: id,
-        displayName: displayName,
+        displayName: displayName ?? this.displayName,
         provider: provider,
         createdAt: createdAt,
-        photoUrl: photoUrl,
+        photoUrl: photoUrl ?? this.photoUrl,
+        bio: bio ?? this.bio,
         interests: interests ?? this.interests,
         onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       );

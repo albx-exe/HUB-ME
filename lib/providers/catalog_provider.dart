@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/event.dart';
 import '../models/interest.dart';
@@ -19,7 +20,24 @@ class CatalogProvider extends ChangeNotifier {
   List<Event> _events = [];
   List<Event> get events => _events;
 
+  static const _hiddenKey = 'hidden_places';
+
+  /// Luoghi che l'utente ha scelto di non vedere nella sezione Posti.
+  Set<String> _hidden = {};
+  Set<String> get hiddenIds => _hidden;
+
+  Future<void> toggleHidden(String placeId) async {
+    _hidden = _hidden.contains(placeId)
+        ? (_hidden.difference({placeId}))
+        : {..._hidden, placeId};
+    notifyListeners();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(_hiddenKey, _hidden.toList());
+  }
+
   Future<void> _load() async {
+    final preferences = await SharedPreferences.getInstance();
+    _hidden = (preferences.getStringList(_hiddenKey) ?? []).toSet();
     _places = await _seed.loadPlaces();
     _events = await _seed.loadEvents();
     notifyListeners();

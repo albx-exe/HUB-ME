@@ -1,29 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palette ispirata a Messina.
+/// Palette: blu dello Stretto e oro degli agrumi su fondo notturno.
 abstract final class AppColors {
-  static const strait = Color(0xFF004E89); // blu dello Stretto
-  static const sea = Color(0xFF0096C7); // azzurro mare
-  static const citrus = Color(0xFFF4A261); // giallo/oro agrumi
-  static const messinaRed = Color(0xFFD62828); // rosso Messina
-  static const background = Color(0xFFF8F9FA);
-  static const ink = Color(0xFF14213D);
-  static const muted = Color(0xFF5C677D);
-  static const outline = Color(0xFFE3E8EF);
+  static const strait = Color(0xFF1D5FD1); // blu dello Stretto
+  static const sea = Color(0xFF4C9BFF); // azzurro mare
+  static const citrus = Color(0xFFF4B860); // oro agrumi
+  static const messinaRed = Color(0xFFE5484D); // rosso Messina
+  static const heart = Color(0xFFFF5A5F);
 
-  // Notte sullo Stretto.
-  static const nightBackground = Color(0xFF05080D);
-  static const nightCard = Color(0xFF0C1219);
-  static const nightOutline = Color(0xFF303B49);
-  static const nightInk = Color(0xFFEAF1F8);
-  static const nightMuted = Color(0xFF9FB2C6);
-  static const nightPrimary = Color(0xFF6FC7F2);
+  // Tema chiaro.
+  static const background = Color(0xFFF3F5FA);
+  static const ink = Color(0xFF121826);
+  static const muted = Color(0xFF5E6779);
+  static const outline = Color(0xFFE2E6EF);
+
+  // Tema scuro.
+  static const nightBackground = Color(0xFF07080D);
+  static const nightCard = Color(0xFF11131B);
+  static const nightCardHigh = Color(0xFF181B26);
+  static const nightOutline = Color(0xFF232736);
+  static const nightInk = Color(0xFFF1F3F9);
+  static const nightMuted = Color(0xFF9AA1B5);
+  static const nightPrimary = Color(0xFF7DB4FF);
   static const nightRed = Color(0xFFFF8A80);
 
   static const seaGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [strait, Color(0xFF0077B6), sea],
+    colors: [Color(0xFF1546A8), Color(0xFF2F80FF), Color(0xFF5FB0FF)],
+  );
+
+  /// Riempimento delle card: una luce appena accennata dall'alto.
+  static const nightCardGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [nightCardHigh, nightCard],
   );
 }
 
@@ -40,6 +51,7 @@ extension HubColors on BuildContext {
   /// Rosso leggibile come testo o icona.
   Color get alert => _scheme.error;
   Color get card => _scheme.surfaceContainerLow;
+  Color get outline => _scheme.outlineVariant;
   bool get isDark => _scheme.brightness == Brightness.dark;
 }
 
@@ -57,6 +69,7 @@ abstract final class AppTheme {
       onError: Colors.white,
       surface: AppColors.background,
       surfaceContainerLow: Colors.white,
+      surfaceContainerHigh: const Color(0xFFE9EDF5),
       onSurface: AppColors.ink,
       onSurfaceVariant: AppColors.muted,
       outlineVariant: AppColors.outline,
@@ -69,7 +82,7 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
     ).copyWith(
       primary: AppColors.nightPrimary,
-      onPrimary: const Color(0xFF00263F),
+      onPrimary: const Color(0xFF00214A),
       secondary: AppColors.sea,
       tertiary: AppColors.citrus,
       onTertiary: AppColors.ink,
@@ -77,6 +90,7 @@ abstract final class AppTheme {
       onError: AppColors.ink,
       surface: AppColors.nightBackground,
       surfaceContainerLow: AppColors.nightCard,
+      surfaceContainerHigh: AppColors.nightCardHigh,
       onSurface: AppColors.nightInk,
       onSurfaceVariant: AppColors.nightMuted,
       outlineVariant: AppColors.nightOutline,
@@ -84,98 +98,154 @@ abstract final class AppTheme {
   );
 
   static ThemeData _build(ColorScheme scheme) {
-    final card = scheme.surfaceContainerLow;
-    final rounded =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
-
     final isDark = scheme.brightness == Brightness.dark;
+    final card = scheme.surfaceContainerLow;
+    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(18));
     final base =
         ThemeData(brightness: scheme.brightness, fontFamily: 'Manrope')
             .textTheme;
     TextStyle? title(TextStyle? style) =>
         style?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w700);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: scheme.outlineVariant),
+    );
 
     return ThemeData(
       colorScheme: scheme,
       fontFamily: 'Manrope',
-      textTheme: base.copyWith(
-        displaySmall: title(base.displaySmall),
-        headlineMedium: title(base.headlineMedium),
-        headlineSmall: title(base.headlineSmall),
-        titleLarge: title(base.titleLarge),
-        titleMedium: title(base.titleMedium),
-      ).apply(
-        bodyColor: scheme.onSurface,
-        displayColor: scheme.onSurface,
-      ),
+      textTheme: base
+          .copyWith(
+            displaySmall: title(base.displaySmall),
+            headlineMedium: title(base.headlineMedium),
+            headlineSmall: title(base.headlineSmall),
+            titleLarge: title(base.titleLarge),
+            titleMedium: title(base.titleMedium),
+          )
+          .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
       scaffoldBackgroundColor: scheme.surface,
       // Effetto tocco senza shader: permette di eseguire i test ovunque.
       splashFactory: InkRipple.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: card,
+        backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Sora',
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
       ),
       cardTheme: CardThemeData(
         color: card,
         surfaceTintColor: Colors.transparent,
-        elevation: isDark ? 0 : 1.5,
-        shadowColor: Colors.black26,
+        elevation: isDark ? 0 : 0.6,
+        shadowColor: Colors.black12,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: card,
+        selectedColor: scheme.primary.withValues(alpha: 0.18),
         side: BorderSide(color: scheme.outlineVariant),
+        labelStyle: TextStyle(color: scheme.onSurface),
+        secondaryLabelStyle: TextStyle(color: scheme.primary),
         shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: card,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+      ),
+      listTileTheme: const ListTileThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           // Blu pieno anche di notte, con testo bianco ben leggibile.
-          backgroundColor: isDark ? const Color(0xFF1766B5) : scheme.primary,
+          backgroundColor: isDark ? const Color(0xFF2468E0) : scheme.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size(64, 52),
-          shape: rounded,
+          minimumSize: const Size(64, 54),
+          shape: pill,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 52),
-          shape: rounded,
+          minimumSize: const Size(64, 54),
+          shape: pill,
+          side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: card,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.sea.withValues(alpha: 0.22),
-        height: 68,
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: scheme.primary.withValues(alpha: 0.2),
+          selectedForegroundColor: scheme.primary,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected) ? AppColors.citrus : null),
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected) ? Colors.white : null),
+      ),
+      tabBarTheme: TabBarThemeData(
+        dividerColor: Colors.transparent,
+        labelColor: scheme.primary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
       ),
       snackBarTheme:
           const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    );
+  }
+}
+
+/// Icona in un cerchio colorato, come nei riquadri del template.
+class IconBubble extends StatelessWidget {
+  const IconBubble(this.icon, {super.key, this.color, this.size = 46});
+
+  final IconData icon;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color ?? context.accent;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: tint.withValues(alpha: 0.16),
+        border: Border.all(color: tint.withValues(alpha: 0.35)),
+      ),
+      child: Icon(icon, color: tint, size: size * 0.48),
     );
   }
 }

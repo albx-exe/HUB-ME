@@ -2,9 +2,24 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Posizione singola per la navigazione; null se non è disponibile.
+///
+/// Per rispondere subito usa, nell'ordine: la posizione già trovata da poco,
+/// l'ultima nota al telefono se recente, e solo allora una nuova lettura con
+/// precisione media (più rapida e meno costosa del GPS pieno).
 class LocationService {
+  static const _freshFor = Duration(minutes: 2);
+
+  static LatLng? _cached;
+  static DateTime? _cachedAt;
+
   Future<LatLng?> currentPosition({required bool privacyConsent}) async {
     if (!privacyConsent) return null;
+    final cachedAt = _cachedAt;
+    if (_cached != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _freshFor) {
+      return _cached;
+    }
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
       var permission = await Geolocator.checkPermission();
@@ -15,13 +30,18 @@ class LocationService {
           permission == LocationPermission.deniedForever) {
         return null;
       }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
-      return LatLng(position.latitude, position.longitude);
+      final last = await Geolocator.getLastKnownPosition();
+      final position = last != null &&
+              DateTime.now().difference(last.timestamp) < _freshFor
+          ? last
+          : await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.medium,
+                timeLimit: Duration(seconds: 6),
+              ),
+            );
+      _cachedAt = DateTime.now();
+      return _cached = LatLng(position.latitude, position.longitude);
     } catch (_) {
       return null;
     }

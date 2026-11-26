@@ -38,6 +38,11 @@ dependencies:
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
 
+  # --- Foto e video ---
+  image_picker: ^1.2.4
+  video_player: ^2.14.1
+  path_provider: ^2.1.5
+
   # --- Link esterni (iscrizione agli eventi) ---
   url_launcher: ^6.3.3
 

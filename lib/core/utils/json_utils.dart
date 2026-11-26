@@ -74,3 +74,9 @@ double readDouble(JsonMap json, String key, [double fallback = 0]) {
   final value = json[key];
   return value is num && value.isFinite ? value.toDouble() : fallback;
 }
+
+/// Oggetto annidato; vuoto se assente o di tipo diverso.
+JsonMap readMap(JsonMap json, String key) {
+  final value = json[key];
+  return value is Map<String, dynamic> ? value : {};
+}

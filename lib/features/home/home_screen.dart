@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/session_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../adventure/adventure_screen.dart';
 import '../events/events_screen.dart';
 import '../feed/create_post_screen.dart';
 import '../feed/feed_screen.dart';
+import '../feed/post_card.dart';
 import '../places/places_screen.dart';
 import '../profile/profile_screen.dart';
 import '../radar/radar_screen.dart';
 
-/// Schermata principale con la barra di navigazione.
+/// Schermata principale: intestazione, sezione aperta e barra flottante con
+/// il Radar Bussola al centro.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -19,15 +23,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// 0 Feed, 1 Eventi, 2 Radar, 3 Posti, 4 Avventura.
   int _index = 0;
-
-  static const _sections = [
-    (Icons.home_outlined, Icons.home, 'Feed'),
-    (Icons.event_outlined, Icons.event, 'Eventi'),
-    (Icons.explore_outlined, Icons.explore, 'Radar'),
-    (Icons.place_outlined, Icons.place, 'Posti'),
-    (Icons.hiking_outlined, Icons.hiking, 'Avventura'),
-  ];
 
   void _open(Widget screen) => Navigator.push(
         context,
@@ -36,46 +33,255 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isRadar = _index == 2;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          AppConstants.appName,
-          style:
-              TextStyle(color: context.accent, fontWeight: FontWeight.w800),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            if (!isRadar) _Header(onOpen: _open),
+            // Si costruisce solo la sezione aperta: uscendo dal radar i
+            // sensori si spengono.
+            Expanded(
+              child: switch (_index) {
+                0 => const FeedScreen(),
+                1 => const EventsScreen(),
+                2 => const RadarScreen(),
+                3 => const PlacesScreen(),
+                _ => const AdventureScreen(),
+              },
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Nuovo post',
-            icon: const Icon(Icons.add_box_outlined),
-            onPressed: () => _open(const CreatePostScreen()),
+      ),
+      floatingActionButton: _index == 0
+          ? Padding(
+              padding: EdgeInsets.zero,
+              child: FloatingActionButton(
+                tooltip: 'Nuovo post',
+                backgroundColor: AppColors.citrus,
+                foregroundColor: AppColors.ink,
+                onPressed: () => _open(const CreatePostScreen()),
+                child: const Icon(Icons.add),
+              ),
+            )
+          : null,
+      bottomNavigationBar: _FloatingBar(
+        index: _index,
+        onSelect: (index) => setState(() => _index = index),
+      ),
+    );
+  }
+}
+
+/// "HUB-ME" spaziato, saluto e azioni rapide.
+class _Header extends StatelessWidget {
+  const _Header({required this.onOpen});
+
+  final void Function(Widget screen) onOpen;
+
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 13) return 'Buongiorno';
+    if (hour < 18) return 'Buon pomeriggio';
+    return 'Buonasera';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<SessionProvider>().user;
+    final themes = context.watch<ThemeProvider>();
+    final firstName = user?.displayName.split(' ').first ?? '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'H U B - M E',
+                  style: TextStyle(
+                    fontFamily: 'Sora',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    letterSpacing: 2,
+                    color: context.ink,
+                  ),
+                ),
+                Text('Messina in tasca',
+                    style: TextStyle(color: context.accent, fontSize: 13)),
+                const SizedBox(height: 10),
+                Text(
+                  '${_greeting()}, $firstName',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
           ),
           IconButton(
-            tooltip: 'Profilo',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () => _open(const ProfileScreen()),
+            tooltip: context.isDark ? 'Tema chiaro' : 'Tema scuro',
+            style: IconButton.styleFrom(
+              backgroundColor: context.card,
+              side: BorderSide(color: context.outline),
+            ),
+            onPressed: () => themes.setMode(
+                context.isDark ? ThemeMode.light : ThemeMode.dark),
+            icon: Icon(
+              context.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              color: AppColors.citrus,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'Profilo',
+            child: Tooltip(
+              message: 'Profilo',
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => onOpen(const ProfileScreen()),
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppColors.seaGradient,
+                  ),
+                  child: UserAvatar(
+                    name: user?.displayName ?? '?',
+                    photo: user?.photoUrl,
+                    radius: 21,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      // Si costruisce solo la sezione aperta: uscendo dal radar i sensori si
-      // spengono.
-      body: switch (_index) {
-        0 => const FeedScreen(),
-        1 => const EventsScreen(),
-        2 => const RadarScreen(),
-        3 => const PlacesScreen(),
-        _ => const AdventureScreen(),
-      },
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: [
-          for (final (outlined, filled, label) in _sections)
-            NavigationDestination(
-              icon: Icon(outlined),
-              selectedIcon: Icon(filled, color: context.accent),
-              label: label,
+    );
+  }
+}
+
+/// Barra in basso sospesa, con il pulsante del Radar in rilievo.
+class _FloatingBar extends StatelessWidget {
+  const _FloatingBar({required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  static const _items = [
+    (0, Icons.home_outlined, Icons.home_rounded, 'Feed'),
+    (1, Icons.event_outlined, Icons.event, 'Eventi'),
+    (3, Icons.place_outlined, Icons.place, 'Posti'),
+    (4, Icons.hiking_outlined, Icons.hiking, 'Avventura'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item((int, IconData, IconData, String) entry) {
+      final (target, icon, selectedIcon, label) = entry;
+      final isSelected = index == target;
+      final color = isSelected ? context.accent : context.muted;
+      return Expanded(
+        child: Semantics(
+          selected: isSelected,
+          button: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => onSelect(target),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(isSelected ? selectedIcon : icon, color: color),
+                  const SizedBox(height: 2),
+                  Text(label,
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: color,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500)),
+                ],
+              ),
             ),
-        ],
+          ),
+        ),
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: 100,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 72,
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              decoration: BoxDecoration(
+                color: context.card.withValues(alpha: 0.97),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: context.outline),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Colors.black38,
+                      blurRadius: 24,
+                      offset: Offset(0, 8)),
+                ],
+              ),
+              child: Row(
+                children: [
+                  item(_items[0]),
+                  item(_items[1]),
+                  const SizedBox(width: 76),
+                  item(_items[2]),
+                  item(_items[3]),
+                ],
+              ),
+            ),
+            Positioned(
+              top: 0,
+              child: Semantics(
+                button: true,
+                selected: index == 2,
+                label: 'Radar',
+                child: Tooltip(
+                  message: 'Radar Bussola',
+                  child: GestureDetector(
+                    onTap: () => onSelect(2),
+                    child: Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: AppColors.seaGradient,
+                        border: Border.all(
+                            color: index == 2
+                                ? AppColors.citrus
+                                : Colors.white24,
+                            width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.sea.withValues(alpha: 0.55),
+                            blurRadius: 22,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.explore,
+                          color: Colors.white, size: 32),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

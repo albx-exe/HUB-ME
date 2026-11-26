@@ -39,7 +39,7 @@ void main() {
       createdAt: date,
       position: point,
       hashtags: ['messina'],
-      likedBy: {'u2'},
+      ratings: {'u2': 4},
       comments: [
         Comment(
           id: 'c1',

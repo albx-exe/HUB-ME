@@ -59,6 +59,16 @@ push su `main`. L'APK si scarica da *Actions → esecuzione → Artifacts*.
 5. Usa per Google lo SHA-1 mostrato dallo script. Nell'app, *Profilo → Verifica
    servizi* controlla JSONBin e Groq dal vivo.
 
+## Foto e video (Cloudinary)
+
+1. Crea un account gratuito su cloudinary.com e annota il **Cloud name**.
+2. In *Settings → Upload → Upload presets* crea un preset **Unsigned**, con
+   cartella `hub-me`, formati `jpg, png, webp, heic, mp4, mov` e dimensione
+   massima 50 MB.
+3. Aggiungi a `ENV_JSON` `CLOUDINARY_CLOUD_NAME` e `CLOUDINARY_UPLOAD_PRESET`.
+
+In modalità Demo foto e video restano sul telefono e non serve Cloudinary.
+
 ## Comandi
 
 ```

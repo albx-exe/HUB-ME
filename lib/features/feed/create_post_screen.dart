@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -5,13 +9,16 @@ import 'package:uuid/uuid.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/place.dart';
 import '../../models/post.dart';
+import '../../providers/catalog_provider.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../services/groq_service.dart';
 import '../../services/jsonbin_service.dart';
+import '../../services/media_service.dart';
 import '../../widgets/hub_image.dart';
+import 'location_picker_screen.dart';
 
-/// Creazione di un post con luogo suggerito e hashtag AI.
+/// Creazione di un post: foto o video, posizione, testo e hashtag AI.
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
 
@@ -23,20 +30,35 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final _description = TextEditingController();
   final _url = TextEditingController();
   final _tag = TextEditingController();
+  final _placeField = TextEditingController();
+  final _placeFocus = FocusNode();
 
+  /// Luogo del catalogo, oppure punto scelto sulla mappa.
   Place? _place;
+  PickedLocation? _picked;
+
+  /// Foto o video scelto dal telefono, caricato solo al momento di postare.
+  XFile? _file;
+  bool _fileIsVideo = false;
   String _imageRef = HubImage.cards.keys.first;
+
+  bool _isPrivate = false;
   List<String> _suggestions = [];
   final Set<String> _hashtags = {};
   bool _suggestedByAi = false;
   bool _isSuggesting = false;
   bool _isPublishing = false;
 
+  String? get _placeName => _place?.fullName ?? _picked?.name;
+  LatLng? get _position => _place?.position ?? _picked?.position;
+
   @override
   void dispose() {
     _description.dispose();
     _url.dispose();
     _tag.dispose();
+    _placeField.dispose();
+    _placeFocus.dispose();
     super.dispose();
   }
 
@@ -48,23 +70,63 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   void _selectPlace(Place place) => setState(() {
         final oldPhoto = _place?.imageRef;
         _place = place;
+        _picked = null;
         // Si propone la foto del luogo, se non ne è già stata scelta un'altra.
-        if (_imageRef.startsWith('card:') || _imageRef == oldPhoto) {
+        if (_file == null &&
+            (_imageRef.startsWith('card:') || _imageRef == oldPhoto)) {
           _imageRef = place.imageRef ?? HubImage.cards.keys.first;
         }
       });
 
+  Future<void> _pickOnMap() async {
+    final picked = await Navigator.push<PickedLocation>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(
+          places: context.read<CatalogProvider>().places,
+          initial: _position,
+        ),
+      ),
+    );
+    if (picked == null) return;
+    setState(() {
+      final known = picked.place;
+      if (known != null) {
+        _selectPlace(known);
+      } else {
+        _place = null;
+        _picked = picked;
+      }
+      _placeField.text = _placeName ?? '';
+    });
+  }
+
+  Future<void> _pickMedia({required bool video, required bool camera}) async {
+    final media = context.read<MediaService>();
+    try {
+      final file = video
+          ? await media.pickVideo(fromCamera: camera)
+          : await media.pickImage(fromCamera: camera);
+      if (file == null) return;
+      setState(() {
+        _file = file;
+        _fileIsVideo = video;
+      });
+    } catch (_) {
+      _show('Impossibile aprire la galleria o la fotocamera.');
+    }
+  }
+
   Future<void> _suggest() async {
     final text = _description.text.trim();
-    if (text.isEmpty && _place == null) {
+    if (text.isEmpty && _placeName == null) {
       _show('Scrivi una descrizione o scegli un luogo.');
       return;
     }
     setState(() => _isSuggesting = true);
-    final result = await context.read<GroqService>().suggestHashtags(
-          description: text,
-          placeName: _place?.fullName,
-        );
+    final result = await context
+        .read<GroqService>()
+        .suggestHashtags(description: text, placeName: _placeName);
     if (!mounted) return;
     setState(() {
       _isSuggesting = false;
@@ -86,7 +148,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _show('Inserisci un indirizzo https valido.');
       return;
     }
-    setState(() => _imageRef = uri.toString());
+    setState(() {
+      _file = null;
+      _imageRef = uri.toString();
+    });
   }
 
   Future<void> _publish() async {
@@ -97,27 +162,41 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _show('Scrivi una descrizione.');
       return;
     }
-    final place = _place;
+    final feed = context.read<FeedProvider>();
+    final media = context.read<MediaService>();
     final navigator = Navigator.of(context);
+    final place = _place;
     setState(() => _isPublishing = true);
     try {
-      await context.read<FeedProvider>().publish(Post(
-            id: const Uuid().v4(),
-            authorId: user.id,
-            authorName: user.displayName,
-            authorPhotoUrl: user.photoUrl,
-            imageRef: _imageRef,
-            imageCredit: place != null && _imageRef == place.imageRef
-                ? place.imageCredit
-                : null,
-            description: text,
-            createdAt: DateTime.now(),
-            placeId: place?.id,
-            placeName: place?.fullName,
-            position: place?.position,
-            hashtags: _hashtags.toList(),
-          ));
+      var ref = _imageRef;
+      final file = _file;
+      if (file != null) {
+        ref = await media.store(file,
+            isVideo: _fileIsVideo, isDemo: user.isDemo);
+      }
+      await feed.publish(Post(
+        id: const Uuid().v4(),
+        authorId: user.id,
+        authorName: user.displayName,
+        authorPhotoUrl: user.photoUrl,
+        imageRef: ref,
+        mediaType: file != null && _fileIsVideo
+            ? MediaType.video
+            : MediaType.image,
+        imageCredit: file == null && place != null && ref == place.imageRef
+            ? place.imageCredit
+            : null,
+        description: text,
+        createdAt: DateTime.now(),
+        placeId: place?.id,
+        placeName: _placeName,
+        position: _position,
+        hashtags: _hashtags.toList(),
+        isPrivate: _isPrivate,
+      ));
       navigator.pop();
+    } on MediaException catch (error) {
+      _show(error.message);
     } on JsonBinException catch (error) {
       _show(error.message);
     }
@@ -126,56 +205,100 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final places = context.watch<FeedProvider>().places;
+    final places = context.watch<CatalogProvider>().places;
     final placePhoto = _place?.imageRef;
-    final images = [?placePhoto, ...HubImage.cards.keys];
+    final file = _file;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nuovo post'),
-        actions: [
-          TextButton(
-            onPressed: _isPublishing ? null : _publish,
-            child: Text(_isPublishing ? 'Invio…' : 'Pubblica'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Nuovo post')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: AspectRatio(aspectRatio: 1.4, child: HubImage(_imageRef)),
+            borderRadius: BorderRadius.circular(24),
+            child: AspectRatio(
+              aspectRatio: 1.25,
+              child: file == null
+                  ? HubImage(_imageRef)
+                  : _fileIsVideo
+                      ? const ColoredBox(
+                          color: Color(0xFF0B1220),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.videocam,
+                                    size: 48, color: Colors.white),
+                                SizedBox(height: 8),
+                                Text('Video pronto',
+                                    style: TextStyle(color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        )
+                      : Image.file(File(file.path), fit: BoxFit.cover),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ActionChip(
+                avatar: const Icon(Icons.photo_library_outlined, size: 18),
+                label: const Text('Galleria'),
+                onPressed: () => _pickMedia(video: false, camera: false),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: const Text('Scatta'),
+                onPressed: () => _pickMedia(video: false, camera: true),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.video_library_outlined, size: 18),
+                label: const Text('Video'),
+                onPressed: () => _pickMedia(video: true, camera: false),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.videocam_outlined, size: 18),
+                label: const Text('Registra'),
+                onPressed: () => _pickMedia(video: true, camera: true),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 64,
+            height: 60,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                for (final ref in images)
+                for (final ref in [?placePhoto, ...HubImage.cards.keys])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: Semantics(
                       button: true,
-                      selected: ref == _imageRef,
-                      label: ref == placePhoto ? 'Foto del luogo' : 'Cartolina',
+                      selected: file == null && ref == _imageRef,
+                      label:
+                          ref == placePhoto ? 'Foto del luogo' : 'Cartolina',
                       child: GestureDetector(
-                        onTap: () => setState(() => _imageRef = ref),
+                        onTap: () => setState(() {
+                          _file = null;
+                          _imageRef = ref;
+                        }),
                         child: Container(
-                          width: 64,
+                          width: 60,
                           clipBehavior: Clip.antiAlias,
                           foregroundDecoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               width: 3,
-                              color: ref == _imageRef
+                              color: file == null && ref == _imageRef
                                   ? AppColors.citrus
                                   : Colors.transparent,
                             ),
                           ),
                           decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(16)),
                           child: HubImage(ref),
                         ),
                       ),
@@ -184,11 +307,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 10),
           TextField(
             controller: _url,
             keyboardType: TextInputType.url,
             decoration: InputDecoration(
-              labelText: 'Oppure indirizzo https di una tua foto',
+              labelText: 'Oppure link https di una foto',
               suffixIcon: IconButton(
                 tooltip: 'Usa questa foto',
                 onPressed: _useUrl,
@@ -198,6 +322,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ),
           const SizedBox(height: 16),
           Autocomplete<Place>(
+            textEditingController: _placeField,
+            focusNode: _placeFocus,
             displayStringForOption: (place) => place.fullName,
             optionsBuilder: (value) =>
                 places.where((place) => place.matches(value.text)).take(6),
@@ -206,22 +332,33 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               controller: controller,
               focusNode: focusNode,
               onChanged: (text) {
-                // Testo modificato dopo la scelta: il luogo non vale più.
-                if (_place != null && text != _place?.fullName) {
-                  setState(() => _place = null);
+                // Testo cambiato dopo la scelta: il luogo non vale più.
+                if (text != _placeName) {
+                  setState(() {
+                    _place = null;
+                    _picked = null;
+                  });
                 }
               },
               decoration: InputDecoration(
                 labelText: 'Dove sei?',
                 hintText: 'Es. Cairoli',
                 prefixIcon: const Icon(Icons.place_outlined),
-                suffixIcon: _place == null
+                suffixIcon: _position == null
                     ? null
                     : const Icon(Icons.check_circle, color: AppColors.sea),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _pickOnMap,
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Scegli il punto sulla mappa'),
+            ),
+          ),
+          const SizedBox(height: 8),
           TextField(
             controller: _description,
             maxLength: 600,
@@ -231,19 +368,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             decoration: const InputDecoration(
               labelText: 'Descrizione',
               alignLabelWithHint: true,
-              border: OutlineInputBorder(),
             ),
           ),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.citrus,
-              foregroundColor: AppColors.ink,
-            ),
+          OutlinedButton.icon(
             onPressed: _isSuggesting ? null : _suggest,
-            icon: const Icon(Icons.auto_awesome),
-            label: Text(_isSuggesting
-                ? 'Sto pensando…'
-                : 'Suggerisci Hashtag con AI'),
+            icon: const Icon(Icons.auto_awesome, color: AppColors.citrus),
+            label: Text(
+                _isSuggesting ? 'Sto pensando…' : 'Suggerisci Hashtag con AI'),
           ),
           if (_suggestions.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -280,8 +411,67 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             ),
             onSubmitted: (_) => _addTag(),
           ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(_isPrivate ? Icons.lock : Icons.public),
+            title: const Text('Post privato'),
+            subtitle: const Text('Nell’app lo vedi solo tu'),
+            value: _isPrivate,
+            onChanged: (value) => setState(() => _isPrivate = value),
+          ),
+          const SizedBox(height: 12),
+          _PostMeButton(
+            isBusy: _isPublishing,
+            onPressed: _isPublishing ? null : _publish,
+          ),
         ],
       ),
     );
   }
+}
+
+/// Pulsante finale con il nome del progetto.
+class _PostMeButton extends StatelessWidget {
+  const _PostMeButton({required this.isBusy, required this.onPressed});
+
+  final bool isBusy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: AppColors.seaGradient,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.sea.withValues(alpha: 0.35),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onPressed,
+            child: SizedBox(
+              height: 58,
+              child: Center(
+                child: Text(
+                  isBusy ? 'Invio…' : 'Post ME',
+                  style: const TextStyle(
+                    fontFamily: 'Sora',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
