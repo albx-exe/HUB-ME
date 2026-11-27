@@ -55,6 +55,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/
+    - assets/images/
   fonts:
     - family: Sora # titoli
       fonts:

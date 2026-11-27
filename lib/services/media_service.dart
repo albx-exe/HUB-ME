@@ -45,6 +45,19 @@ class MediaService {
         maxDuration: maxVideoLength,
       );
 
+  /// Più foto e video insieme dalla galleria.
+  Future<List<XFile>> pickMany() => _picker.pickMultipleMedia(
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 82,
+      );
+
+  static bool isVideoFile(XFile file) {
+    final name = file.name.toLowerCase();
+    return (file.mimeType?.startsWith('video/') ?? false) ||
+        ['.mp4', '.mov', '.3gp', '.webm', '.mkv'].any(name.endsWith);
+  }
+
   /// Restituisce l'indirizzo da salvare nel post o nel profilo.
   Future<String> store(XFile file,
       {required bool isVideo, required bool isDemo}) async {

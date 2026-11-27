@@ -32,7 +32,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
       child: Scaffold(
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: AppColors.citrus,
-          foregroundColor: AppColors.ink,
+          foregroundColor: Colors.white,
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute<void>(

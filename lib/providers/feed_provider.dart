@@ -9,9 +9,7 @@ import '../services/seed_data_service.dart';
 
 /// Feed della modalità in uso.
 ///
-/// - Ufficiale: solo i post degli utenti, dal database.
-/// - Demo: post dimostrativi più quelli creati in Demo, solo sul telefono.
-/// I post privati si vedono solo dal loro autore.
+/// Solo i post degli utenti, dal database. I post privati si vedono solo dal loro autore.
 class FeedProvider extends ChangeNotifier {
   FeedProvider({required this.seed});
 
@@ -31,7 +29,6 @@ class FeedProvider extends ChangeNotifier {
   List<Place> _places = [];
   List<Place> get places => _places;
 
-  Map<String, Post> _seedPosts = {};
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
@@ -54,12 +51,9 @@ class FeedProvider extends ChangeNotifier {
   Future<void> load() async {
     final database = _database;
     if (_isLoading || database == null) return;
-    final isDemo = _user?.isDemo ?? false;
     _isLoading = true;
     notifyListeners();
     _places = await seed.loadPlaces();
-    _seedPosts =
-        isDemo ? {for (final post in await seed.loadPosts()) post.id: post} : {};
     var stored = const <Post>[];
     try {
       stored = await database.fetchPosts();
@@ -69,11 +63,7 @@ class FeedProvider extends ChangeNotifier {
     } on JsonBinException catch (error) {
       _notice = error.message;
     }
-    // Un post dimostrativo già salvato ha voti e commenti aggiornati.
-    _all = {
-      ..._seedPosts,
-      for (final post in stored) post.id: post,
-    }.values.toList()
+    _all = [...stored]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     _isLoading = false;
     notifyListeners();
@@ -102,7 +92,7 @@ class FeedProvider extends ChangeNotifier {
   Future<void> rate(Post post, UserAccount user, int? value) => _optimistic(
         post.withRating(user.id, value),
         () => _database!
-            .setRating(post.id, user.id, value, seed: _seedPosts[post.id]),
+            .setRating(post.id, user.id, value),
       );
 
   Future<void> addComment(Post post, UserAccount user, String text) {
@@ -116,7 +106,7 @@ class FeedProvider extends ChangeNotifier {
     return _optimistic(
       post.copyWith(comments: [...post.comments, comment]),
       () => _database!
-          .addComment(post.id, comment, seed: _seedPosts[post.id]),
+          .addComment(post.id, comment),
     );
   }
 

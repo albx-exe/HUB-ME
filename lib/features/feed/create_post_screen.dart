@@ -37,9 +37,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Place? _place;
   PickedLocation? _picked;
 
-  /// Foto o video scelto dal telefono, caricato solo al momento di postare.
-  XFile? _file;
-  bool _fileIsVideo = false;
+  /// Foto e video scelti dal telefono (vero = video), caricati solo al
+  /// momento di postare.
+  final List<(XFile, bool)> _files = [];
   String _imageRef = HubImage.cards.keys.first;
 
   bool _isPrivate = false;
@@ -72,7 +72,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         _place = place;
         _picked = null;
         // Si propone la foto del luogo, se non ne è già stata scelta un'altra.
-        if (_file == null &&
+        if (_files.isEmpty &&
             (_imageRef.startsWith('card:') || _imageRef == oldPhoto)) {
           _imageRef = place.imageRef ?? HubImage.cards.keys.first;
         }
@@ -104,14 +104,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Future<void> _pickMedia({required bool video, required bool camera}) async {
     final media = context.read<MediaService>();
     try {
-      final file = video
-          ? await media.pickVideo(fromCamera: camera)
-          : await media.pickImage(fromCamera: camera);
-      if (file == null) return;
-      setState(() {
-        _file = file;
-        _fileIsVideo = video;
-      });
+      final picked = camera
+          ? [
+              ?(video
+                  ? await media.pickVideo(fromCamera: true)
+                  : await media.pickImage(fromCamera: true)),
+            ]
+          : await media.pickMany();
+      final room = Post.maxMedia - _files.length;
+      if (picked.length > room) {
+        _show('Al massimo ${Post.maxMedia} foto e video per post.');
+      }
+      setState(() => _files.addAll(picked
+          .take(room)
+          .map((file) => (file, MediaService.isVideoFile(file)))));
     } catch (_) {
       _show('Impossibile aprire la galleria o la fotocamera.');
     }
@@ -149,7 +155,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       return;
     }
     setState(() {
-      _file = null;
+      _files.clear();
       _imageRef = uri.toString();
     });
   }
@@ -168,22 +174,24 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     final place = _place;
     setState(() => _isPublishing = true);
     try {
-      var ref = _imageRef;
-      final file = _file;
-      if (file != null) {
-        ref = await media.store(file,
-            isVideo: _fileIsVideo, isDemo: user.isDemo);
-      }
+      final uploaded = <PostMedia>[
+        for (final (file, isVideo) in _files)
+          PostMedia(
+            await media.store(file, isVideo: isVideo, isDemo: user.isDemo),
+            isVideo ? MediaType.video : MediaType.image,
+          ),
+      ];
+      final first = uploaded.firstOrNull;
+      final ref = first?.ref ?? _imageRef;
       await feed.publish(Post(
         id: const Uuid().v4(),
         authorId: user.id,
         authorName: user.displayName,
         authorPhotoUrl: user.photoUrl,
         imageRef: ref,
-        mediaType: file != null && _fileIsVideo
-            ? MediaType.video
-            : MediaType.image,
-        imageCredit: file == null && place != null && ref == place.imageRef
+        mediaType: first?.type ?? MediaType.image,
+        extraMedia: uploaded.skip(1).toList(),
+        imageCredit: first == null && place != null && ref == place.imageRef
             ? place.imageCredit
             : null,
         description: text,
@@ -207,7 +215,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Widget build(BuildContext context) {
     final places = context.watch<CatalogProvider>().places;
     final placePhoto = _place?.imageRef;
-    final file = _file;
+    final firstFile = _files.firstOrNull;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Nuovo post')),
@@ -218,9 +226,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             borderRadius: BorderRadius.circular(24),
             child: AspectRatio(
               aspectRatio: 1.25,
-              child: file == null
+              child: firstFile == null
                   ? HubImage(_imageRef)
-                  : _fileIsVideo
+                  : firstFile.$2
                       ? const ColoredBox(
                           color: Color(0xFF0B1220),
                           child: Center(
@@ -236,28 +244,70 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             ),
                           ),
                         )
-                      : Image.file(File(file.path), fit: BoxFit.cover),
+                      : Image.file(File(firstFile.$1.path), fit: BoxFit.cover),
             ),
           ),
+          if (_files.length > 1) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 64,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final (index, (file, isVideo)) in _files.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: SizedBox.square(
+                              dimension: 64,
+                              child: isVideo
+                                  ? const ColoredBox(
+                                      color: Color(0xFF0B1220),
+                                      child: Icon(Icons.videocam,
+                                          color: Colors.white))
+                                  : Image.file(File(file.path),
+                                      fit: BoxFit.cover),
+                            ),
+                          ),
+                          Positioned(
+                            top: -6,
+                            right: -6,
+                            child: IconButton(
+                              tooltip: 'Togli',
+                              iconSize: 16,
+                              onPressed: () =>
+                                  setState(() => _files.removeAt(index)),
+                              icon: const Icon(Icons.cancel,
+                                  color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
+          Text('${_files.length}/${Post.maxMedia} foto e video',
+              style: TextStyle(color: context.muted, fontSize: 12)),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               ActionChip(
                 avatar: const Icon(Icons.photo_library_outlined, size: 18),
-                label: const Text('Galleria'),
+                label: const Text('Galleria (più file)'),
                 onPressed: () => _pickMedia(video: false, camera: false),
               ),
               ActionChip(
                 avatar: const Icon(Icons.photo_camera_outlined, size: 18),
                 label: const Text('Scatta'),
                 onPressed: () => _pickMedia(video: false, camera: true),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.video_library_outlined, size: 18),
-                label: const Text('Video'),
-                onPressed: () => _pickMedia(video: true, camera: false),
               ),
               ActionChip(
                 avatar: const Icon(Icons.videocam_outlined, size: 18),
@@ -277,12 +327,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: Semantics(
                       button: true,
-                      selected: file == null && ref == _imageRef,
+                      selected: _files.isEmpty && ref == _imageRef,
                       label:
                           ref == placePhoto ? 'Foto del luogo' : 'Cartolina',
                       child: GestureDetector(
                         onTap: () => setState(() {
-                          _file = null;
+                          _files.clear();
                           _imageRef = ref;
                         }),
                         child: Container(
@@ -292,7 +342,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               width: 3,
-                              color: file == null && ref == _imageRef
+                              color: _files.isEmpty && ref == _imageRef
                                   ? AppColors.citrus
                                   : Colors.transparent,
                             ),

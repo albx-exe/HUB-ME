@@ -79,7 +79,9 @@ class SessionProvider extends ChangeNotifier {
     return true;
   }
 
-  /// Lo stesso telefono ritrova sempre lo stesso ospite.
+  /// Ospite locale: non più accessibile dall'app (la modalità Demo è stata
+  /// tolta), resta solo per i test automatici.
+  @visibleForTesting
   Future<void> signInAsGuest() async {
     final preferences = await SharedPreferences.getInstance();
     final guest =

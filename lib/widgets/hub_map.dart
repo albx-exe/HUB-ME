@@ -7,8 +7,8 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import 'hub_image.dart';
 
-/// Mappa dai colori tenui (CARTO Positron e Dark Matter, dati OpenStreetMap),
-/// chiara o scura secondo il tema.
+/// Mappa minimale: tessere OpenStreetMap (gratuite, senza chiave) rese in
+/// scala di grigi tenui, chiare o scure secondo il tema.
 class HubMap extends StatelessWidget {
   const HubMap({
     super.key,
@@ -39,7 +39,7 @@ class HubMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.isDark ? 'dark_all' : 'light_all';
+    final filter = ColorFilter.matrix(context.isDark ? _night : _day);
     return FlutterMap(
       mapController: controller,
       options: MapOptions(
@@ -60,10 +60,9 @@ class HubMap extends StatelessWidget {
       children: [
         if (HubImage.networkEnabled)
           TileLayer(
-            urlTemplate:
-                'https://{s}.basemaps.cartocdn.com/$style/{z}/{x}/{y}{r}.png',
-            subdomains: const ['a', 'b', 'c', 'd'],
-            retinaMode: RetinaMode.isHighDensity(context),
+            urlTemplate: AppConstants.osmTileUrl,
+            tileBuilder: (_, tile, _) =>
+                ColorFiltered(colorFilter: filter, child: tile),
             userAgentPackageName: AppConstants.packageName,
             maxNativeZoom: 19,
           ),
@@ -84,7 +83,7 @@ class HubMap extends StatelessWidget {
                 color: context.card.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text('${AppConstants.osmAttribution} © CARTO',
+              child: Text(AppConstants.osmAttribution,
                   style: TextStyle(fontSize: 10, color: context.muted)),
             ),
           ),
@@ -93,6 +92,20 @@ class HubMap extends StatelessWidget {
     );
   }
 }
+
+// Grigio chiaro poco contrastato (giorno) e grigio scuro invertito (notte).
+const _day = <double>[
+  0.17, 0.41, 0.07, 0, 70, //
+  0.17, 0.41, 0.07, 0, 72,
+  0.17, 0.41, 0.07, 0, 78,
+  0, 0, 0, 1, 0,
+];
+const _night = <double>[
+  -0.14, -0.33, -0.06, 0, 150, //
+  -0.14, -0.33, -0.06, 0, 152,
+  -0.14, -0.33, -0.06, 0, 162,
+  0, 0, 0, 1, 0,
+];
 
 /// Segnaposto rotondo e pulito, con bordo e ombra leggera.
 class MapDot extends StatelessWidget {

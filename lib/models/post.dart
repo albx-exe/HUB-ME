@@ -37,6 +37,23 @@ class Comment {
 
 enum MediaType { image, video }
 
+/// Una foto o un video del post.
+class PostMedia {
+  const PostMedia(this.ref, [this.type = MediaType.image]);
+
+  final String ref;
+  final MediaType type;
+
+  bool get isVideo => type == MediaType.video;
+
+  factory PostMedia.fromJson(JsonMap json) => PostMedia(
+        readString(json, 'ref'),
+        MediaType.values.asNameMap()[json['type']] ?? MediaType.image,
+      );
+
+  JsonMap toJson() => {'ref': ref, 'type': type.name};
+}
+
 /// Post del feed. I dati del luogo e dell'autore sono copiati nel post, così
 /// il feed si mostra con una sola lettura da JSONBin.
 class Post {
@@ -57,7 +74,17 @@ class Post {
     this.ratings = const {},
     this.comments = const [],
     this.isPrivate = false,
+    this.extraMedia = const [],
   });
+
+  /// Massimo di foto e video per post.
+  static const maxMedia = 10;
+
+  /// Foto e video oltre al primo, mostrati scorrendo.
+  final List<PostMedia> extraMedia;
+
+  List<PostMedia> get allMedia =>
+      [PostMedia(imageRef, mediaType), ...extraMedia];
 
   final String id;
   final String authorId;
@@ -129,6 +156,10 @@ class Post {
       ratings: ratings,
       comments: readList(json, 'comments', Comment.fromJson),
       isPrivate: readBool(json, 'isPrivate'),
+      extraMedia: readList(json, 'extraMedia', PostMedia.fromJson)
+          .where((item) => item.ref.isNotEmpty)
+          .take(maxMedia - 1)
+          .toList(),
     );
   }
 
@@ -151,6 +182,7 @@ class Post {
       'ratings': ratings,
       'comments': comments.map((comment) => comment.toJson()).toList(),
       'isPrivate': isPrivate,
+      'extraMedia': extraMedia.map((item) => item.toJson()).toList(),
     };
   }
 
@@ -171,5 +203,6 @@ class Post {
         ratings: ratings ?? this.ratings,
         comments: comments ?? this.comments,
         isPrivate: isPrivate,
+        extraMedia: extraMedia,
       );
 }

@@ -72,6 +72,35 @@ class _CompassPainter extends CustomPainter {
       oldDelegate.angle != angle;
 }
 
+/// Icona dell'app, con un'ombra viola leggera.
+class AppIconImage extends StatelessWidget {
+  const AppIconImage({super.key, this.size = 96});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.citrus.withValues(alpha: 0.45),
+              blurRadius: size * 0.4,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.24),
+          child: Image.asset(
+            'assets/images/app_icon.png',
+            width: size,
+            height: size,
+            errorBuilder: (_, _, _) => HubLogo(size: size),
+          ),
+        ),
+      );
+}
+
 /// Titolo con un leggero rilievo; le lettere salgono una dopo l'altra.
 class HubTitle extends StatelessWidget {
   const HubTitle(this.text, {super.key, this.fontSize = 54});
@@ -120,7 +149,7 @@ class HubTitle extends StatelessWidget {
               fontWeight: FontWeight.w800,
               letterSpacing: -1,
               // "ME" in oro: Messina.
-              color: index >= 4 ? AppColors.citrus : Colors.white,
+              color: index >= 4 ? AppColors.violetLight : Colors.white,
               shadows: const [
                 Shadow(color: Color(0xFF00365F), offset: Offset(0, 2)),
                 Shadow(color: Color(0xFF002440), offset: Offset(0, 4)),
@@ -141,9 +170,10 @@ class NightBackdrop extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0, -0.6),
-            radius: 1.2,
-            colors: [Color(0xFF0B4474), AppColors.nightBackground],
+            center: Alignment(-0.9, -0.2),
+            radius: 1.3,
+            colors: [Color(0xFF1E3FA8), Color(0xFF0A1230), AppColors.nightBackground],
+            stops: [0, 0.45, 1],
           ),
         ),
         child: CustomPaint(
@@ -156,12 +186,17 @@ class NightBackdrop extends StatelessWidget {
 class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final line = Paint()..color = const Color(0x0DFFFFFF);
-    for (var x = 0.0; x < size.width; x += 36) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+    // Poche linee sottili, come una cartina tecnica.
+    final line = Paint()
+      ..color = const Color(0x1A8FB4FF)
+      ..strokeWidth = 1;
+    for (final x in [0.62, 0.86]) {
+      canvas.drawLine(Offset(size.width * x, 0),
+          Offset(size.width * x, size.height), line);
     }
-    for (var y = 0.0; y < size.height; y += 36) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    for (final y in [0.08, 0.22, 0.62]) {
+      canvas.drawLine(Offset(0, size.height * y),
+          Offset(size.width, size.height * y), line);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_me/main.dart';
 import 'package:hub_me/models/itinerary.dart';
@@ -69,8 +70,25 @@ Future<void> startApp(
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pumpAndSettle();
+  // Elemento non ancora costruito in fondo a una lista: si scorre giù.
+  if (find.text(text).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(find.text(text), 200,
+        scrollable: find
+            .byWidgetPredicate((widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down)
+            .last);
+  }
+  // Si scorre solo se serve: altrimenti si sposterebbero anche le sezioni
+  // laterali della schermata principale.
+  final rect = tester.getRect(find.text(text));
+  // Si esclude la fascia in basso coperta dalla barra di navigazione.
+  final size = tester.view.physicalSize;
+  final screen = Rect.fromLTWH(0, 0, size.width, size.height - 120);
+  if (!screen.contains(rect.center)) {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }

@@ -30,7 +30,9 @@ void main() {
       (tester) async {
     final session = await start(tester);
     expect(find.text('Google non configurato'), findsOneWidget);
-    await tapText(tester, 'Entra in modalità Demo');
+    expect(find.textContaining('Demo'), findsNothing);
+    await session.signInAsGuest();
+    await tester.pumpAndSettle();
 
     // Il consenso non è preselezionato e "Continua" resta disattivato.
     expect(find.text('La tua privacy'), findsOneWidget);
@@ -64,14 +66,15 @@ void main() {
     await tapText(tester, 'Cancella i miei dati');
     await tapText(tester, 'Cancella');
     expect(session.step, SessionStep.login);
-    expect(find.text('Entra in modalità Demo'), findsOneWidget);
+    expect(find.text('Google non configurato'), findsOneWidget);
     expect(await session.demoDatabase.fetchUser(saved.id), isNull);
   });
 
   testWidgets('rifiutando la privacy si torna al login senza salvare',
       (tester) async {
     final session = await start(tester);
-    await tapText(tester, 'Entra in modalità Demo');
+    await session.signInAsGuest();
+    await tester.pumpAndSettle();
     final id = session.user!.id;
     await tapText(tester, 'Rifiuta ed esci');
     expect(session.step, SessionStep.login);

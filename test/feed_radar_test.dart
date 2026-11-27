@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -40,6 +42,17 @@ void main() {
 
   testWidgets('feed: mi piace, commento e navigazione', (tester) async {
     await signIn();
+    await session.demoDatabase.addPost(Post(
+      id: 'p1',
+      authorId: 'altro',
+      authorName: 'Altro utente',
+      imageRef: 'card:mare',
+      description: 'Tramonto sullo Stretto',
+      createdAt: DateTime(2026, 11, 26),
+      placeName: 'Torre Faro, Messina',
+      position: const LatLng(38.266, 15.646),
+      extraMedia: const [PostMedia('card:tramonto')],
+    ));
     await startApp(tester, session);
     expect(find.byType(PostCard), findsWidgets);
 
@@ -111,8 +124,19 @@ void main() {
   });
 
   test('se il salvataggio fallisce il mi piace viene annullato', () async {
+    final stored = Post(
+      id: 'p1',
+      authorId: 'altro',
+      authorName: 'Altro',
+      imageRef: 'card:mare',
+      description: 'x',
+      createdAt: DateTime(2026),
+    );
+    // Lettura riuscita, scrittura fallita.
     final offline = JsonBinService(
-      client: MockClient((_) async => throw http.ClientException('x')),
+      client: MockClient((request) async => request.method == 'GET'
+          ? http.Response(jsonEncode({'posts': [stored.toJson()]}), 200)
+          : throw http.ClientException('x')),
       config: const JsonBinConfig(
           accessKey: 'k',
           binIds: {'users': 'u', 'posts': 'p', 'itineraries': 'i'}),
@@ -122,7 +146,6 @@ void main() {
       ..setSession(session.user, offline);
     await feed.load();
     expect(feed.posts, isNotEmpty);
-    expect(feed.notice, isNotNull);
     await expectLater(feed.rate(feed.posts.first, session.user!, 4),
         throwsA(isA<JsonBinException>()));
     expect(feed.posts.first.ratings, isEmpty);
@@ -135,7 +158,7 @@ void main() {
     final demoFeed = FeedProvider(seed: seed)
       ..setSession(guest, session.demoDatabase);
     await demoFeed.load();
-    expect(demoFeed.posts.every((post) => post.id.startsWith('seed-')), isTrue);
+    expect(demoFeed.posts, isEmpty); // niente post dimostrativi
     await demoFeed.publish(Post(
       id: 'p-privato',
       authorId: guest.id,

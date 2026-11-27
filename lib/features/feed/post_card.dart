@@ -8,6 +8,7 @@ import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../services/jsonbin_service.dart';
 import '../../widgets/hub_image.dart';
+import '../../widgets/media_carousel.dart';
 import '../../widgets/rating_heart.dart';
 import '../navigation/navigation_screen.dart';
 import 'comments_sheet.dart';
@@ -135,7 +136,8 @@ class _PostCardState extends State<PostCard> with PostActions {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      HubImage(post.imageRef, isVideo: post.isVideo),
+                      MediaCarousel(
+                          media: post.allMedia, itemBuilder: mediaPreview),
                       if (credit != null)
                         Align(
                           alignment: Alignment.bottomRight,

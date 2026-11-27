@@ -263,7 +263,28 @@ class _RadarScreenState extends State<RadarScreen>
     );
   }
 
-  Widget _buildRadar(RadarState state) {
+  /// Le fermate ATM sono centinaia: se ne mostrano solo le più vicine.
+  static const _maxStops = 8;
+
+  RadarState _declutter(RadarState state) {
+    var stops = 0;
+    return RadarState(
+      userPosition: state.userPosition,
+      heading: state.heading,
+      pitch: state.pitch,
+      view: state.view,
+      mapBlend: state.mapBlend,
+      readings: [
+        for (final reading in state.readings)
+          if (reading.target.type != RadarTargetType.atmStop ||
+              stops++ < _maxStops)
+            reading,
+      ],
+    );
+  }
+
+  Widget _buildRadar(RadarState raw) {
+    final state = _declutter(raw);
     final blend = switch (_mode) {
       _ViewMode.auto => state.mapBlend,
       _ViewMode.radar => 0.0,
@@ -310,17 +331,17 @@ class _RadarScreenState extends State<RadarScreen>
         for (final reading in isVisible ? state.readings : const <RadarReading>[])
           Marker(
             point: reading.target.position,
-            width: 38,
-            height: 38,
+            width: 30,
+            height: 30,
             child: Semantics(
               button: true,
               label: reading.target.title,
               child: GestureDetector(
                 onTap: () => _openTarget(reading),
-                child: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Icon(radarIcons[reading.target.type],
-                      size: 22, color: radarColors[reading.target.type]),
+                child: MapDot(
+                  icon: radarIcons[reading.target.type]!,
+                  color: radarColors[reading.target.type]!,
+                  size: 30,
                 ),
               ),
             ),
@@ -346,7 +367,7 @@ class _RadarScreenState extends State<RadarScreen>
             style: SegmentedButton.styleFrom(
               backgroundColor: context.card,
               selectedBackgroundColor: AppColors.citrus,
-              selectedForegroundColor: AppColors.ink,
+              selectedForegroundColor: Colors.white,
               visualDensity: VisualDensity.compact,
             ),
             showSelectedIcon: false,

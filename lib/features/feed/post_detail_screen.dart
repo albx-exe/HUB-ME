@@ -10,6 +10,7 @@ import '../../models/post.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/hub_image.dart';
+import '../../widgets/media_carousel.dart';
 import '../../widgets/rating_heart.dart';
 import 'comments_sheet.dart';
 import 'post_card.dart';
@@ -63,12 +64,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
-              child: post.isVideo
-                  ? PostVideo(source: post.imageRef)
-                  : InteractiveViewer(
-                      maxScale: 4,
-                      child: HubImage(post.imageRef, fit: BoxFit.contain),
-                    ),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: MediaCarousel(
+                  media: post.allMedia,
+                  itemBuilder: (item) => item.isVideo
+                      ? Center(child: PostVideo(source: item.ref))
+                      : InteractiveViewer(
+                          maxScale: 4,
+                          child: HubImage(item.ref, fit: BoxFit.contain),
+                        ),
+                ),
+              ),
             ),
           ),
           if (post.imageCredit case final credit?)

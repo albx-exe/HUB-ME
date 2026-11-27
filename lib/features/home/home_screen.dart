@@ -26,6 +26,22 @@ class _HomeScreenState extends State<HomeScreen> {
   /// 0 Feed, 1 Eventi, 2 Radar, 3 Posti, 4 Avventura.
   int _index = 0;
 
+  /// Le sezioni si cambiano anche scorrendo con il dito.
+  final _pages = PageController();
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _select(int index) {
+    setState(() => _index = index);
+    _pages.animateToPage(index,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic);
+  }
+
   void _open(Widget screen) => Navigator.push(
         context,
         MaterialPageRoute<void>(builder: (_) => screen),
@@ -40,35 +56,31 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             if (!isRadar) _Header(onOpen: _open),
-            // Si costruisce solo la sezione aperta: uscendo dal radar i
-            // sensori si spengono.
+            // Scorrendo a destra e a sinistra si cambia sezione. Le sezioni
+            // fuori schermo non restano attive: uscendo dal radar i sensori
+            // si spengono. Sul radar lo scorrimento è libero per la mappa.
             Expanded(
-              child: switch (_index) {
-                0 => const FeedScreen(),
-                1 => const EventsScreen(),
-                2 => const RadarScreen(),
-                3 => const PlacesScreen(),
-                _ => const AdventureScreen(),
-              },
+              child: PageView(
+                controller: _pages,
+                physics: isRadar
+                    ? const NeverScrollableScrollPhysics()
+                    : const PageScrollPhysics(),
+                onPageChanged: (index) => setState(() => _index = index),
+                children: const [
+                  FeedScreen(),
+                  EventsScreen(),
+                  RadarScreen(),
+                  PlacesScreen(),
+                  AdventureScreen(),
+                ],
+              ),
             ),
           ],
         ),
       ),
-      floatingActionButton: _index == 0
-          ? Padding(
-              padding: EdgeInsets.zero,
-              child: FloatingActionButton(
-                tooltip: 'Nuovo post',
-                backgroundColor: AppColors.citrus,
-                foregroundColor: AppColors.ink,
-                onPressed: () => _open(const CreatePostScreen()),
-                child: const Icon(Icons.add),
-              ),
-            )
-          : null,
       bottomNavigationBar: _FloatingBar(
         index: _index,
-        onSelect: (index) => setState(() => _index = index),
+        onSelect: _select,
       ),
     );
   }
@@ -113,8 +125,10 @@ class _Header extends StatelessWidget {
                 Text('Messina in tasca',
                     style: TextStyle(color: context.accent, fontSize: 13)),
                 const SizedBox(height: 10),
+                Text(_greeting(),
+                    style: TextStyle(color: context.muted, fontSize: 14)),
                 Text(
-                  '${_greeting()}, $firstName',
+                  firstName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge,
@@ -122,6 +136,13 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          IconButton.filled(
+            tooltip: 'Nuovo post',
+            style: IconButton.styleFrom(backgroundColor: AppColors.citrus),
+            onPressed: () => onOpen(const CreatePostScreen()),
+            icon: const Icon(Icons.add, color: Colors.white),
+          ),
+          const SizedBox(width: 8),
           IconButton(
             tooltip: context.isDark ? 'Tema chiaro' : 'Tema scuro',
             style: IconButton.styleFrom(
@@ -132,7 +153,7 @@ class _Header extends StatelessWidget {
                 context.isDark ? ThemeMode.light : ThemeMode.dark),
             icon: Icon(
               context.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              color: AppColors.citrus,
+              color: AppColors.violetLight,
             ),
           ),
           const SizedBox(width: 8),

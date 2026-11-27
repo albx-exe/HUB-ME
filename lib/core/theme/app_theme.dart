@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppColors {
   static const strait = Color(0xFF1D5FD1); // blu dello Stretto
   static const sea = Color(0xFF4C9BFF); // azzurro mare
-  static const citrus = Color(0xFFF4B860); // oro agrumi
+  /// Accento viola (il nome resta per compatibilità con il resto del codice).
+  static const citrus = Color(0xFF8B5CF6);
+  static const violetLight = Color(0xFFB79CFF);
   static const messinaRed = Color(0xFFE5484D); // rosso Messina
   static const heart = Color(0xFFFF5A5F);
 
@@ -64,7 +66,7 @@ abstract final class AppTheme {
       secondary: AppColors.sea,
       // Testo scuro sull'oro: il bianco avrebbe un contrasto insufficiente.
       tertiary: AppColors.citrus,
-      onTertiary: AppColors.ink,
+      onTertiary: Colors.white,
       error: AppColors.messinaRed,
       onError: Colors.white,
       surface: AppColors.background,
@@ -85,7 +87,7 @@ abstract final class AppTheme {
       onPrimary: const Color(0xFF00214A),
       secondary: AppColors.sea,
       tertiary: AppColors.citrus,
-      onTertiary: AppColors.ink,
+      onTertiary: Colors.white,
       error: AppColors.nightRed,
       onError: AppColors.ink,
       surface: AppColors.nightBackground,

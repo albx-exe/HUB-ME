@@ -256,7 +256,10 @@ void main() {
     await tapText(tester, 'Scuro');
     expect(Theme.of(tester.element(find.text('Aspetto'))).brightness,
         Brightness.dark);
-    await tapText(tester, 'Modifica interessi');
+    await tester.ensureVisible(find.text('Modifica interessi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifica interessi'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Uncinetto');
     await tester.pumpAndSettle();
     await tapText(tester, 'Aggiungi “Uncinetto”');

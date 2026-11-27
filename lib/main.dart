@@ -128,6 +128,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        body: NightBackdrop(child: Center(child: HubLogo())),
+        body: NightBackdrop(child: Center(child: AppIconImage(size: 120))),
       );
 }
