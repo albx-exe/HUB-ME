@@ -12,10 +12,15 @@ class LocationService {
   static LatLng? _cached;
   static DateTime? _cachedAt;
 
-  Future<LatLng?> currentPosition({required bool privacyConsent}) async {
+  /// [fresh]: per verificare una visita serve una lettura nuova.
+  Future<LatLng?> currentPosition({
+    required bool privacyConsent,
+    bool fresh = false,
+  }) async {
     if (!privacyConsent) return null;
     final cachedAt = _cachedAt;
-    if (_cached != null &&
+    if (!fresh &&
+        _cached != null &&
         cachedAt != null &&
         DateTime.now().difference(cachedAt) < _freshFor) {
       return _cached;
@@ -31,12 +36,16 @@ class LocationService {
         return null;
       }
       final last = await Geolocator.getLastKnownPosition();
-      final position = last != null &&
+      final position =
+          !fresh &&
+              last != null &&
               DateTime.now().difference(last.timestamp) < _freshFor
           ? last
           : await Geolocator.getCurrentPosition(
-              locationSettings: const LocationSettings(
-                accuracy: LocationAccuracy.medium,
+              locationSettings: LocationSettings(
+                accuracy: fresh
+                    ? LocationAccuracy.high
+                    : LocationAccuracy.medium,
                 timeLimit: Duration(seconds: 6),
               ),
             );

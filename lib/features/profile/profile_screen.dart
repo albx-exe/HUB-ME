@@ -23,8 +23,9 @@ class ProfileScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Cancellare i tuoi dati?'),
         content: const Text(
-            'Elimineremo profilo, post, commenti, “mi piace” e itinerari. '
-            'L’operazione non si può annullare.'),
+          'Elimineremo profilo, post, commenti, “mi piace” e itinerari. '
+          'L’operazione non si può annullare.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -32,7 +33,8 @@ class ProfileScreen extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: AppColors.messinaRed),
+              backgroundColor: AppColors.messinaRed,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Cancella'),
           ),
@@ -45,7 +47,8 @@ class ProfileScreen extends StatelessWidget {
       navigator.popUntil((route) => route.isFirst);
     } on JsonBinException catch (error) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Cancellazione incompleta: $error')));
+        SnackBar(content: Text('Cancellazione incompleta: $error')),
+      );
     }
   }
 
@@ -71,7 +74,10 @@ class ProfileScreen extends StatelessWidget {
                   Row(
                     children: [
                       UserAvatar(
-                          name: user.displayName, photo: photo, radius: 34),
+                        name: user.displayName,
+                        photo: photo,
+                        radius: 34,
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -137,12 +143,16 @@ class ProfileScreen extends StatelessWidget {
                   onChanged: session.setSensorsAllowed,
                 ),
                 ListTile(
-                  leading: Icon(session.store.isLocalOnly
-                      ? Icons.phone_android
-                      : Icons.cloud_done_outlined),
-                  title: Text(session.store.isLocalOnly
-                      ? 'Dati solo su questo telefono'
-                      : 'Dati salvati su JSONBin.io'),
+                  leading: Icon(
+                    session.store.isLocalOnly
+                        ? Icons.phone_android
+                        : Icons.cloud_done_outlined,
+                  ),
+                  title: Text(
+                    session.store.isLocalOnly
+                        ? 'Dati solo su questo telefono'
+                        : 'Dati salvati su JSONBin.io',
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.network_check),
@@ -165,18 +175,26 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Aspetto',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  const Text(
+                    'Aspetto',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 10),
                   SegmentedButton<ThemeMode>(
                     showSelectedIcon: false,
                     segments: const [
                       ButtonSegment(
-                          value: ThemeMode.system, label: Text('Auto')),
+                        value: ThemeMode.system,
+                        label: Text('Auto'),
+                      ),
                       ButtonSegment(
-                          value: ThemeMode.light, label: Text('Chiaro')),
+                        value: ThemeMode.light,
+                        label: Text('Chiaro'),
+                      ),
                       ButtonSegment(
-                          value: ThemeMode.dark, label: Text('Scuro')),
+                        value: ThemeMode.dark,
+                        label: Text('Scuro'),
+                      ),
                     ],
                     selected: {context.watch<ThemeProvider>().mode},
                     onSelectionChanged: (value) =>
@@ -198,8 +216,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TextButton.icon(
-            style: TextButton.styleFrom(
-                foregroundColor: context.alert),
+            style: TextButton.styleFrom(foregroundColor: context.alert),
             onPressed: () => _delete(context),
             icon: const Icon(Icons.delete_outline),
             label: const Text('Cancella i miei dati'),

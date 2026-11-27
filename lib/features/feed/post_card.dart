@@ -93,10 +93,9 @@ class _PostCardState extends State<PostCard> with PostActions {
   Post get post => widget.post;
 
   void _openDetail() => Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-            builder: (_) => PostDetailScreen(postId: post.id)),
-      );
+    context,
+    MaterialPageRoute<void>(builder: (_) => PostDetailScreen(postId: post.id)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +115,10 @@ class _PostCardState extends State<PostCard> with PostActions {
                     tooltip: 'Altre azioni',
                     onSelected: (_) => confirmDelete(),
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'delete', child: Text('Elimina post')),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Elimina post'),
+                      ),
                     ],
                   )
                 : null,
@@ -137,21 +139,29 @@ class _PostCardState extends State<PostCard> with PostActions {
                     fit: StackFit.expand,
                     children: [
                       MediaCarousel(
-                          media: post.allMedia, itemBuilder: mediaPreview),
+                        media: post.allMedia,
+                        itemBuilder: mediaPreview,
+                      ),
                       if (credit != null)
                         Align(
                           alignment: Alignment.bottomRight,
                           child: Container(
                             margin: const EdgeInsets.all(8),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black54,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(credit,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 10)),
+                            child: Text(
+                              credit,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
                         ),
                       if (_showHeart)
@@ -165,8 +175,11 @@ class _PostCardState extends State<PostCard> with PostActions {
                             },
                             builder: (_, value, child) =>
                                 Transform.scale(scale: value, child: child),
-                            child: const Icon(Icons.favorite,
-                                size: 110, color: Colors.white),
+                            child: const Icon(
+                              Icons.favorite,
+                              size: 110,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                     ],
@@ -231,9 +244,11 @@ class PostHeader extends StatelessWidget {
       title: Row(
         children: [
           Flexible(
-            child: Text(post.authorName,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              post.authorName,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           if (post.isPrivate) ...[
             const SizedBox(width: 6),
@@ -259,26 +274,32 @@ class PostText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(post.description,
-              maxLines: maxLines,
-              overflow: maxLines == null ? null : TextOverflow.ellipsis),
-          if (post.hashtags.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              post.hashtags.map((tag) => '#$tag').join(' '),
-              style: TextStyle(
-                  color: context.accent, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        post.description,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      ),
+      if (post.hashtags.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(
+          post.hashtags.map((tag) => '#$tag').join(' '),
+          style: TextStyle(color: context.accent, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ],
+  );
 }
 
 /// Foto del profilo, oppure l'iniziale del nome.
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.name, this.photo, this.radius = 20});
+  const UserAvatar({
+    super.key,
+    required this.name,
+    this.photo,
+    this.radius = 20,
+  });
 
   final String name;
   final String? photo;
@@ -287,14 +308,18 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = photo;
-    final hasPhoto = url != null && (url.startsWith('/') || HubImage.networkEnabled);
+    final hasPhoto =
+        url != null && (url.startsWith('/') || HubImage.networkEnabled);
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.strait,
       child: hasPhoto
           ? ClipOval(
               child: SizedBox.square(
-                  dimension: radius * 2, child: HubImage(url)))
+                dimension: radius * 2,
+                child: HubImage(url),
+              ),
+            )
           : Text(
               name.characters.firstOrNull?.toUpperCase() ?? '?',
               style: TextStyle(color: Colors.white, fontSize: radius * 0.8),

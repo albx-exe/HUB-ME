@@ -8,8 +8,12 @@ import '../services/media_service.dart';
 
 /// Foto da URL https o asset; in mancanza, una "cartolina" colorata.
 class HubImage extends StatelessWidget {
-  const HubImage(this.imageRef,
-      {super.key, this.fit = BoxFit.cover, this.isVideo = false});
+  const HubImage(
+    this.imageRef, {
+    super.key,
+    this.fit = BoxFit.cover,
+    this.isVideo = false,
+  });
 
   final String? imageRef;
   final BoxFit fit;
@@ -49,7 +53,11 @@ class HubImage extends StatelessWidget {
           child: CircleAvatar(
             radius: 30,
             backgroundColor: Colors.black54,
-            child: Icon(Icons.play_arrow_rounded, size: 40, color: Colors.white),
+            child: Icon(
+              Icons.play_arrow_rounded,
+              size: 40,
+              color: Colors.white,
+            ),
           ),
         ),
       ],
@@ -63,8 +71,7 @@ class HubImage extends StatelessWidget {
         File(ref),
         fit: fit,
         cacheWidth: 1080,
-        errorBuilder: (_, _, _) =>
-            const _Card(gradient: AppColors.seaGradient),
+        errorBuilder: (_, _, _) => const _Card(gradient: AppColors.seaGradient),
       );
     }
     if (ref.startsWith('https://') && networkEnabled) {
@@ -82,8 +89,7 @@ class HubImage extends StatelessWidget {
       return Image.asset(
         ref,
         fit: fit,
-        errorBuilder: (_, _, _) =>
-            const _Card(gradient: AppColors.seaGradient),
+        errorBuilder: (_, _, _) => const _Card(gradient: AppColors.seaGradient),
       );
     }
     return _Card(gradient: cards[ref] ?? AppColors.seaGradient);
@@ -97,9 +103,9 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(gradient: gradient),
-        child: const Center(
-          child: Icon(Icons.explore, size: 48, color: Colors.white70),
-        ),
-      );
+    decoration: BoxDecoration(gradient: gradient),
+    child: const Center(
+      child: Icon(Icons.explore, size: 48, color: Colors.white70),
+    ),
+  );
 }

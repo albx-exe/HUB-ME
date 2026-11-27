@@ -19,8 +19,10 @@ abstract final class ApiConfig {
   /// Un bin per raccolta: limita i conflitti tra scritture simultanee.
   static const usersBinId = String.fromEnvironment('JSONBIN_USERS_BIN_ID');
   static const postsBinId = String.fromEnvironment('JSONBIN_POSTS_BIN_ID');
-  static const itinerariesBinId =
-      String.fromEnvironment('JSONBIN_ITINERARIES_BIN_ID');
+  static const placesBinId = String.fromEnvironment('JSONBIN_PLACES_BIN_ID');
+  static const itinerariesBinId = String.fromEnvironment(
+    'JSONBIN_ITINERARIES_BIN_ID',
+  );
 
   // --- Groq (endpoint compatibile OpenAI) ---
   static const groqBaseUrl = 'https://api.groq.com/openai/v1';
@@ -35,17 +37,20 @@ abstract final class ApiConfig {
 
   // --- Google Sign-In ---
   /// ID client OAuth di tipo "Applicazione web", richiesto su Android.
-  static const googleServerClientId =
-      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
 
   // --- Cloudinary (foto e video degli utenti) ---
   /// Caricamento "unsigned" con un upload preset: nessun segreto nell'app,
   /// ma chiunque abbia l'APK può caricare file. Limita il preset a immagini e
   /// video e a una cartella dedicata.
-  static const cloudinaryCloudName =
-      String.fromEnvironment('CLOUDINARY_CLOUD_NAME');
-  static const cloudinaryUploadPreset =
-      String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET');
+  static const cloudinaryCloudName = String.fromEnvironment(
+    'CLOUDINARY_CLOUD_NAME',
+  );
+  static const cloudinaryUploadPreset = String.fromEnvironment(
+    'CLOUDINARY_UPLOAD_PRESET',
+  );
 
   static bool get isCloudinaryConfigured =>
       cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;

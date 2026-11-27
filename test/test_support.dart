@@ -30,8 +30,10 @@ class FakeNotifications extends NotificationService {
   final Map<int, Itinerary> scheduled = {};
 
   @override
-  Future<ReminderResult> schedule(Itinerary itinerary,
-      {bool askPermission = true}) async {
+  Future<ReminderResult> schedule(
+    Itinerary itinerary, {
+    bool askPermission = true,
+  }) async {
     if (!itinerary.canScheduleReminder(DateTime.now())) {
       return ReminderResult.tooLate;
     }
@@ -58,13 +60,15 @@ Future<void> startApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final bundle = DiskBundle();
-  await tester.pumpWidget(HubMeApp(
-    session: session,
-    seed: SeedDataService(bundle: bundle),
-    atm: AtmMockService(bundle: bundle),
-    groq: GroqService(apiKey: ''),
-    notifications: notifications ?? FakeNotifications(),
-  ));
+  await tester.pumpWidget(
+    HubMeApp(
+      session: session,
+      seed: SeedDataService(bundle: bundle),
+      atm: AtmMockService(bundle: bundle),
+      groq: GroqService(apiKey: ''),
+      notifications: notifications ?? FakeNotifications(),
+    ),
+  );
   await session.restore();
   await tester.pumpAndSettle();
 }
@@ -72,12 +76,17 @@ Future<void> startApp(
 Future<void> tapText(WidgetTester tester, String text) async {
   // Elemento non ancora costruito in fondo a una lista: si scorre giù.
   if (find.text(text).evaluate().isEmpty) {
-    await tester.scrollUntilVisible(find.text(text), 200,
-        scrollable: find
-            .byWidgetPredicate((widget) =>
+    await tester.scrollUntilVisible(
+      find.text(text),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (widget) =>
                 widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down)
-            .last);
+                widget.axisDirection == AxisDirection.down,
+          )
+          .last,
+    );
   }
   // Si scorre solo se serve: altrimenti si sposterebbero anche le sezioni
   // laterali della schermata principale.

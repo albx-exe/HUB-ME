@@ -102,10 +102,13 @@ abstract final class AppTheme {
   static ThemeData _build(ColorScheme scheme) {
     final isDark = scheme.brightness == Brightness.dark;
     final card = scheme.surfaceContainerLow;
-    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(18));
-    final base =
-        ThemeData(brightness: scheme.brightness, fontFamily: 'Manrope')
-            .textTheme;
+    final pill = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    );
+    final base = ThemeData(
+      brightness: scheme.brightness,
+      fontFamily: 'Manrope',
+    ).textTheme;
     TextStyle? title(TextStyle? style) =>
         style?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w700);
     final border = OutlineInputBorder(
@@ -211,10 +214,14 @@ abstract final class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? AppColors.citrus : null),
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? Colors.white : null),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.citrus : null,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.white : null,
+        ),
       ),
       tabBarTheme: TabBarThemeData(
         dividerColor: Colors.transparent,
@@ -222,8 +229,9 @@ abstract final class AppTheme {
         unselectedLabelColor: scheme.onSurfaceVariant,
         indicatorColor: scheme.primary,
       ),
-      snackBarTheme:
-          const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

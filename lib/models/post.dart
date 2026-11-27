@@ -19,20 +19,20 @@ class Comment {
   final DateTime createdAt;
 
   factory Comment.fromJson(JsonMap json) => Comment(
-        id: readString(json, 'id'),
-        authorId: readString(json, 'authorId'),
-        authorName: readString(json, 'authorName', 'Utente'),
-        text: readString(json, 'text'),
-        createdAt: readDate(json, 'createdAt'),
-      );
+    id: readString(json, 'id'),
+    authorId: readString(json, 'authorId'),
+    authorName: readString(json, 'authorName', 'Utente'),
+    text: readString(json, 'text'),
+    createdAt: readDate(json, 'createdAt'),
+  );
 
   JsonMap toJson() => {
-        'id': id,
-        'authorId': authorId,
-        'authorName': authorName,
-        'text': text,
-        'createdAt': writeDate(createdAt),
-      };
+    'id': id,
+    'authorId': authorId,
+    'authorName': authorName,
+    'text': text,
+    'createdAt': writeDate(createdAt),
+  };
 }
 
 enum MediaType { image, video }
@@ -47,9 +47,9 @@ class PostMedia {
   bool get isVideo => type == MediaType.video;
 
   factory PostMedia.fromJson(JsonMap json) => PostMedia(
-        readString(json, 'ref'),
-        MediaType.values.asNameMap()[json['type']] ?? MediaType.image,
-      );
+    readString(json, 'ref'),
+    MediaType.values.asNameMap()[json['type']] ?? MediaType.image,
+  );
 
   JsonMap toJson() => {'ref': ref, 'type': type.name};
 }
@@ -83,8 +83,10 @@ class Post {
   /// Foto e video oltre al primo, mostrati scorrendo.
   final List<PostMedia> extraMedia;
 
-  List<PostMedia> get allMedia =>
-      [PostMedia(imageRef, mediaType), ...extraMedia];
+  List<PostMedia> get allMedia => [
+    PostMedia(imageRef, mediaType),
+    ...extraMedia,
+  ];
 
   final String id;
   final String authorId;
@@ -123,20 +125,21 @@ class Post {
   double? get averageRating => ratings.isEmpty
       ? null
       : ratings.values.fold<int>(0, (sum, value) => sum + value) /
-          ratings.length;
+            ratings.length;
 
   Post withRating(String userId, int? value) => copyWith(
-        ratings: value == null
-            ? ({...ratings}..remove(userId))
-            : {...ratings, userId: value.clamp(1, 5)},
-      );
+    ratings: value == null
+        ? ({...ratings}..remove(userId))
+        : {...ratings, userId: value.clamp(1, 5)},
+  );
 
   factory Post.fromJson(JsonMap json) {
     final ratings = <String, int>{
       // I vecchi "mi piace" valgono 5.
       for (final id in readStringList(json, 'likedBy')) id: 5,
       for (final entry in readMap(json, 'ratings').entries)
-        if (entry.value is num) entry.key: (entry.value as num).round().clamp(1, 5),
+        if (entry.value is num)
+          entry.key: (entry.value as num).round().clamp(1, 5),
     };
     return Post(
       id: readString(json, 'id'),
@@ -144,8 +147,8 @@ class Post {
       authorName: readString(json, 'authorName', 'Utente'),
       authorPhotoUrl: readNullableString(json, 'authorPhotoUrl'),
       imageRef: readString(json, 'imageRef'),
-      mediaType: MediaType.values.asNameMap()[json['mediaType']] ??
-          MediaType.image,
+      mediaType:
+          MediaType.values.asNameMap()[json['mediaType']] ?? MediaType.image,
       imageCredit: readNullableString(json, 'imageCredit'),
       description: readString(json, 'description'),
       createdAt: readDate(json, 'createdAt'),
@@ -156,10 +159,11 @@ class Post {
       ratings: ratings,
       comments: readList(json, 'comments', Comment.fromJson),
       isPrivate: readBool(json, 'isPrivate'),
-      extraMedia: readList(json, 'extraMedia', PostMedia.fromJson)
-          .where((item) => item.ref.isNotEmpty)
-          .take(maxMedia - 1)
-          .toList(),
+      extraMedia: readList(
+        json,
+        'extraMedia',
+        PostMedia.fromJson,
+      ).where((item) => item.ref.isNotEmpty).take(maxMedia - 1).toList(),
     );
   }
 
@@ -187,22 +191,22 @@ class Post {
   }
 
   Post copyWith({Map<String, int>? ratings, List<Comment>? comments}) => Post(
-        id: id,
-        authorId: authorId,
-        authorName: authorName,
-        authorPhotoUrl: authorPhotoUrl,
-        imageRef: imageRef,
-        mediaType: mediaType,
-        imageCredit: imageCredit,
-        description: description,
-        createdAt: createdAt,
-        placeId: placeId,
-        placeName: placeName,
-        position: position,
-        hashtags: hashtags,
-        ratings: ratings ?? this.ratings,
-        comments: comments ?? this.comments,
-        isPrivate: isPrivate,
-        extraMedia: extraMedia,
-      );
+    id: id,
+    authorId: authorId,
+    authorName: authorName,
+    authorPhotoUrl: authorPhotoUrl,
+    imageRef: imageRef,
+    mediaType: mediaType,
+    imageCredit: imageCredit,
+    description: description,
+    createdAt: createdAt,
+    placeId: placeId,
+    placeName: placeName,
+    position: position,
+    hashtags: hashtags,
+    ratings: ratings ?? this.ratings,
+    comments: comments ?? this.comments,
+    isPrivate: isPrivate,
+    extraMedia: extraMedia,
+  );
 }

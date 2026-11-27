@@ -81,8 +81,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
           if (post.imageCredit case final credit?)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: Text(credit,
-                  style: TextStyle(fontSize: 11, color: context.muted)),
+              child: Text(
+                credit,
+                style: TextStyle(fontSize: 11, color: context.muted),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
@@ -113,8 +115,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Text('Commenti (${post.comments.length})',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Commenti (${post.comments.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const Spacer(),
                 FilledButton.tonalIcon(
                   onPressed: () => showCommentsSheet(context, post.id),
@@ -126,11 +130,15 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
           ),
           for (final comment in post.comments)
             ListTile(
-              title: Text(comment.authorName,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(
+                comment.authorName,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(comment.text),
-              trailing: Text(formatAge(comment.createdAt, DateTime.now()),
-                  style: TextStyle(color: context.muted)),
+              trailing: Text(
+                formatAge(comment.createdAt, DateTime.now()),
+                style: TextStyle(color: context.muted),
+              ),
             ),
         ],
       ),
@@ -161,13 +169,16 @@ class _PostVideoState extends State<PostVideo> {
         ? VideoPlayerController.file(File(source))
         : VideoPlayerController.networkUrl(Uri.parse(source));
     _controller = controller;
-    controller.initialize().then((_) {
-      if (!mounted) return;
-      controller.setLooping(true);
-      setState(() {});
-    }, onError: (_) {
-      if (mounted) setState(() => _failed = true);
-    });
+    controller.initialize().then(
+      (_) {
+        if (!mounted) return;
+        controller.setLooping(true);
+        setState(() {});
+      },
+      onError: (_) {
+        if (mounted) setState(() => _failed = true);
+      },
+    );
   }
 
   @override
@@ -185,8 +196,10 @@ class _PostVideoState extends State<PostVideo> {
         child: ColoredBox(
           color: Color(0xFF0B1220),
           child: Center(
-            child: Text('Video non disponibile',
-                style: TextStyle(color: Colors.white70)),
+            child: Text(
+              'Video non disponibile',
+              style: TextStyle(color: Colors.white70),
+            ),
           ),
         ),
       );
@@ -203,9 +216,11 @@ class _PostVideoState extends State<PostVideo> {
     return AspectRatio(
       aspectRatio: controller.value.aspectRatio,
       child: GestureDetector(
-        onTap: () => setState(() => controller.value.isPlaying
-            ? controller.pause()
-            : controller.play()),
+        onTap: () => setState(
+          () => controller.value.isPlaying
+              ? controller.pause()
+              : controller.play(),
+        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -214,8 +229,11 @@ class _PostVideoState extends State<PostVideo> {
               const CircleAvatar(
                 radius: 32,
                 backgroundColor: Colors.black54,
-                child: Icon(Icons.play_arrow_rounded,
-                    size: 42, color: Colors.white),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  size: 42,
+                  color: Colors.white,
+                ),
               ),
             Align(
               alignment: Alignment.bottomCenter,

@@ -133,18 +133,22 @@ void main() {
 
   test('il promemoria cade 2 giorni prima alle 10, anche a fine mese', () {
     Itinerary starting(DateTime start) => Itinerary(
-          id: 'i',
-          ownerId: 'u',
-          title: '',
-          startDate: start,
-          endDate: start,
-          notificationId: 1,
-        );
-    expect(starting(DateTime(2027, 1, 1)).reminderAt,
-        DateTime(2026, 12, 30, 10));
+      id: 'i',
+      ownerId: 'u',
+      title: '',
+      startDate: start,
+      endDate: start,
+      notificationId: 1,
+    );
+    expect(
+      starting(DateTime(2027, 1, 1)).reminderAt,
+      DateTime(2026, 12, 30, 10),
+    );
     // Attraverso il cambio dell'ora (28/03/2027) resta alle 10.
-    expect(starting(DateTime(2027, 3, 29)).reminderAt,
-        DateTime(2027, 3, 27, 10));
+    expect(
+      starting(DateTime(2027, 3, 29)).reminderAt,
+      DateTime(2027, 3, 27, 10),
+    );
   });
 
   test('la differenza tra angoli attraversa correttamente il Nord', () {

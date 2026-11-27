@@ -33,8 +33,11 @@ class Interest {
     for (final item in values) {
       if (item.label.toLowerCase() == short.toLowerCase()) return item;
     }
-    return Interest._('$_customPrefix${short.toLowerCase()}', short,
-        InterestCategory.personali);
+    return Interest._(
+      '$_customPrefix${short.toLowerCase()}',
+      short,
+      InterestCategory.personali,
+    );
   }
 
   static const _customPrefix = 'custom:';
@@ -51,26 +54,34 @@ class Interest {
 
   /// Religione e testi liberi possono rivelare convinzioni personali (GDPR,
   /// art. 9): restano sul telefono e non vanno mai nel database.
-  bool get isPrivate =>
-      isCustom || category == InterestCategory.spiritualita;
+  bool get isPrivate => isCustom || category == InterestCategory.spiritualita;
 
   // Argomenti usati da luoghi ed eventi.
-  static const gastronomia =
-      Interest._('gastronomia', 'Gastronomia', InterestCategory.gusto);
-  static const cultura =
-      Interest._('cultura', 'Cultura', InterestCategory.cultura);
+  static const gastronomia = Interest._(
+    'gastronomia',
+    'Gastronomia',
+    InterestCategory.gusto,
+  );
+  static const cultura = Interest._(
+    'cultura',
+    'Cultura',
+    InterestCategory.cultura,
+  );
   static const mare = Interest._('mare', 'Mare', InterestCategory.natura);
-  static const informatica =
-      Interest._('informatica', 'Informatica', InterestCategory.tecnologia);
+  static const informatica = Interest._(
+    'informatica',
+    'Informatica',
+    InterestCategory.tecnologia,
+  );
   static const luoghiDiCulto = Interest._(
-      'luoghiDiCulto', 'Luoghi di culto', InterestCategory.cultura);
-  static const movida =
-      Interest._('movida', 'Movida', InterestCategory.svago);
-  static const natura =
-      Interest._('natura', 'Natura', InterestCategory.natura);
+    'luoghiDiCulto',
+    'Luoghi di culto',
+    InterestCategory.cultura,
+  );
+  static const movida = Interest._('movida', 'Movida', InterestCategory.svago);
+  static const natura = Interest._('natura', 'Natura', InterestCategory.natura);
   static const sport = Interest._('sport', 'Sport', InterestCategory.sport);
-  static const musica =
-      Interest._('musica', 'Musica', InterestCategory.svago);
+  static const musica = Interest._('musica', 'Musica', InterestCategory.svago);
 
   static const values = [
     cultura,
@@ -78,25 +89,75 @@ class Interest {
     Interest._('arte', 'Arte', InterestCategory.cultura, 'cultura'),
     Interest._('pittura', 'Pittura', InterestCategory.cultura, 'cultura'),
     Interest._('scultura', 'Scultura', InterestCategory.cultura, 'cultura'),
-    Interest._('architettura', 'Architettura', InterestCategory.cultura, 'cultura'),
+    Interest._(
+      'architettura',
+      'Architettura',
+      InterestCategory.cultura,
+      'cultura',
+    ),
     Interest._('storia', 'Storia', InterestCategory.cultura, 'cultura'),
-    Interest._('archeologia', 'Archeologia', InterestCategory.cultura, 'cultura'),
+    Interest._(
+      'archeologia',
+      'Archeologia',
+      InterestCategory.cultura,
+      'cultura',
+    ),
     Interest._('musei', 'Musei', InterestCategory.cultura, 'cultura'),
     Interest._('teatro', 'Teatro', InterestCategory.cultura, 'cultura'),
     Interest._('cinema', 'Cinema', InterestCategory.cultura, 'cultura'),
     Interest._('fotografia', 'Fotografia', InterestCategory.cultura, 'cultura'),
-    Interest._('letteratura', 'Letteratura', InterestCategory.cultura, 'cultura'),
+    Interest._(
+      'letteratura',
+      'Letteratura',
+      InterestCategory.cultura,
+      'cultura',
+    ),
     Interest._('poesia', 'Poesia', InterestCategory.cultura, 'cultura'),
     Interest._('lingue', 'Lingue', InterestCategory.cultura, 'cultura'),
     Interest._('filosofia', 'Filosofia', InterestCategory.cultura, 'cultura'),
-    Interest._('tradizioni', 'Tradizioni locali', InterestCategory.cultura, 'cultura'),
+    Interest._(
+      'tradizioni',
+      'Tradizioni locali',
+      InterestCategory.cultura,
+      'cultura',
+    ),
     informatica,
-    Interest._('elettronica', 'Elettronica', InterestCategory.tecnologia, 'informatica'),
-    Interest._('robotica', 'Robotica', InterestCategory.tecnologia, 'informatica'),
-    Interest._('ai', 'Intelligenza artificiale', InterestCategory.tecnologia, 'informatica'),
-    Interest._('cybersecurity', 'Cybersecurity', InterestCategory.tecnologia, 'informatica'),
-    Interest._('programmazione', 'Programmazione', InterestCategory.tecnologia, 'informatica'),
-    Interest._('stampa3d', 'Stampa 3D', InterestCategory.tecnologia, 'informatica'),
+    Interest._(
+      'elettronica',
+      'Elettronica',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
+    Interest._(
+      'robotica',
+      'Robotica',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
+    Interest._(
+      'ai',
+      'Intelligenza artificiale',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
+    Interest._(
+      'cybersecurity',
+      'Cybersecurity',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
+    Interest._(
+      'programmazione',
+      'Programmazione',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
+    Interest._(
+      'stampa3d',
+      'Stampa 3D',
+      InterestCategory.tecnologia,
+      'informatica',
+    ),
     Interest._('astronomia', 'Astronomia', InterestCategory.tecnologia),
     Interest._('fisica', 'Fisica', InterestCategory.tecnologia),
     Interest._('matematica', 'Matematica', InterestCategory.tecnologia),
@@ -104,7 +165,12 @@ class Interest {
     Interest._('biologia', 'Biologia', InterestCategory.tecnologia, 'natura'),
     Interest._('meccanica', 'Meccanica', InterestCategory.tecnologia),
     Interest._('droni', 'Droni', InterestCategory.tecnologia, 'informatica'),
-    Interest._('artigianato', 'Artigianato', InterestCategory.artigianato, 'cultura'),
+    Interest._(
+      'artigianato',
+      'Artigianato',
+      InterestCategory.artigianato,
+      'cultura',
+    ),
     Interest._('falegnameria', 'Falegnameria', InterestCategory.artigianato),
     Interest._('ceramica', 'Ceramica', InterestCategory.artigianato, 'cultura'),
     Interest._('sartoria', 'Sartoria e cucito', InterestCategory.artigianato),
@@ -112,15 +178,40 @@ class Interest {
     Interest._('restauro', 'Restauro', InterestCategory.artigianato, 'cultura'),
     Interest._('modellismo', 'Modellismo', InterestCategory.artigianato),
     Interest._('faidate', 'Fai da te', InterestCategory.artigianato),
-    Interest._('giardinaggio', 'Giardinaggio', InterestCategory.artigianato, 'natura'),
+    Interest._(
+      'giardinaggio',
+      'Giardinaggio',
+      InterestCategory.artigianato,
+      'natura',
+    ),
     gastronomia,
     Interest._('cucina', 'Cucina', InterestCategory.gusto, 'gastronomia'),
-    Interest._('streetfood', 'Street food', InterestCategory.gusto, 'gastronomia'),
-    Interest._('pasticceria', 'Pasticceria e granite', InterestCategory.gusto, 'gastronomia'),
+    Interest._(
+      'streetfood',
+      'Street food',
+      InterestCategory.gusto,
+      'gastronomia',
+    ),
+    Interest._(
+      'pasticceria',
+      'Pasticceria e granite',
+      InterestCategory.gusto,
+      'gastronomia',
+    ),
     Interest._('vino', 'Vino', InterestCategory.gusto, 'gastronomia'),
-    Interest._('birra', 'Birra artigianale', InterestCategory.gusto, 'gastronomia'),
+    Interest._(
+      'birra',
+      'Birra artigianale',
+      InterestCategory.gusto,
+      'gastronomia',
+    ),
     Interest._('caffe', 'Caffè', InterestCategory.gusto, 'gastronomia'),
-    Interest._('vegano', 'Cucina vegetariana', InterestCategory.gusto, 'gastronomia'),
+    Interest._(
+      'vegano',
+      'Cucina vegetariana',
+      InterestCategory.gusto,
+      'gastronomia',
+    ),
     mare,
     natura,
     Interest._('spiagge', 'Spiagge', InterestCategory.natura, 'mare'),
@@ -128,9 +219,19 @@ class Interest {
     Interest._('pesca', 'Pesca', InterestCategory.natura, 'mare'),
     Interest._('vela', 'Vela e barche', InterestCategory.natura, 'mare'),
     Interest._('trekking', 'Trekking', InterestCategory.natura, 'natura'),
-    Interest._('montagna', 'Montagna e vulcani', InterestCategory.natura, 'natura'),
+    Interest._(
+      'montagna',
+      'Montagna e vulcani',
+      InterestCategory.natura,
+      'natura',
+    ),
     Interest._('animali', 'Animali', InterestCategory.natura, 'natura'),
-    Interest._('birdwatching', 'Birdwatching', InterestCategory.natura, 'natura'),
+    Interest._(
+      'birdwatching',
+      'Birdwatching',
+      InterestCategory.natura,
+      'natura',
+    ),
     Interest._('ambiente', 'Ambiente', InterestCategory.natura, 'natura'),
     sport,
     Interest._('calcio', 'Calcio', InterestCategory.sport, 'sport'),
@@ -140,16 +241,31 @@ class Interest {
     Interest._('nuoto', 'Nuoto', InterestCategory.sport, 'sport'),
     Interest._('corsa', 'Corsa', InterestCategory.sport, 'sport'),
     Interest._('ciclismo', 'Ciclismo', InterestCategory.sport, 'sport'),
-    Interest._('artiMarziali', 'Arti marziali', InterestCategory.sport, 'sport'),
+    Interest._(
+      'artiMarziali',
+      'Arti marziali',
+      InterestCategory.sport,
+      'sport',
+    ),
     Interest._('yoga', 'Yoga e benessere', InterestCategory.sport, 'sport'),
     Interest._('motori', 'Auto e moto', InterestCategory.sport),
     musica,
     movida,
     Interest._('concerti', 'Concerti', InterestCategory.svago, 'musica'),
-    Interest._('strumenti', 'Strumenti musicali', InterestCategory.svago, 'musica'),
+    Interest._(
+      'strumenti',
+      'Strumenti musicali',
+      InterestCategory.svago,
+      'musica',
+    ),
     Interest._('danza', 'Danza', InterestCategory.svago, 'musica'),
     Interest._('discoteche', 'Discoteche', InterestCategory.svago, 'movida'),
-    Interest._('videogiochi', 'Videogiochi', InterestCategory.svago, 'informatica'),
+    Interest._(
+      'videogiochi',
+      'Videogiochi',
+      InterestCategory.svago,
+      'informatica',
+    ),
     Interest._('giochiTavolo', 'Giochi da tavolo', InterestCategory.svago),
     Interest._('scacchi', 'Scacchi', InterestCategory.svago),
     Interest._('fumetti', 'Fumetti e anime', InterestCategory.svago, 'cultura'),
@@ -161,15 +277,34 @@ class Interest {
     Interest._('volontariato', 'Volontariato', InterestCategory.societa),
     Interest._('imprenditoria', 'Startup e impresa', InterestCategory.societa),
     Interest._('famiglia', 'Attività per famiglie', InterestCategory.societa),
-    Interest._('studio', 'Studio e università', InterestCategory.societa, 'cultura'),
-    Interest._('cristianesimo', 'Cristianesimo', InterestCategory.spiritualita, 'luoghiDiCulto'),
+    Interest._(
+      'studio',
+      'Studio e università',
+      InterestCategory.societa,
+      'cultura',
+    ),
+    Interest._(
+      'cristianesimo',
+      'Cristianesimo',
+      InterestCategory.spiritualita,
+      'luoghiDiCulto',
+    ),
     Interest._('islam', 'Islam', InterestCategory.spiritualita),
     Interest._('ebraismo', 'Ebraismo', InterestCategory.spiritualita),
     Interest._('buddhismo', 'Buddhismo', InterestCategory.spiritualita),
     Interest._('induismo', 'Induismo', InterestCategory.spiritualita),
-    Interest._('altreReligioni', 'Altre religioni', InterestCategory.spiritualita),
+    Interest._(
+      'altreReligioni',
+      'Altre religioni',
+      InterestCategory.spiritualita,
+    ),
     Interest._('meditazione', 'Meditazione', InterestCategory.spiritualita),
-    Interest._('pellegrinaggi', 'Pellegrinaggi', InterestCategory.spiritualita, 'luoghiDiCulto'),
+    Interest._(
+      'pellegrinaggi',
+      'Pellegrinaggi',
+      InterestCategory.spiritualita,
+      'luoghiDiCulto',
+    ),
   ];
 
   static final Map<String, Interest> _byName = {
@@ -178,20 +313,18 @@ class Interest {
 
   /// Converte la lista salvata, ignorando i valori sconosciuti.
   static Set<Interest> listFromJson(JsonMap json, String key) => {
-        for (final name in readStringList(json, key))
-          if (_byName[name] case final known?)
-            known
-          else if (name.startsWith(_customPrefix))
-            ?custom(name.substring(_customPrefix.length)),
-      };
+    for (final name in readStringList(json, key))
+      if (_byName[name] case final known?)
+        known
+      else if (name.startsWith(_customPrefix))
+        ?custom(name.substring(_customPrefix.length)),
+  };
 
   static List<String> listToJson(Iterable<Interest> interests) => [
-        for (final interest in interests)
-          // L'etichetta conserva maiuscole e accenti scelti dall'utente.
-          interest.isCustom
-              ? '$_customPrefix${interest.label}'
-              : interest.name,
-      ];
+    for (final interest in interests)
+      // L'etichetta conserva maiuscole e accenti scelti dall'utente.
+      interest.isCustom ? '$_customPrefix${interest.label}' : interest.name,
+  ];
 
   /// Interessi dell'utente pertinenti a un luogo o evento: uguali, più
   /// specifici, oppure personali e citati nel [text].

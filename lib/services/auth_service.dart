@@ -10,22 +10,19 @@ class AuthException implements Exception {
   final String message;
 }
 
-/// Accesso con Google, oppure come ospite per le prove della giuria.
+/// Accesso con Google (l'ospite resta solo per i test automatici).
 class AuthService {
   Future<void>? _initialization;
 
   bool get isGoogleAvailable => ApiConfig.isGoogleConfigured;
 
-  Future<void> _initialize() =>
-      _initialization ??= GoogleSignIn.instance.initialize(
-        serverClientId: ApiConfig.googleServerClientId,
-      );
+  Future<void> _initialize() => _initialization ??= GoogleSignIn.instance
+      .initialize(serverClientId: ApiConfig.googleServerClientId);
 
   /// Restituisce null se l'utente chiude la finestra di Google.
   Future<UserAccount?> signInWithGoogle() async {
     if (!isGoogleAvailable) {
-      throw const AuthException(
-          'Accesso Google non configurato: usa la modalità Demo.');
+      throw const AuthException('Accesso Google non configurato.');
     }
     try {
       await _initialize();
@@ -45,25 +42,22 @@ class AuthService {
           return null;
         case GoogleSignInExceptionCode.clientConfigurationError:
         case GoogleSignInExceptionCode.providerConfigurationError:
-          throw const AuthException(
-              'Configurazione Google non valida: usa la modalità Demo.');
+          throw const AuthException('Configurazione Google non valida.');
         default:
-          throw const AuthException(
-              'Accesso Google non riuscito. Riprova o usa la modalità Demo.');
+          throw const AuthException('Accesso Google non riuscito. Riprova.');
       }
     } on Exception {
       _initialization = null;
-      throw const AuthException(
-          'Google non è raggiungibile. Riprova o usa la modalità Demo.');
+      throw const AuthException('Google non è raggiungibile. Riprova.');
     }
   }
 
   UserAccount createGuest() => UserAccount(
-        id: 'demo-${const Uuid().v4()}',
-        displayName: 'Ospite',
-        provider: AuthProvider.demo,
-        createdAt: DateTime.now(),
-      );
+    id: 'demo-${const Uuid().v4()}',
+    displayName: 'Ospite',
+    provider: AuthProvider.demo,
+    createdAt: DateTime.now(),
+  );
 
   Future<void> signOut(UserAccount user) async {
     if (user.isDemo || !isGoogleAvailable) return;

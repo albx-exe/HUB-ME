@@ -16,7 +16,9 @@ class AdventureDetailScreen extends StatelessWidget {
 
   /// Esegue un salvataggio mostrando l'eventuale errore.
   Future<bool> _try(
-      BuildContext context, Future<void> Function() action) async {
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await action();
@@ -43,9 +45,11 @@ class AdventureDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(itinerary.isMemory
-            ? 'Eliminare il ricordo?'
-            : 'Eliminare il programma?'),
+        title: Text(
+          itinerary.isMemory
+              ? 'Eliminare il ricordo?'
+              : 'Eliminare il programma?',
+        ),
         content: Text('“${itinerary.title}” non si potrà recuperare.'),
         actions: [
           TextButton(
@@ -65,10 +69,8 @@ class AdventureDetailScreen extends StatelessWidget {
     }
   }
 
-  void _edit(BuildContext context, Widget editor) => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => editor),
-      );
+  void _edit(BuildContext context, Widget editor) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => editor));
 
   @override
   Widget build(BuildContext context) {
@@ -100,13 +102,15 @@ class AdventureDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(itinerary.title,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          Text(formatRange(itinerary.startDate, itinerary.endDate),
-              style: TextStyle(color: context.muted)),
+          Text(
+            itinerary.title,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          Text(
+            formatRange(itinerary.startDate, itinerary.endDate),
+            style: TextStyle(color: context.muted),
+          ),
           const SizedBox(height: 16),
           for (final stop in itinerary.stops)
             if (itinerary.isMemory)
@@ -127,8 +131,7 @@ class AdventureDetailScreen extends StatelessWidget {
                 title: Text(
                   stop.title,
                   style: TextStyle(
-                    decoration:
-                        stop.isDone ? TextDecoration.lineThrough : null,
+                    decoration: stop.isDone ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 onChanged: (value) => _try(
@@ -186,13 +189,17 @@ class _CompleteDialogState extends State<_CompleteDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(done == 1
-              ? 'Nei Ricordi andrà 1 tappa fatta.'
-              : 'Nei Ricordi andranno $done tappe fatte.'),
+          Text(
+            done == 1
+                ? 'Nei Ricordi andrà 1 tappa fatta.'
+                : 'Nei Ricordi andranno $done tappe fatte.',
+          ),
           if (undone.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('Vuoi tenere anche queste, segnate con una X, per '
-                'rifarle un’altra volta?'),
+            const Text(
+              'Vuoi tenere anche queste, segnate con una X, per '
+              'rifarle un’altra volta?',
+            ),
             TextButton(
               onPressed: () => setState(() {
                 if (keepsAll) {

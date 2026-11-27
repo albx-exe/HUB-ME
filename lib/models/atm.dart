@@ -17,24 +17,23 @@ enum AtmLineType { tram, shuttle, bus }
 
 /// Fermata ATM.
 class AtmStop {
-  const AtmStop({
-    required this.id,
-    required this.name,
-    required this.position,
-  });
+  const AtmStop({required this.id, required this.name, required this.position});
 
   final String id;
   final String name;
   final LatLng position;
 
   factory AtmStop.fromJson(JsonMap json) => AtmStop(
-        id: readString(json, 'id'),
-        name: readString(json, 'name'),
-        position: readLatLng(json, 'position') ?? AppConstants.messinaCenter,
-      );
+    id: readString(json, 'id'),
+    name: readString(json, 'name'),
+    position: readLatLng(json, 'position') ?? AppConstants.messinaCenter,
+  );
 
-  JsonMap toJson() =>
-      {'id': id, 'name': name, 'position': writeLatLng(position)};
+  JsonMap toJson() => {
+    'id': id,
+    'name': name,
+    'position': writeLatLng(position),
+  };
 }
 
 /// Linea ATM (es. Tram, Shuttle 100, Linea 32).
@@ -70,27 +69,26 @@ class AtmLine {
   final String notice;
 
   factory AtmLine.fromJson(JsonMap json) => AtmLine(
-        id: readString(json, 'id'),
-        name: readString(json, 'name'),
-        type: AtmLineType.values.asNameMap()[json['type']] ?? AtmLineType.bus,
-        stopIds: readStringList(json, 'stopIds'),
-        path: readList(json, 'path', parseLatLng).nonNulls.toList(),
-        headwayMinutes: readInt(json, 'headwayMinutes', 20).clamp(1, 240),
-        averageSpeedKmh:
-            readDouble(json, 'averageSpeedKmh', 18).clamp(1.0, 100.0),
-        notice: readString(json, 'notice'),
-      );
+    id: readString(json, 'id'),
+    name: readString(json, 'name'),
+    type: AtmLineType.values.asNameMap()[json['type']] ?? AtmLineType.bus,
+    stopIds: readStringList(json, 'stopIds'),
+    path: readList(json, 'path', parseLatLng).nonNulls.toList(),
+    headwayMinutes: readInt(json, 'headwayMinutes', 20).clamp(1, 240),
+    averageSpeedKmh: readDouble(json, 'averageSpeedKmh', 18).clamp(1.0, 100.0),
+    notice: readString(json, 'notice'),
+  );
 
   JsonMap toJson() => {
-        'id': id,
-        'name': name,
-        'type': type.name,
-        'stopIds': stopIds,
-        'path': path.map(writeLatLng).toList(),
-        'headwayMinutes': headwayMinutes,
-        'averageSpeedKmh': averageSpeedKmh,
-        'notice': notice,
-      };
+    'id': id,
+    'name': name,
+    'type': type.name,
+    'stopIds': stopIds,
+    'path': path.map(writeLatLng).toList(),
+    'headwayMinutes': headwayMinutes,
+    'averageSpeedKmh': averageSpeedKmh,
+    'notice': notice,
+  };
 }
 
 /// Posizione di un veicolo in un dato istante. Non viene salvata.

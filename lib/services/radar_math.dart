@@ -64,8 +64,9 @@ class HeadingFilter {
     _heading = current == null
         ? measured % 360
         : (current +
-                RadarReading.angleDifference(measured, current) * _smoothing) %
-            360;
+                  RadarReading.angleDifference(measured, current) *
+                      _smoothing) %
+              360;
   }
 }
 
@@ -100,13 +101,14 @@ List<RadarReading> computeReadings({
     final distance = distanceMeters(position, target.position);
     if (distance > maxMeters) continue;
     final bearing = bearingDegrees(position, target.position);
-    readings.add(RadarReading(
-      target: target,
-      distanceMeters: distance,
-      bearing: bearing,
-      relativeAngle: RadarReading.angleDifference(bearing, heading),
-    ));
+    readings.add(
+      RadarReading(
+        target: target,
+        distanceMeters: distance,
+        bearing: bearing,
+        relativeAngle: RadarReading.angleDifference(bearing, heading),
+      ),
+    );
   }
-  return readings
-    ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+  return readings..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
 }

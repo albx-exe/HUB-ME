@@ -63,8 +63,10 @@ class NotificationService {
         await _plugin.cancel(id: itinerary.notificationId);
         return ReminderResult.tooLate;
       }
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final allowed = askPermission
           ? await android?.requestNotificationsPermission()
           : await android?.areNotificationsEnabled();
@@ -74,10 +76,16 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: itinerary.notificationId,
         title: 'Tra 2 giorni si parte!',
-        body: '${itinerary.title} · '
+        body:
+            '${itinerary.title} · '
             '${formatRange(itinerary.startDate, itinerary.endDate)}',
-        scheduledDate:
-            tz.TZDateTime(tz.local, at.year, at.month, at.day, at.hour),
+        scheduledDate: tz.TZDateTime(
+          tz.local,
+          at.year,
+          at.month,
+          at.day,
+          at.hour,
+        ),
         notificationDetails: _details,
         // Può arrivare con qualche minuto di scarto, ma non richiede il
         // permesso per gli allarmi esatti.
@@ -114,7 +122,8 @@ class NotificationService {
       await _initialize();
       final allowed = await _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.requestNotificationsPermission();
       if (allowed != true) return ReminderResult.permissionDenied;
       await _plugin.show(

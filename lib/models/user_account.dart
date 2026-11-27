@@ -17,7 +17,12 @@ class UserAccount {
     this.bio = '',
     this.interests = const {},
     this.onboardingCompleted = false,
+    this.visits = const {},
   });
+
+  /// Posti visitati davvero (verificati con il GPS) e quando. Si salva solo
+  /// l'identificativo del posto, mai la posizione.
+  final Map<String, DateTime> visits;
 
   static const maxNameLength = 40;
   static const maxBioLength = 150;
@@ -38,34 +43,43 @@ class UserAccount {
   bool get isDemo => provider == AuthProvider.demo;
 
   factory UserAccount.fromJson(JsonMap json) => UserAccount(
-        id: readString(json, 'id'),
-        displayName: readString(json, 'displayName', 'Utente'),
-        provider: AuthProvider.values.asNameMap()[json['provider']] ??
-            AuthProvider.demo,
-        createdAt: readDate(json, 'createdAt'),
-        photoUrl: readNullableString(json, 'photoUrl'),
-        bio: readString(json, 'bio'),
-        interests: Interest.listFromJson(json, 'interests'),
-        onboardingCompleted: readBool(json, 'onboardingCompleted'),
-      );
+    id: readString(json, 'id'),
+    displayName: readString(json, 'displayName', 'Utente'),
+    provider:
+        AuthProvider.values.asNameMap()[json['provider']] ?? AuthProvider.demo,
+    createdAt: readDate(json, 'createdAt'),
+    photoUrl: readNullableString(json, 'photoUrl'),
+    bio: readString(json, 'bio'),
+    interests: Interest.listFromJson(json, 'interests'),
+    onboardingCompleted: readBool(json, 'onboardingCompleted'),
+    visits: {
+      for (final entry in readMap(json, 'visits').entries)
+        if (entry.value is String && DateTime.tryParse(entry.value) != null)
+          entry.key: DateTime.parse(entry.value as String).toLocal(),
+    },
+  );
 
   JsonMap toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'provider': provider.name,
-        'createdAt': writeDate(createdAt),
-        'photoUrl': photoUrl,
-        'bio': bio,
-        'interests': Interest.listToJson(interests),
-        'onboardingCompleted': onboardingCompleted,
-      };
+    'id': id,
+    'displayName': displayName,
+    'provider': provider.name,
+    'createdAt': writeDate(createdAt),
+    'photoUrl': photoUrl,
+    'bio': bio,
+    'interests': Interest.listToJson(interests),
+    'onboardingCompleted': onboardingCompleted,
+    'visits': {
+      for (final entry in visits.entries) entry.key: writeDate(entry.value),
+    },
+  };
 
   /// Versione per il database: senza gli interessi privati.
   JsonMap toRemoteJson() => {
-        ...toJson(),
-        'interests':
-            Interest.listToJson(interests.where((item) => !item.isPrivate)),
-      };
+    ...toJson(),
+    'interests': Interest.listToJson(
+      interests.where((item) => !item.isPrivate),
+    ),
+  };
 
   UserAccount copyWith({
     String? displayName,
@@ -73,15 +87,16 @@ class UserAccount {
     String? bio,
     Set<Interest>? interests,
     bool? onboardingCompleted,
-  }) =>
-      UserAccount(
-        id: id,
-        displayName: displayName ?? this.displayName,
-        provider: provider,
-        createdAt: createdAt,
-        photoUrl: photoUrl ?? this.photoUrl,
-        bio: bio ?? this.bio,
-        interests: interests ?? this.interests,
-        onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
-      );
+    Map<String, DateTime>? visits,
+  }) => UserAccount(
+    id: id,
+    displayName: displayName ?? this.displayName,
+    provider: provider,
+    createdAt: createdAt,
+    photoUrl: photoUrl ?? this.photoUrl,
+    bio: bio ?? this.bio,
+    interests: interests ?? this.interests,
+    onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+    visits: visits ?? this.visits,
+  );
 }

@@ -58,8 +58,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     final post = context.watch<FeedProvider>().postById(widget.postId);
     final comments = post?.comments ?? const [];
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.5,
@@ -76,13 +75,13 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               title: Text(
                                 comment.authorName,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w700),
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               subtitle: Text(comment.text),
                               trailing: Text(
                                 formatAge(comment.createdAt, DateTime.now()),
-                                style:
-                                    TextStyle(color: context.muted),
+                                style: TextStyle(color: context.muted),
                               ),
                             ),
                         ],

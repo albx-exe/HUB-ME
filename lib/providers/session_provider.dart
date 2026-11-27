@@ -24,7 +24,8 @@ class SessionProvider extends ChangeNotifier {
     required this.database,
     JsonBinService? demoDatabase,
   }) : demoDatabase =
-            demoDatabase ?? JsonBinService(useEnvironment: false, namespace: 'demo');
+           demoDatabase ??
+           JsonBinService(useEnvironment: false, namespace: 'demo');
 
   final AuthService auth;
 
@@ -35,8 +36,7 @@ class SessionProvider extends ChangeNotifier {
   final JsonBinService demoDatabase;
 
   /// Database della modalità in uso.
-  JsonBinService get store =>
-      _user?.isDemo ?? false ? demoDatabase : database;
+  JsonBinService get store => _user?.isDemo ?? false ? demoDatabase : database;
 
   static const _userKey = 'session_user';
   static const _guestKey = 'session_guest';
@@ -103,10 +103,14 @@ class SessionProvider extends ChangeNotifier {
     if (user == null) return;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setInt(
-        _privacyKey(user), AppConstants.privacyPolicyVersion);
+      _privacyKey(user),
+      AppConstants.privacyPolicyVersion,
+    );
     // Data del consenso: il GDPR chiede di poterlo dimostrare (art. 7).
     await preferences.setString(
-        '${_privacyKey(user)}_date', writeDate(DateTime.now()));
+      '${_privacyKey(user)}_date',
+      writeDate(DateTime.now()),
+    );
     await preferences.setBool(_sensorsKey(user), allowSensors);
     _privacyAccepted = true;
     _sensorsAllowed = allowSensors;
@@ -131,8 +135,10 @@ class SessionProvider extends ChangeNotifier {
     _user = user.copyWith(interests: interests, onboardingCompleted: true);
     await _saveUserLocally();
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList(_privateKey(user),
-        Interest.listToJson(interests.where((item) => item.isPrivate)));
+    await preferences.setStringList(
+      _privateKey(user),
+      Interest.listToJson(interests.where((item) => item.isPrivate)),
+    );
     final synced = await _sync();
     notifyListeners();
     return synced;
@@ -151,6 +157,18 @@ class SessionProvider extends ChangeNotifier {
       bio: bio,
       photoUrl: photoUrl ?? user.photoUrl,
     );
+    await _saveUserLocally();
+    final synced = await _sync();
+    notifyListeners();
+    return synced;
+  }
+
+  /// Registra una visita già verificata con il GPS. Falso se il salvataggio
+  /// nel database va ripetuto.
+  Future<bool> recordVisit(String placeId) async {
+    final user = _user;
+    if (user == null || user.visits.containsKey(placeId)) return true;
+    _user = user.copyWith(visits: {...user.visits, placeId: DateTime.now()});
     await _saveUserLocally();
     final synced = await _sync();
     notifyListeners();
@@ -200,7 +218,8 @@ class SessionProvider extends ChangeNotifier {
     final user = _user;
     if (user == null) return;
     final preferences = await SharedPreferences.getInstance();
-    _privacyAccepted = preferences.getInt(_privacyKey(user)) ==
+    _privacyAccepted =
+        preferences.getInt(_privacyKey(user)) ==
         AppConstants.privacyPolicyVersion;
     _sensorsAllowed = preferences.getBool(_sensorsKey(user)) ?? false;
   }
@@ -214,9 +233,9 @@ class SessionProvider extends ChangeNotifier {
       if (remote == null) return;
       // Gli interessi privati non stanno nel database: si riprendono da qui.
       final preferences = await SharedPreferences.getInstance();
-      final private = Interest.listFromJson(
-          {'items': preferences.getStringList(_privateKey(user)) ?? []},
-          'items');
+      final private = Interest.listFromJson({
+        'items': preferences.getStringList(_privateKey(user)) ?? [],
+      }, 'items');
       _user = remote.copyWith(interests: {...remote.interests, ...private});
       await _saveUserLocally();
     } on JsonBinException {

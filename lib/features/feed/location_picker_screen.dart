@@ -10,7 +10,11 @@ import '../../widgets/hub_map.dart';
 
 /// Posizione scelta sulla mappa, con il nome da mostrare nel post.
 class PickedLocation {
-  const PickedLocation({required this.position, required this.name, this.place});
+  const PickedLocation({
+    required this.position,
+    required this.name,
+    this.place,
+  });
 
   final LatLng position;
   final String name;
@@ -81,68 +85,73 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Scegli il punto')),
-        body: Column(
-          children: [
-            Expanded(
-              child: Listener(
-                // A fine trascinamento il punto è il centro della mappa.
-                onPointerUp: (_) => _update(_map.camera.center),
-                child: HubMap(
-                  controller: _map,
-                  center: _point,
-                  zoom: 16,
-                  onTap: (point) {
-                    _map.move(point, _map.camera.zoom);
-                    _update(point);
-                  },
-                  markers: const [],
-                  overlay: const IgnorePointer(
-                    child: Center(
-                      child: Padding(
-                        // L'ago del segnaposto tocca il centro esatto.
-                        padding: EdgeInsets.only(bottom: 44),
-                        child: Icon(Icons.location_on,
-                            size: 48, color: AppColors.messinaRed),
-                      ),
+    appBar: AppBar(title: const Text('Scegli il punto')),
+    body: Column(
+      children: [
+        Expanded(
+          child: Listener(
+            // A fine trascinamento il punto è il centro della mappa.
+            onPointerUp: (_) => _update(_map.camera.center),
+            child: HubMap(
+              controller: _map,
+              center: _point,
+              zoom: 16,
+              onTap: (point) {
+                _map.move(point, _map.camera.zoom);
+                _update(point);
+              },
+              markers: const [],
+              overlay: const IgnorePointer(
+                child: Center(
+                  child: Padding(
+                    // L'ago del segnaposto tocca il centro esatto.
+                    padding: EdgeInsets.only(bottom: 44),
+                    child: Icon(
+                      Icons.location_on,
+                      size: 48,
+                      color: AppColors.messinaRed,
                     ),
                   ),
                 ),
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: _name,
-                      maxLength: 60,
-                      onChanged: (_) => _nameEdited = true,
-                      decoration: InputDecoration(
-                        labelText: 'Nome del posto',
-                        hintText: 'Es. Spiaggia di Mortelle',
-                        counterText: '',
-                        prefixIcon: Icon(Icons.edit_location_alt,
-                            color: context.accent),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _confirm,
-                        icon: const Icon(Icons.check),
-                        label: const Text('Usa questo punto'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _name,
+                  maxLength: 60,
+                  onChanged: (_) => _nameEdited = true,
+                  decoration: InputDecoration(
+                    labelText: 'Nome del posto',
+                    hintText: 'Es. Spiaggia di Mortelle',
+                    counterText: '',
+                    prefixIcon: Icon(
+                      Icons.edit_location_alt,
+                      color: context.accent,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _confirm,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Usa questo punto'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

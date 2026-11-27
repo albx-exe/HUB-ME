@@ -42,8 +42,10 @@ class _MediaCarouselState extends State<MediaCarousel> {
               color: Colors.black54,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('${_page + 1}/${media.length}',
-                style: const TextStyle(color: Colors.white, fontSize: 12)),
+            child: Text(
+              '${_page + 1}/${media.length}',
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
           ),
         ),
         Positioned(

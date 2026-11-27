@@ -32,7 +32,8 @@ Future<void> addToAdventure(
               leading: const Icon(Icons.map_outlined),
               title: Text(itinerary.title),
               subtitle: Text(
-                  formatRange(itinerary.startDate, itinerary.endDate)),
+                formatRange(itinerary.startDate, itinerary.endDate),
+              ),
               onTap: () => Navigator.pop(context, itinerary),
             ),
           ListTile(
@@ -48,16 +49,19 @@ Future<void> addToAdventure(
     try {
       await adventure.addStop(choice, stop);
       messenger.showSnackBar(
-          SnackBar(content: Text('Aggiunto a “${choice.title}”.')));
+        SnackBar(content: Text('Aggiunto a “${choice.title}”.')),
+      );
     } on JsonBinException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
   } else if (choice == false) {
-    await navigator.push(MaterialPageRoute<void>(
-      builder: (_) => ItineraryEditorScreen(
-        initialStops: [stop],
-        initialDate: suggestedDate,
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ItineraryEditorScreen(
+          initialStops: [stop],
+          initialDate: suggestedDate,
+        ),
       ),
-    ));
+    );
   }
 }

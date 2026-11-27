@@ -5,7 +5,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../models/itinerary.dart';
 import '../../providers/adventure_provider.dart';
+import '../rewards/rewards_screen.dart';
 import 'adventure_detail_screen.dart';
+import 'tourist_package_screen.dart';
 import 'itinerary_editor_screen.dart';
 
 /// "Programma Avventura": itinerari in programma e Ricordi.
@@ -45,7 +47,10 @@ class _AdventureScreenState extends State<AdventureScreen> {
         body: Column(
           children: [
             const TabBar(
-              tabs: [Tab(text: 'In programma'), Tab(text: 'Ricordi')],
+              tabs: [
+                Tab(text: 'In programma'),
+                Tab(text: 'Ricordi'),
+              ],
             ),
             Expanded(
               child: TabBarView(
@@ -71,7 +76,10 @@ class _AdventureScreenState extends State<AdventureScreen> {
   }
 
   Widget _list(
-      AdventureProvider adventure, List<Itinerary> items, String empty) {
+    AdventureProvider adventure,
+    List<Itinerary> items,
+    String empty,
+  ) {
     final error = adventure.error;
     return RefreshIndicator(
       onRefresh: adventure.load,
@@ -79,6 +87,8 @@ class _AdventureScreenState extends State<AdventureScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
+          const _QuickActions(),
+          const SizedBox(height: 14),
           if (error != null)
             Text(error, style: TextStyle(color: context.alert)),
           if (adventure.isLoading && items.isEmpty)
@@ -108,8 +118,7 @@ class _AdventureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = itinerary.stops.length;
     final done = itinerary.doneCount;
-    final isOver =
-        !itinerary.isMemory && itinerary.isOverAt(DateTime.now());
+    final isOver = !itinerary.isMemory && itinerary.isOverAt(DateTime.now());
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -124,8 +133,7 @@ class _AdventureCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration:
-                  const BoxDecoration(gradient: AppColors.seaGradient),
+              decoration: const BoxDecoration(gradient: AppColors.seaGradient),
               child: Row(
                 children: [
                   Icon(
@@ -178,6 +186,62 @@ class _AdventureCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Pacchetto Turista e Premi, in evidenza in cima alla sezione.
+class _QuickActions extends StatelessWidget {
+  const _QuickActions();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(IconData icon, String title, String subtitle, Widget screen) =>
+        Expanded(
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => screen),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconBubble(icon, color: AppColors.citrus),
+                    const SizedBox(height: 10),
+                    Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(fontSize: 12, color: context.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(
+      children: [
+        tile(
+          Icons.route,
+          'Pacchetto Turista',
+          'Un percorso al volo',
+          const TouristPackageScreen(),
+        ),
+        const SizedBox(width: 12),
+        tile(
+          Icons.workspace_premium,
+          'Premi',
+          'Visite e sconti',
+          const RewardsScreen(),
+        ),
+      ],
     );
   }
 }

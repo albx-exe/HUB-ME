@@ -35,7 +35,8 @@ class ItineraryEditorScreen extends StatefulWidget {
 
 class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
   late final _title = TextEditingController(
-      text: widget.itinerary?.title ?? widget.initialTitle);
+    text: widget.itinerary?.title ?? widget.initialTitle,
+  );
   late final List<ItineraryStop> _stops = [
     ...?widget.itinerary?.stops,
     ...widget.initialStops,
@@ -50,9 +51,11 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
     super.initState();
     final existing = widget.itinerary;
     final today = DateUtils.dateOnly(DateTime.now());
-    _start = existing?.startDate ??
+    _start =
+        existing?.startDate ??
         DateUtils.dateOnly(
-            widget.initialDate ?? DateUtils.addDaysToDate(today, 7));
+          widget.initialDate ?? DateUtils.addDaysToDate(today, 7),
+        );
     _end = existing?.endDate ?? _start;
   }
 
@@ -142,19 +145,22 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
     setState(() => _isSaving = true);
     try {
       final result = await context.read<AdventureProvider>().save(itinerary);
-      messenger.showSnackBar(SnackBar(
-        content: Text(switch (result) {
-          ReminderResult.scheduled => 'Salvato. Ti avviseremo il '
-              '${formatDate(itinerary.reminderAt)} verso le '
-              '${formatTime(itinerary.reminderAt)}.',
-          ReminderResult.tooLate =>
-            'Salvato. Mancano meno di 2 giorni: nessun promemoria.',
-          ReminderResult.permissionDenied =>
-            'Salvato, ma le notifiche non sono autorizzate.',
-          ReminderResult.failed =>
-            'Salvato, ma il promemoria non è stato programmato.',
-        }),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            ReminderResult.scheduled =>
+              'Salvato. Ti avviseremo il '
+                  '${formatDate(itinerary.reminderAt)} verso le '
+                  '${formatTime(itinerary.reminderAt)}.',
+            ReminderResult.tooLate =>
+              'Salvato. Mancano meno di 2 giorni: nessun promemoria.',
+            ReminderResult.permissionDenied =>
+              'Salvato, ma le notifiche non sono autorizzate.',
+            ReminderResult.failed =>
+              'Salvato, ma il promemoria non è stato programmato.',
+          }),
+        ),
+      );
       navigator.pop();
     } on JsonBinException catch (error) {
       _show(error.message);
@@ -217,9 +223,11 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
           for (final stop in _stops)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(stop.type == StopType.event
-                  ? Icons.event
-                  : Icons.place_outlined),
+              leading: Icon(
+                stop.type == StopType.event
+                    ? Icons.event
+                    : Icons.place_outlined,
+              ),
               title: Text(stop.title),
               trailing: IconButton(
                 tooltip: 'Togli ${stop.title}',
@@ -231,11 +239,13 @@ class _ItineraryEditorScreenState extends State<ItineraryEditorScreen> {
             displayStringForOption: (_) => '',
             optionsBuilder: (value) =>
                 places.where((place) => place.matches(value.text)).take(5),
-            onSelected: (place) => _add(ItineraryStop(
-              type: StopType.place,
-              refId: place.id,
-              title: place.fullName,
-            )),
+            onSelected: (place) => _add(
+              ItineraryStop(
+                type: StopType.place,
+                refId: place.id,
+                title: place.fullName,
+              ),
+            ),
             optionsViewBuilder: (context, select, options) => Align(
               alignment: Alignment.topLeft,
               child: Material(

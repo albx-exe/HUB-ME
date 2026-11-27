@@ -65,8 +65,9 @@ class _EventsScreenState extends State<EventsScreen> {
                 ])
                   DropdownMenuItem(value: name, child: Text(name)),
               ],
-              onChanged: (value) => setState(() =>
-                  _municipality = value == _wholeProvince ? null : value),
+              onChanged: (value) => setState(
+                () => _municipality = value == _wholeProvince ? null : value,
+              ),
             ),
           ),
           SizedBox(
@@ -81,19 +82,24 @@ class _EventsScreenState extends State<EventsScreen> {
                     child: FilterChip(
                       label: Text(interest.label),
                       selected: _interests.contains(interest),
-                      onSelected: (selected) => setState(() => selected
-                          ? _interests.add(interest)
-                          : _interests.remove(interest)),
+                      onSelected: (selected) => setState(
+                        () => selected
+                            ? _interests.add(interest)
+                            : _interests.remove(interest),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          const TabBar(tabs: [Tab(text: 'In programma'), Tab(text: 'Passati')]),
+          const TabBar(
+            tabs: [
+              Tab(text: 'In programma'),
+              Tab(text: 'Passati'),
+            ],
+          ),
           Expanded(
-            child: TabBarView(
-              children: [list(past: false), list(past: true)],
-            ),
+            child: TabBarView(children: [list(past: false), list(past: true)]),
           ),
         ],
       ),
@@ -133,7 +139,9 @@ class EventCard extends StatelessWidget {
                   formatDate(event.startDate).split(' ').take(2).join('\n'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w800),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -143,9 +151,7 @@ class EventCard extends StatelessWidget {
                   children: [
                     Text(
                       event.title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
+                      style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
@@ -158,8 +164,10 @@ class EventCard extends StatelessWidget {
                       children: [
                         if (event.isDemo) const DemoBadge(),
                         if (rating != null)
-                          Text('★ ${rating.toStringAsFixed(1)} '
-                              '(${event.reviews.length})'),
+                          Text(
+                            '★ ${rating.toStringAsFixed(1)} '
+                            '(${event.reviews.length})',
+                          ),
                       ],
                     ),
                   ],
@@ -179,11 +187,11 @@ class DemoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: AppColors.citrus,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Text('Dimostrativo', style: TextStyle(fontSize: 12)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: AppColors.citrus,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const Text('Dimostrativo', style: TextStyle(fontSize: 12)),
+  );
 }

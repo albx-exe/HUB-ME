@@ -1,3 +1,7 @@
+import 'package:hub_me/services/place_search_service.dart';
+import 'package:hub_me/services/rewards_service.dart';
+import 'package:hub_me/core/constants/territory.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -5,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:hub_me/core/utils/geo_utils.dart';
-import 'package:hub_me/models/interest.dart';
 import 'package:hub_me/models/post.dart';
 import 'package:hub_me/models/radar.dart';
 import 'package:hub_me/services/atm_mock_service.dart';
@@ -20,21 +23,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'test_support.dart';
 
 Post post(String id, {String text = 'Bello'}) => Post(
-      id: id,
-      authorId: 'autore',
-      authorName: 'Nome Segreto',
-      imageRef: '',
-      description: text,
-      createdAt: DateTime(2026, 11, 24),
-    );
+  id: id,
+  authorId: 'autore',
+  authorName: 'Nome Segreto',
+  imageRef: '',
+  description: text,
+  createdAt: DateTime(2026, 11, 24),
+);
 
 Comment comment(String id) => Comment(
-      id: id,
-      authorId: 'u2',
-      authorName: 'Nome Segreto',
-      text: 'Commento $id',
-      createdAt: DateTime(2026, 11, 24),
-    );
+  id: id,
+  authorId: 'u2',
+  authorName: 'Nome Segreto',
+  text: 'Commento $id',
+  createdAt: DateTime(2026, 11, 24),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -89,7 +92,11 @@ void main() {
       final client = MockClient((request) async {
         if (!online) throw http.ClientException('offline');
         return http.Response(
-            jsonEncode({'posts': [post('1').toJson()]}), 200);
+          jsonEncode({
+            'posts': [post('1').toJson()],
+          }),
+          200,
+        );
       });
       final service = JsonBinService(client: client, config: config);
       await service.fetchPosts();
@@ -107,28 +114,35 @@ void main() {
       });
       final service = JsonBinService(client: client, config: config);
       await expectLater(
-          service.addPost(post('1')), throwsA(isA<JsonBinException>()));
+        service.addPost(post('1')),
+        throwsA(isA<JsonBinException>()),
+      );
       expect(puts, 0);
     });
   });
 
   group('Groq', () {
     http.Response reply(Object content) => http.Response.bytes(
-        utf8.encode(jsonEncode({
+      utf8.encode(
+        jsonEncode({
           'choices': [
             {
               'message': {'content': jsonEncode(content)},
             },
           ],
-        })),
-        200);
+        }),
+      ),
+      200,
+    );
 
     test('pulisce gli hashtag', () async {
       final service = GroqService(
         apiKey: 'k',
-        client: MockClient((_) async => reply({
-              'hashtags': ['#Città Metropolitana', '#mare', 'mare', '!!'],
-            })),
+        client: MockClient(
+          (_) async => reply({
+            'hashtags': ['#Città Metropolitana', '#mare', 'mare', '!!'],
+          }),
+        ),
       );
       final result = await service.suggestHashtags(description: 'x');
       expect(result.isAi, isTrue);
@@ -139,16 +153,23 @@ void main() {
       for (final service in [
         GroqService(apiKey: ''),
         GroqService(
-            apiKey: 'k', client: MockClient((_) async => http.Response('', 429))),
+          apiKey: 'k',
+          client: MockClient((_) async => http.Response('', 429)),
+        ),
         GroqService(
-            apiKey: 'k',
-            client: MockClient((_) async => http.Response('non json', 200))),
+          apiKey: 'k',
+          client: MockClient((_) async => http.Response('non json', 200)),
+        ),
       ]) {
         final result = await service.suggestHashtags(
-            description: 'Granita al mare', placeName: 'Piazza Cairoli, Messina');
+          description: 'Granita al mare',
+          placeName: 'Piazza Cairoli, Messina',
+        );
         expect(result.isAi, isFalse);
-        expect(result.value,
-            containsAll(['messina', 'piazzacairoli', 'granita', 'mare']));
+        expect(
+          result.value,
+          containsAll(['messina', 'piazzacairoli', 'granita', 'mare']),
+        );
       }
     });
 
@@ -163,38 +184,90 @@ void main() {
         }),
       );
       for (var i = 0; i < 2; i++) {
-        final result = await service
-            .summarizeOpinions(placeName: 'Duomo', posts: [post('1')]);
+        final result = await service.summarizeOpinions(
+          placeName: 'Duomo',
+          posts: [post('1')],
+        );
         expect(result.value, 'Piace.');
       }
       expect(calls, 1);
-      final empty =
-          await service.summarizeOpinions(placeName: 'Duomo', posts: []);
+      final empty = await service.summarizeOpinions(
+        placeName: 'Duomo',
+        posts: [],
+      );
       expect(empty.isAi, isFalse);
       expect(calls, 1);
     });
   });
 
-  group('Dati iniziali', () {
-    test('luoghi ed eventi validi e nella zona giusta', () async {
-      final seed = SeedDataService(bundle: DiskBundle());
-      final places = await seed.loadPlaces();
-      final events = await seed.loadEvents();
+  group('Dati iniziali, premi e ricerca', () {
+    test('posti di tutta la provincia, validi e senza doppioni', () async {
+      final places = await SeedDataService(bundle: DiskBundle()).loadPlaces();
+      expect(places.length, greaterThanOrEqualTo(50));
       expect(places.map((p) => p.id).toSet().length, places.length);
       for (final place in places) {
         expect(place.position.latitude, inInclusiveRange(37.7, 38.9));
-        expect(place.position.longitude, inInclusiveRange(14.3, 15.7));
+        expect(place.position.longitude, inInclusiveRange(14.2, 15.7));
+        expect(placeCategories.keys, contains(place.category));
       }
-      expect(places.where((p) => p.matches('Cairoli')).first.fullName,
-          'Piazza Cairoli, Messina');
-      expect(events.every((event) => event.isDemo), isTrue);
-      final now = DateTime(2026, 12, 8);
-      expect(events.any((e) => e.isPastAt(now)), isTrue);
-      expect(events.any((e) => !e.isPastAt(now)), isTrue);
-      expect(events.expand((e) => e.interests), contains(Interest.informatica));
+      expect(places.map((p) => p.municipality).toSet().length, greaterThan(20));
+      expect(
+        places.where((p) => p.matches('Cairoli')).first.fullName,
+        'Piazza Cairoli, Messina',
+      );
+    });
+
+    test('premi: soglie, vicinanza e codice stabile', () {
+      expect(RewardsService.unlocked(2), isEmpty);
+      expect(RewardsService.unlocked(6).map((r) => r.visits), [3, 6]);
+      expect(RewardsService.next(6)!.visits, 10);
+      final reward = RewardsService.rewards.first;
+      expect(
+        RewardsService.couponCode('u1', reward),
+        RewardsService.couponCode('u1', reward),
+      );
+      expect(
+        RewardsService.couponCode('u1', reward),
+        isNot(RewardsService.couponCode('u2', reward)),
+      );
+      const duomo = LatLng(38.192231, 15.555286);
+      expect(
+        RewardsService.isNear(duomo, const LatLng(38.1925, 15.5555)),
+        isTrue,
+      );
+      expect(RewardsService.isNear(duomo, const LatLng(38.2, 15.56)), isFalse);
+    });
+
+    test('ricerca posti: risultati OpenStreetMap con categoria', () async {
+      final search = PlaceSearchService(
+        client: MockClient((request) async {
+          expect(request.headers['User-Agent'], contains('HubME'));
+          expect(request.url.queryParameters['bounded'], '1');
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode([
+                {
+                  'lat': '38.1858',
+                  'lon': '15.5561',
+                  'name': 'Pasticceria di prova',
+                  'category': 'amenity',
+                  'type': 'cafe',
+                  'address': {'road': 'Piazza Cairoli', 'city': 'Messina'},
+                },
+                {'lat': 'x', 'lon': '1'},
+              ]),
+            ),
+            200,
+          );
+        }),
+      );
+      final results = await search.search('pasticceria');
+      expect(results, hasLength(1));
+      expect(results.single.category, 'ristorante');
+      expect(results.single.municipality, 'Messina');
+      expect(await search.search('ab'), isEmpty);
     });
   });
-
   group('ATM simulato', () {
     final now = DateTime(2026, 12, 8, 10, 3, 20);
     final atm = AtmMockService(bundle: DiskBundle(), clock: () => now);
@@ -214,8 +287,10 @@ void main() {
       expect(trips, isNotEmpty);
       for (final trip in trips) {
         expect(trip.estimatedArrival.isBefore(now), isFalse);
-        expect(trip.estimatedArrival.difference(now).inMinutes,
-            lessThanOrEqualTo(trip.line.headwayMinutes + 25));
+        expect(
+          trip.estimatedArrival.difference(now).inMinutes,
+          lessThanOrEqualTo(trip.line.headwayMinutes + 25),
+        );
         expect(trip.rideDuration.inMinutes, inInclusiveRange(3, 40));
         expect(trip.boardingStop.id, isNot(trip.alightingStop.id));
       }
@@ -225,26 +300,34 @@ void main() {
       final lines = await atm.getLines();
       expect(lines.length, greaterThanOrEqualTo(20));
       final trips = await atm.planTrips(
-          from: cairoli, to: const LatLng(38.1945515, 15.5404961));
+        from: cairoli,
+        to: const LatLng(38.1945515, 15.5404961),
+      );
       expect(trips.map((trip) => trip.line.id), contains('16'));
     });
 
     test('Taormina non è raggiungibile con ATM', () async {
       expect(
-          await atm.planTrips(
-              from: cairoli, to: const LatLng(37.852371, 15.292271)),
-          isEmpty);
+        await atm.planTrips(
+          from: cairoli,
+          to: const LatLng(37.852371, 15.292271),
+        ),
+        isEmpty,
+      );
     });
 
     test('il mezzo è davvero alla fermata all’orario annunciato', () async {
       for (final (from, to) in [(cairoli, museo), (museo, cairoli)]) {
         for (final trip in await atm.planTrips(from: from, to: to)) {
           final later = AtmMockService(
-              bundle: DiskBundle(), clock: () => trip.estimatedArrival);
+            bundle: DiskBundle(),
+            clock: () => trip.estimatedArrival,
+          );
           final vehicles = await later.watchVehicles(trip.line.id).first;
           final closest = vehicles
-              .map((v) =>
-                  distanceMeters(v.position, trip.boardingStop.position))
+              .map(
+                (v) => distanceMeters(v.position, trip.boardingStop.position),
+              )
               .reduce(math.min);
           expect(closest, lessThan(60), reason: trip.line.name);
         }
@@ -263,8 +346,10 @@ void main() {
         final next = after.where((v) => v.id == vehicle.id).firstOrNull;
         if (next == null) continue;
         compared++;
-        expect(distanceMeters(vehicle.position, next.position),
-            lessThanOrEqualTo(line.averageSpeedKmh / 3.6 * 10 + 1));
+        expect(
+          distanceMeters(vehicle.position, next.position),
+          lessThanOrEqualTo(line.averageSpeedKmh / 3.6 * 10 + 1),
+        );
       }
       expect(compared, greaterThan(0));
       expect(await atm.watchVehicles('inesistente').first, isEmpty);
@@ -283,10 +368,11 @@ void main() {
 
     test('bersagli filtrati, ordinati e orientati', () {
       RadarTarget target(String id, double lat, double lng) => RadarTarget(
-          id: id,
-          type: RadarTargetType.place,
-          title: id,
-          position: LatLng(lat, lng));
+        id: id,
+        type: RadarTargetType.place,
+        title: id,
+        position: LatLng(lat, lng),
+      );
       final readings = computeReadings(
         targets: [
           target('lontano', 39, 15.55),
@@ -326,8 +412,7 @@ void main() {
       final filter = HeadingFilter()..add(359);
       for (var i = 0; i < 40; i++) {
         filter.add(3);
-        final distance =
-            RadarReading.angleDifference(filter.heading!, 1).abs();
+        final distance = RadarReading.angleDifference(filter.heading!, 1).abs();
         expect(distance, lessThanOrEqualTo(2.01));
       }
       expect(filter.heading, closeTo(3, 0.1));
@@ -347,8 +432,10 @@ void main() {
 
     test('senza consenso privacy i sensori non partono', () async {
       final service = SensorRadarService();
-      expect(await service.start(privacyConsent: false),
-          RadarStartResult.privacyConsentMissing);
+      expect(
+        await service.start(privacyConsent: false),
+        RadarStartResult.privacyConsentMissing,
+      );
       expect(service.isRunning, isFalse);
       service.dispose();
     });

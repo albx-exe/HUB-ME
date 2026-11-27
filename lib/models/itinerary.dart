@@ -26,28 +26,28 @@ class ItineraryStop {
   final bool isDone;
 
   factory ItineraryStop.fromJson(JsonMap json) => ItineraryStop(
-        type: StopType.values.asNameMap()[json['type']] ?? StopType.place,
-        refId: readString(json, 'refId'),
-        title: readString(json, 'title'),
-        isSuggested: readBool(json, 'isSuggested'),
-        isDone: readBool(json, 'isDone'),
-      );
+    type: StopType.values.asNameMap()[json['type']] ?? StopType.place,
+    refId: readString(json, 'refId'),
+    title: readString(json, 'title'),
+    isSuggested: readBool(json, 'isSuggested'),
+    isDone: readBool(json, 'isDone'),
+  );
 
   JsonMap toJson() => {
-        'type': type.name,
-        'refId': refId,
-        'title': title,
-        'isSuggested': isSuggested,
-        'isDone': isDone,
-      };
+    'type': type.name,
+    'refId': refId,
+    'title': title,
+    'isSuggested': isSuggested,
+    'isDone': isDone,
+  };
 
   ItineraryStop copyWith({required bool isDone}) => ItineraryStop(
-        type: type,
-        refId: refId,
-        title: title,
-        isSuggested: isSuggested,
-        isDone: isDone,
-      );
+    type: type,
+    refId: refId,
+    title: title,
+    isSuggested: isSuggested,
+    isDone: isDone,
+  );
 }
 
 /// Itinerario del "Programma Avventura".
@@ -86,17 +86,17 @@ class Itinerary {
       stops.where((stop) => !stop.isDone).toList();
 
   /// L'ultimo giorno è passato: si propone di conservarla nei Ricordi.
-  bool isOverAt(DateTime now) => !now.isBefore(
-      DateTime(endDate.year, endDate.month, endDate.day + 1));
+  bool isOverAt(DateTime now) =>
+      !now.isBefore(DateTime(endDate.year, endDate.month, endDate.day + 1));
 
   /// Momento del promemoria: 2 giorni di calendario prima, alle 10:00. Si usa
   /// il calendario e non "48 ore" per non sbagliare al cambio dell'ora.
   DateTime get reminderAt => DateTime(
-        startDate.year,
-        startDate.month,
-        startDate.day - AppConstants.itineraryReminderAdvanceDays,
-        AppConstants.itineraryReminderHour,
-      );
+    startDate.year,
+    startDate.month,
+    startDate.day - AppConstants.itineraryReminderAdvanceDays,
+    AppConstants.itineraryReminderHour,
+  );
 
   /// Nessun promemoria se il momento è passato o l'avventura è conclusa.
   bool canScheduleReminder(DateTime now) =>
@@ -130,10 +130,7 @@ class Itinerary {
     };
   }
 
-  Itinerary copyWith({
-    List<ItineraryStop>? stops,
-    DateTime? completedAt,
-  }) =>
+  Itinerary copyWith({List<ItineraryStop>? stops, DateTime? completedAt}) =>
       Itinerary(
         id: id,
         ownerId: ownerId,

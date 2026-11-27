@@ -68,15 +68,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   void _selectPlace(Place place) => setState(() {
-        final oldPhoto = _place?.imageRef;
-        _place = place;
-        _picked = null;
-        // Si propone la foto del luogo, se non ne è già stata scelta un'altra.
-        if (_files.isEmpty &&
-            (_imageRef.startsWith('card:') || _imageRef == oldPhoto)) {
-          _imageRef = place.imageRef ?? HubImage.cards.keys.first;
-        }
-      });
+    final oldPhoto = _place?.imageRef;
+    _place = place;
+    _picked = null;
+    // Si propone la foto del luogo, se non ne è già stata scelta un'altra.
+    if (_files.isEmpty &&
+        (_imageRef.startsWith('card:') || _imageRef == oldPhoto)) {
+      _imageRef = place.imageRef ?? HubImage.cards.keys.first;
+    }
+  });
 
   Future<void> _pickOnMap() async {
     final picked = await Navigator.push<PickedLocation>(
@@ -115,9 +115,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (picked.length > room) {
         _show('Al massimo ${Post.maxMedia} foto e video per post.');
       }
-      setState(() => _files.addAll(picked
-          .take(room)
-          .map((file) => (file, MediaService.isVideoFile(file)))));
+      setState(
+        () => _files.addAll(
+          picked
+              .take(room)
+              .map((file) => (file, MediaService.isVideoFile(file))),
+        ),
+      );
     } catch (_) {
       _show('Impossibile aprire la galleria o la fotocamera.');
     }
@@ -130,9 +134,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       return;
     }
     setState(() => _isSuggesting = true);
-    final result = await context
-        .read<GroqService>()
-        .suggestHashtags(description: text, placeName: _placeName);
+    final result = await context.read<GroqService>().suggestHashtags(
+      description: text,
+      placeName: _placeName,
+    );
     if (!mounted) return;
     setState(() {
       _isSuggesting = false;
@@ -183,25 +188,27 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       ];
       final first = uploaded.firstOrNull;
       final ref = first?.ref ?? _imageRef;
-      await feed.publish(Post(
-        id: const Uuid().v4(),
-        authorId: user.id,
-        authorName: user.displayName,
-        authorPhotoUrl: user.photoUrl,
-        imageRef: ref,
-        mediaType: first?.type ?? MediaType.image,
-        extraMedia: uploaded.skip(1).toList(),
-        imageCredit: first == null && place != null && ref == place.imageRef
-            ? place.imageCredit
-            : null,
-        description: text,
-        createdAt: DateTime.now(),
-        placeId: place?.id,
-        placeName: _placeName,
-        position: _position,
-        hashtags: _hashtags.toList(),
-        isPrivate: _isPrivate,
-      ));
+      await feed.publish(
+        Post(
+          id: const Uuid().v4(),
+          authorId: user.id,
+          authorName: user.displayName,
+          authorPhotoUrl: user.photoUrl,
+          imageRef: ref,
+          mediaType: first?.type ?? MediaType.image,
+          extraMedia: uploaded.skip(1).toList(),
+          imageCredit: first == null && place != null && ref == place.imageRef
+              ? place.imageCredit
+              : null,
+          description: text,
+          createdAt: DateTime.now(),
+          placeId: place?.id,
+          placeName: _placeName,
+          position: _position,
+          hashtags: _hashtags.toList(),
+          isPrivate: _isPrivate,
+        ),
+      );
       navigator.pop();
     } on MediaException catch (error) {
       _show(error.message);
@@ -229,22 +236,23 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               child: firstFile == null
                   ? HubImage(_imageRef)
                   : firstFile.$2
-                      ? const ColoredBox(
-                          color: Color(0xFF0B1220),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.videocam,
-                                    size: 48, color: Colors.white),
-                                SizedBox(height: 8),
-                                Text('Video pronto',
-                                    style: TextStyle(color: Colors.white)),
-                              ],
+                  ? const ColoredBox(
+                      color: Color(0xFF0B1220),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.videocam, size: 48, color: Colors.white),
+                            SizedBox(height: 8),
+                            Text(
+                              'Video pronto',
+                              style: TextStyle(color: Colors.white),
                             ),
-                          ),
-                        )
-                      : Image.file(File(firstFile.$1.path), fit: BoxFit.cover),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Image.file(File(firstFile.$1.path), fit: BoxFit.cover),
             ),
           ),
           if (_files.length > 1) ...[
@@ -266,10 +274,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               child: isVideo
                                   ? const ColoredBox(
                                       color: Color(0xFF0B1220),
-                                      child: Icon(Icons.videocam,
-                                          color: Colors.white))
-                                  : Image.file(File(file.path),
-                                      fit: BoxFit.cover),
+                                      child: Icon(
+                                        Icons.videocam,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Image.file(
+                                      File(file.path),
+                                      fit: BoxFit.cover,
+                                    ),
                             ),
                           ),
                           Positioned(
@@ -280,8 +293,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               iconSize: 16,
                               onPressed: () =>
                                   setState(() => _files.removeAt(index)),
-                              icon: const Icon(Icons.cancel,
-                                  color: Colors.white),
+                              icon: const Icon(
+                                Icons.cancel,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],
@@ -292,8 +307,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          Text('${_files.length}/${Post.maxMedia} foto e video',
-              style: TextStyle(color: context.muted, fontSize: 12)),
+          Text(
+            '${_files.length}/${Post.maxMedia} foto e video',
+            style: TextStyle(color: context.muted, fontSize: 12),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -328,8 +345,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     child: Semantics(
                       button: true,
                       selected: _files.isEmpty && ref == _imageRef,
-                      label:
-                          ref == placePhoto ? 'Foto del luogo' : 'Cartolina',
+                      label: ref == placePhoto ? 'Foto del luogo' : 'Cartolina',
                       child: GestureDetector(
                         onTap: () => setState(() {
                           _files.clear();
@@ -348,7 +364,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             ),
                           ),
                           decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16)),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                           child: HubImage(ref),
                         ),
                       ),
@@ -424,7 +441,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             onPressed: _isSuggesting ? null : _suggest,
             icon: const Icon(Icons.auto_awesome, color: AppColors.citrus),
             label: Text(
-                _isSuggesting ? 'Sto pensando…' : 'Suggerisci Hashtag con AI'),
+              _isSuggesting ? 'Sto pensando…' : 'Suggerisci Hashtag con AI',
+            ),
           ),
           if (_suggestions.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -444,8 +462,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 FilterChip(
                   label: Text('#$tag'),
                   selected: _hashtags.contains(tag),
-                  onSelected: (selected) => setState(() =>
-                      selected ? _hashtags.add(tag) : _hashtags.remove(tag)),
+                  onSelected: (selected) => setState(
+                    () => selected ? _hashtags.add(tag) : _hashtags.remove(tag),
+                  ),
                 ),
             ],
           ),
@@ -490,38 +509,38 @@ class _PostMeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppColors.seaGradient,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.sea.withValues(alpha: 0.35),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+    decoration: BoxDecoration(
+      gradient: AppColors.seaGradient,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.sea.withValues(alpha: 0.35),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: onPressed,
-            child: SizedBox(
-              height: 58,
-              child: Center(
-                child: Text(
-                  isBusy ? 'Invio…' : 'Post ME',
-                  style: const TextStyle(
-                    fontFamily: 'Sora',
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.5,
-                  ),
-                ),
+      ],
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onPressed,
+        child: SizedBox(
+          height: 58,
+          child: Center(
+            child: Text(
+              isBusy ? 'Invio…' : 'Post ME',
+              style: const TextStyle(
+                fontFamily: 'Sora',
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: 0.5,
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

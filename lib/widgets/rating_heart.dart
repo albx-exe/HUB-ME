@@ -12,21 +12,23 @@ class FilledHeart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-        dimension: size,
-        child: Stack(
-          children: [
-            Icon(Icons.favorite, size: size, color: context.outline),
-            // Il rosso sale dal basso come un liquido.
-            ClipRect(
-              clipper: _FromBottom(fraction.clamp(0.0, 1.0)),
-              child: Icon(Icons.favorite, size: size, color: AppColors.heart),
-            ),
-            Icon(Icons.favorite_border,
-                size: size,
-                color: fraction > 0 ? AppColors.heart : context.muted),
-          ],
+    dimension: size,
+    child: Stack(
+      children: [
+        Icon(Icons.favorite, size: size, color: context.outline),
+        // Il rosso sale dal basso come un liquido.
+        ClipRect(
+          clipper: _FromBottom(fraction.clamp(0.0, 1.0)),
+          child: Icon(Icons.favorite, size: size, color: AppColors.heart),
         ),
-      );
+        Icon(
+          Icons.favorite_border,
+          size: size,
+          color: fraction > 0 ? AppColors.heart : context.muted,
+        ),
+      ],
+    ),
+  );
 }
 
 class _FromBottom extends CustomClipper<Rect> {
@@ -35,8 +37,8 @@ class _FromBottom extends CustomClipper<Rect> {
   final double fraction;
 
   @override
-  Rect getClip(Size size) => Rect.fromLTRB(
-      0, size.height * (1 - fraction), size.width, size.height);
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, size.height * (1 - fraction), size.width, size.height);
 
   @override
   bool shouldReclip(_FromBottom oldClipper) => oldClipper.fraction != fraction;
@@ -93,8 +95,8 @@ class _RatingHeartState extends State<RatingHeart> {
   }
 
   void _move(LongPressMoveUpdateDetails details) {
-    final next =
-        (_startValue + (details.offsetFromOrigin.dx / _step).round()).clamp(1, 5);
+    final next = (_startValue + (details.offsetFromOrigin.dx / _step).round())
+        .clamp(1, 5);
     if (next == _value) return;
     _value = next;
     _bubble?.markNeedsBuild();
@@ -107,11 +109,13 @@ class _RatingHeartState extends State<RatingHeart> {
   }
 
   void _explain() => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tieni premuto sul cuore e scorri: a destra aumenti, '
-              'a sinistra diminuisci il voto da 1 a 5.'),
-        ),
-      );
+    const SnackBar(
+      content: Text(
+        'Tieni premuto sul cuore e scorri: a destra aumenti, '
+        'a sinistra diminuisci il voto da 1 a 5.',
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +126,7 @@ class _RatingHeartState extends State<RatingHeart> {
       label: average == null
           ? 'Gradimento: nessun voto. Tieni premuto e scorri per votare'
           : 'Gradimento ${average.toStringAsFixed(1)} su 5 da '
-              '${widget.count} voti',
+                '${widget.count} voti',
       child: GestureDetector(
         onTap: _explain,
         onLongPressStart: _start,
@@ -140,8 +144,8 @@ class _RatingHeartState extends State<RatingHeart> {
                   average == null
                       ? 'Vota'
                       : '${average.toStringAsFixed(1).replaceAll('.', ',')}'
-                          ' (${widget.count})'
-                          '${mine == null ? '' : ' · tu $mine'}',
+                            ' (${widget.count})'
+                            '${mine == null ? '' : ' · tu $mine'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -163,34 +167,38 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.nightCardHigh,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.heart.withValues(alpha: 0.5)),
-            boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 16)],
+    color: Colors.transparent,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.nightCardHigh,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.heart.withValues(alpha: 0.5)),
+        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 16)],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 1; i <= 5; i++)
+            AnimatedScale(
+              scale: i == value ? 1.3 : 1,
+              duration: const Duration(milliseconds: 120),
+              child: Icon(
+                i <= value ? Icons.favorite : Icons.favorite_border,
+                color: AppColors.heart,
+                size: 24,
+              ),
+            ),
+          const SizedBox(width: 8),
+          Text(
+            '$value/5',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 1; i <= 5; i++)
-                AnimatedScale(
-                  scale: i == value ? 1.3 : 1,
-                  duration: const Duration(milliseconds: 120),
-                  child: Icon(
-                    i <= value ? Icons.favorite : Icons.favorite_border,
-                    color: AppColors.heart,
-                    size: 24,
-                  ),
-                ),
-              const SizedBox(width: 8),
-              Text('$value/5',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w800)),
-            ],
-          ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

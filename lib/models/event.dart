@@ -30,24 +30,24 @@ class EventReview {
   final bool isVerifiedParticipant;
 
   factory EventReview.fromJson(JsonMap json) => EventReview(
-        id: readString(json, 'id'),
-        authorId: readString(json, 'authorId'),
-        authorName: readString(json, 'authorName', 'Utente'),
-        rating: readInt(json, 'rating', 1).clamp(1, 5),
-        text: readString(json, 'text'),
-        createdAt: readDate(json, 'createdAt'),
-        isVerifiedParticipant: readBool(json, 'isVerifiedParticipant'),
-      );
+    id: readString(json, 'id'),
+    authorId: readString(json, 'authorId'),
+    authorName: readString(json, 'authorName', 'Utente'),
+    rating: readInt(json, 'rating', 1).clamp(1, 5),
+    text: readString(json, 'text'),
+    createdAt: readDate(json, 'createdAt'),
+    isVerifiedParticipant: readBool(json, 'isVerifiedParticipant'),
+  );
 
   JsonMap toJson() => {
-        'id': id,
-        'authorId': authorId,
-        'authorName': authorName,
-        'rating': rating,
-        'text': text,
-        'createdAt': writeDate(createdAt),
-        'isVerifiedParticipant': isVerifiedParticipant,
-      };
+    'id': id,
+    'authorId': authorId,
+    'authorName': authorName,
+    'rating': rating,
+    'text': text,
+    'createdAt': writeDate(createdAt),
+    'isVerifiedParticipant': isVerifiedParticipant,
+  };
 }
 
 /// Evento in un comune della provincia di Messina.
@@ -95,7 +95,7 @@ class Event {
   double? get averageRating => reviews.isEmpty
       ? null
       : reviews.fold<int>(0, (sum, review) => sum + review.rating) /
-          reviews.length;
+            reviews.length;
 
   factory Event.fromJson(JsonMap json) {
     final start = readDate(json, 'startDate');
@@ -118,19 +118,19 @@ class Event {
   }
 
   JsonMap toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'municipality': municipality,
-        'venue': venue,
-        'position': writeLatLng(position),
-        'startDate': writeDate(startDate),
-        'endDate': writeDate(endDate),
-        'seriesId': seriesId,
-        'imageRef': imageRef,
-        'registrationUrl': registrationUrl,
-        'interests': Interest.listToJson(interests),
-        'reviews': reviews.map((review) => review.toJson()).toList(),
-        'isDemo': isDemo,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'municipality': municipality,
+    'venue': venue,
+    'position': writeLatLng(position),
+    'startDate': writeDate(startDate),
+    'endDate': writeDate(endDate),
+    'seriesId': seriesId,
+    'imageRef': imageRef,
+    'registrationUrl': registrationUrl,
+    'interests': Interest.listToJson(interests),
+    'reviews': reviews.map((review) => review.toJson()).toList(),
+    'isDemo': isDemo,
+  };
 }

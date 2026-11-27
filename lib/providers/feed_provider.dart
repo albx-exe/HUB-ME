@@ -22,9 +22,9 @@ class FeedProvider extends ChangeNotifier {
 
   /// Post visibili all'utente attuale.
   List<Post> get posts => [
-        for (final post in _all)
-          if (!post.isPrivate || post.authorId == _user?.id) post,
-      ];
+    for (final post in _all)
+      if (!post.isPrivate || post.authorId == _user?.id) post,
+  ];
 
   List<Place> _places = [];
   List<Place> get places => _places;
@@ -38,8 +38,8 @@ class FeedProvider extends ChangeNotifier {
 
   /// Chiamato a ogni cambio di sessione; cambiando modalità si riparte.
   void setSession(UserAccount? user, JsonBinService database) {
-    final modeChanged = user?.isDemo != _user?.isDemo ||
-        !identical(database, _database);
+    final modeChanged =
+        user?.isDemo != _user?.isDemo || !identical(database, _database);
     _user = user;
     _database = database;
     if (modeChanged) {
@@ -63,8 +63,7 @@ class FeedProvider extends ChangeNotifier {
     } on JsonBinException catch (error) {
       _notice = error.message;
     }
-    _all = [...stored]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _all = [...stored]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     _isLoading = false;
     notifyListeners();
   }
@@ -90,10 +89,9 @@ class FeedProvider extends ChangeNotifier {
 
   /// Il voto appare subito; se il salvataggio fallisce si annulla.
   Future<void> rate(Post post, UserAccount user, int? value) => _optimistic(
-        post.withRating(user.id, value),
-        () => _database!
-            .setRating(post.id, user.id, value),
-      );
+    post.withRating(user.id, value),
+    () => _database!.setRating(post.id, user.id, value),
+  );
 
   Future<void> addComment(Post post, UserAccount user, String text) {
     final comment = Comment(
@@ -105,8 +103,7 @@ class FeedProvider extends ChangeNotifier {
     );
     return _optimistic(
       post.copyWith(comments: [...post.comments, comment]),
-      () => _database!
-          .addComment(post.id, comment),
+      () => _database!.addComment(post.id, comment),
     );
   }
 

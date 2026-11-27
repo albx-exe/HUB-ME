@@ -127,14 +127,14 @@ class SensorRadarService extends ChangeNotifier {
   }
 
   void _listenToGps() => _listen<Position>(
-        Geolocator.getPositionStream(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            distanceFilter: 3,
-          ),
-        ),
-        (fix) => _position = LatLng(fix.latitude, fix.longitude),
-      );
+    Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 3,
+      ),
+    ),
+    (fix) => _position = LatLng(fix.latitude, fix.longitude),
+  );
 
   void _listenToCompass() {
     final events = FlutterCompass.events;
@@ -175,14 +175,16 @@ class SensorRadarService extends ChangeNotifier {
 
   /// Un sensore assente o in errore non deve fermare gli altri.
   void _listen<T>(Stream<T> stream, void Function(T) onData) {
-    _subscriptions.add(stream.listen(
-      (value) {
-        onData(value);
-        _hasChanged = true;
-      },
-      onError: (Object error) =>
-          debugPrint('Sensore $T non disponibile: $error'),
-    ));
+    _subscriptions.add(
+      stream.listen(
+        (value) {
+          onData(value);
+          _hasChanged = true;
+        },
+        onError: (Object error) =>
+            debugPrint('Sensore $T non disponibile: $error'),
+      ),
+    );
   }
 
   void _refresh() {

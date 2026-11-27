@@ -13,16 +13,14 @@ class HubLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: -2.4, end: 0),
-          duration: const Duration(milliseconds: 1600),
-          curve: Curves.elasticOut,
-          builder: (_, angle, _) => CustomPaint(
-            size: Size.square(size),
-            painter: _CompassPainter(angle),
-          ),
-        ),
-      );
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: -2.4, end: 0),
+      duration: const Duration(milliseconds: 1600),
+      curve: Curves.elasticOut,
+      builder: (_, angle, _) =>
+          CustomPaint(size: Size.square(size), painter: _CompassPainter(angle)),
+    ),
+  );
 }
 
 class _CompassPainter extends CustomPainter {
@@ -33,13 +31,19 @@ class _CompassPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final shape =
-        RRect.fromRectAndRadius(rect, Radius.circular(size.width * 0.26));
+    final shape = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(size.width * 0.26),
+    );
     // L'ombra in basso dà spessore al riquadro.
-    canvas.drawRRect(shape.shift(Offset(0, size.width * 0.05)),
-        Paint()..color = const Color(0xFF001D36));
     canvas.drawRRect(
-        shape, Paint()..shader = AppColors.seaGradient.createShader(rect));
+      shape.shift(Offset(0, size.width * 0.05)),
+      Paint()..color = const Color(0xFF001D36),
+    );
+    canvas.drawRRect(
+      shape,
+      Paint()..shader = AppColors.seaGradient.createShader(rect),
+    );
 
     final unit = size.width / 74;
     canvas.translate(size.width / 2, size.height / 2);
@@ -52,15 +56,14 @@ class _CompassPainter extends CustomPainter {
         ..color = Colors.white,
     );
     canvas.rotate(angle);
-    void facet(Color color, double x, double y, double side) =>
-        canvas.drawPath(
-          Path()
-            ..moveTo(x * unit, y * unit)
-            ..lineTo(6.4 * side * unit, 3.1 * side * unit)
-            ..lineTo(0, 0)
-            ..close(),
-          Paint()..color = color,
-        );
+    void facet(Color color, double x, double y, double side) => canvas.drawPath(
+      Path()
+        ..moveTo(x * unit, y * unit)
+        ..lineTo(6.4 * side * unit, 3.1 * side * unit)
+        ..lineTo(0, 0)
+        ..close(),
+      Paint()..color = color,
+    );
     facet(AppColors.citrus, 13, -16, -1);
     facet(const Color(0xFFD97F36), 13, -16, 1);
     facet(Colors.white, -13, 16, -1);
@@ -68,8 +71,7 @@ class _CompassPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CompassPainter oldDelegate) =>
-      oldDelegate.angle != angle;
+  bool shouldRepaint(_CompassPainter oldDelegate) => oldDelegate.angle != angle;
 }
 
 /// Icona dell'app, con un'ombra viola leggera.
@@ -80,25 +82,25 @@ class AppIconImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * 0.24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.citrus.withValues(alpha: 0.45),
-              blurRadius: size * 0.4,
-            ),
-          ],
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(size * 0.24),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.citrus.withValues(alpha: 0.45),
+          blurRadius: size * 0.4,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(size * 0.24),
-          child: Image.asset(
-            'assets/images/app_icon.png',
-            width: size,
-            height: size,
-            errorBuilder: (_, _, _) => HubLogo(size: size),
-          ),
-        ),
-      );
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.24),
+      child: Image.asset(
+        'assets/images/app_icon.png',
+        width: size,
+        height: size,
+        errorBuilder: (_, _, _) => HubLogo(size: size),
+      ),
+    ),
+  );
 }
 
 /// Titolo con un leggero rilievo; le lettere salgono una dopo l'altra.
@@ -123,7 +125,11 @@ class HubTitle extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final (index, letter) in letters.indexed)
-                  _letter(letter, index, _progress(value, index, letters.length)),
+                  _letter(
+                    letter,
+                    index,
+                    _progress(value, index, letters.length),
+                  ),
               ],
             ),
           ),
@@ -132,9 +138,9 @@ class HubTitle extends StatelessWidget {
     );
   }
 
-  static double _progress(double value, int index, int count) =>
-      Curves.easeOutBack.transform(
-          ((value * 1.6 - index / count * 0.6).clamp(0.0, 1.0)));
+  static double _progress(double value, int index, int count) => Curves
+      .easeOutBack
+      .transform(((value * 1.6 - index / count * 0.6).clamp(0.0, 1.0)));
 
   Widget _letter(String letter, int index, double progress) =>
       Transform.translate(
@@ -168,19 +174,23 @@ class NightBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(-0.9, -0.2),
-            radius: 1.3,
-            colors: [Color(0xFF1E3FA8), Color(0xFF0A1230), AppColors.nightBackground],
-            stops: [0, 0.45, 1],
-          ),
-        ),
-        child: CustomPaint(
-          painter: _GridPainter(),
-          child: SizedBox.expand(child: child),
-        ),
-      );
+    decoration: const BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment(-0.9, -0.2),
+        radius: 1.3,
+        colors: [
+          Color(0xFF1E3FA8),
+          Color(0xFF0A1230),
+          AppColors.nightBackground,
+        ],
+        stops: [0, 0.45, 1],
+      ),
+    ),
+    child: CustomPaint(
+      painter: _GridPainter(),
+      child: SizedBox.expand(child: child),
+    ),
+  );
 }
 
 class _GridPainter extends CustomPainter {
@@ -191,12 +201,18 @@ class _GridPainter extends CustomPainter {
       ..color = const Color(0x1A8FB4FF)
       ..strokeWidth = 1;
     for (final x in [0.62, 0.86]) {
-      canvas.drawLine(Offset(size.width * x, 0),
-          Offset(size.width * x, size.height), line);
+      canvas.drawLine(
+        Offset(size.width * x, 0),
+        Offset(size.width * x, size.height),
+        line,
+      );
     }
     for (final y in [0.08, 0.22, 0.62]) {
-      canvas.drawLine(Offset(0, size.height * y),
-          Offset(size.width, size.height * y), line);
+      canvas.drawLine(
+        Offset(0, size.height * y),
+        Offset(size.width, size.height * y),
+        line,
+      );
     }
   }
 

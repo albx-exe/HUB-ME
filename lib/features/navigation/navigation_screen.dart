@@ -86,8 +86,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
       opened = false;
     }
     if (!opened) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Nessuna app disponibile per la navigazione.')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Nessuna app disponibile per la navigazione.'),
+        ),
+      );
     }
   }
 
@@ -128,7 +131,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   width: 40,
                   height: 40,
                   child: const MapDot(
-                      icon: Icons.flag, color: AppColors.messinaRed),
+                    icon: Icons.flag,
+                    color: AppColors.messinaRed,
+                  ),
                 ),
               ],
             ),
@@ -160,9 +165,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   if (from != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('In linea d’aria: '
-                          '${formatDistance(distanceMeters(from, widget.destination))}'
-                          '${_isDemoOrigin ? ' (da Piazza Duomo, posizione demo)' : ''}'),
+                      child: Text(
+                        'In linea d’aria: '
+                        '${formatDistance(distanceMeters(from, widget.destination))}'
+                        '${_isDemoOrigin ? ' (da Piazza Duomo, posizione demo)' : ''}',
+                      ),
                     ),
                   const SizedBox(height: 12),
                   if (_mode != TravelMode.atmBus)
@@ -213,9 +220,7 @@ class _TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wait = trip.estimatedArrival.difference(DateTime.now()).inMinutes;
-    final number = trip.line.type == AtmLineType.tram
-        ? '28'
-        : trip.line.id;
+    final number = trip.line.type == AtmLineType.tram ? '28' : trip.line.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
@@ -235,20 +240,28 @@ class _TripCard extends StatelessWidget {
               children: [
                 Container(
                   constraints: const BoxConstraints(minWidth: 52),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     gradient: AppColors.seaGradient,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     children: [
-                      Icon(atmLineIcon(trip.line.type),
-                          color: Colors.white, size: 20),
-                      Text(number,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800)),
+                      Icon(
+                        atmLineIcon(trip.line.type),
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      Text(
+                        number,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -257,10 +270,12 @@ class _TripCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(trip.line.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text(
+                        trip.line.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         'Passa alle ${formatTime(trip.estimatedArrival)} '
@@ -276,11 +291,15 @@ class _TripCard extends StatelessWidget {
                         style: TextStyle(color: context.muted, fontSize: 13),
                       ),
                       if (trip.line.notice.isNotEmpty)
-                        Text(trip.line.notice,
-                            style: TextStyle(fontSize: 12, color: context.alert)),
+                        Text(
+                          trip.line.notice,
+                          style: TextStyle(fontSize: 12, color: context.alert),
+                        ),
                       if (trip.isSimulated)
-                        Text('Orari simulati',
-                            style: TextStyle(fontSize: 12, color: context.muted)),
+                        Text(
+                          'Orari simulati',
+                          style: TextStyle(fontSize: 12, color: context.muted),
+                        ),
                     ],
                   ),
                 ),

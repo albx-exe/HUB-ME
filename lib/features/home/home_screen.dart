@@ -37,15 +37,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _select(int index) {
     setState(() => _index = index);
-    _pages.animateToPage(index,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic);
+    _pages.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
   }
 
-  void _open(Widget screen) => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => screen),
-      );
+  void _open(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
@@ -78,10 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _FloatingBar(
-        index: _index,
-        onSelect: _select,
-      ),
+      bottomNavigationBar: _FloatingBar(index: _index, onSelect: _select),
     );
   }
 }
@@ -122,11 +119,15 @@ class _Header extends StatelessWidget {
                     color: context.ink,
                   ),
                 ),
-                Text('Messina in tasca',
-                    style: TextStyle(color: context.accent, fontSize: 13)),
+                Text(
+                  'Messina in tasca',
+                  style: TextStyle(color: context.accent, fontSize: 13),
+                ),
                 const SizedBox(height: 10),
-                Text(_greeting(),
-                    style: TextStyle(color: context.muted, fontSize: 14)),
+                Text(
+                  _greeting(),
+                  style: TextStyle(color: context.muted, fontSize: 14),
+                ),
                 Text(
                   firstName,
                   maxLines: 1,
@@ -150,9 +151,12 @@ class _Header extends StatelessWidget {
               side: BorderSide(color: context.outline),
             ),
             onPressed: () => themes.setMode(
-                context.isDark ? ThemeMode.light : ThemeMode.dark),
+              context.isDark ? ThemeMode.light : ThemeMode.dark,
+            ),
             icon: Icon(
-              context.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              context.isDark
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
               color: AppColors.violetLight,
             ),
           ),
@@ -220,12 +224,16 @@ class _FloatingBar extends StatelessWidget {
                 children: [
                   Icon(isSelected ? selectedIcon : icon, color: color),
                   const SizedBox(height: 2),
-                  Text(label,
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: color,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500)),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: color,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -251,9 +259,10 @@ class _FloatingBar extends StatelessWidget {
                 border: Border.all(color: context.outline),
                 boxShadow: const [
                   BoxShadow(
-                      color: Colors.black38,
-                      blurRadius: 24,
-                      offset: Offset(0, 8)),
+                    color: Colors.black38,
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
                 ],
               ),
               child: Row(
@@ -283,10 +292,9 @@ class _FloatingBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         gradient: AppColors.seaGradient,
                         border: Border.all(
-                            color: index == 2
-                                ? AppColors.citrus
-                                : Colors.white24,
-                            width: 2),
+                          color: index == 2 ? AppColors.citrus : Colors.white24,
+                          width: 2,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.sea.withValues(alpha: 0.55),
@@ -294,8 +302,11 @@ class _FloatingBar extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(Icons.explore,
-                          color: Colors.white, size: 32),
+                      child: const Icon(
+                        Icons.explore,
+                        color: Colors.white,
+                        size: 32,
+                      ),
                     ),
                   ),
                 ),

@@ -23,5 +23,5 @@ abstract final class AppConstants {
   static const itineraryReminderHour = 10;
 
   /// Cambiando questo numero il consenso privacy viene richiesto di nuovo.
-  static const privacyPolicyVersion = 3;
+  static const privacyPolicyVersion = 4;
 }

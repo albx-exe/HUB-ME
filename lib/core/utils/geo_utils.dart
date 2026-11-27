@@ -10,7 +10,8 @@ double _radians(double degrees) => degrees * math.pi / 180;
 double distanceMeters(LatLng a, LatLng b) {
   final dLat = _radians(b.latitude - a.latitude);
   final dLng = _radians(b.longitude - a.longitude);
-  final h = math.pow(math.sin(dLat / 2), 2) +
+  final h =
+      math.pow(math.sin(dLat / 2), 2) +
       math.cos(_radians(a.latitude)) *
           math.cos(_radians(b.latitude)) *
           math.pow(math.sin(dLng / 2), 2);
@@ -23,7 +24,8 @@ double bearingDegrees(LatLng a, LatLng b) {
   final lat2 = _radians(b.latitude);
   final dLng = _radians(b.longitude - a.longitude);
   final y = math.sin(dLng) * math.cos(lat2);
-  final x = math.cos(lat1) * math.sin(lat2) -
+  final x =
+      math.cos(lat1) * math.sin(lat2) -
       math.sin(lat1) * math.cos(lat2) * math.cos(dLng);
   return (math.atan2(y, x) * 180 / math.pi) % 360;
 }

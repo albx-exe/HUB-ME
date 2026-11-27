@@ -103,7 +103,11 @@ class RadarSightView extends StatelessWidget {
 
   /// In orizzontale la direzione, in verticale la distanza (vicino = in basso).
   Widget _positioned(
-      BoxConstraints box, int index, int count, RadarReading reading) {
+    BoxConstraints box,
+    int index,
+    int count,
+    RadarReading reading,
+  ) {
     final width = math.min(190.0, box.maxWidth * 0.5);
     final x = (reading.relativeAngle / _halfField + 1) / 2;
     final rowHeight = box.maxHeight / math.max(count, 1);
@@ -139,8 +143,11 @@ class _TargetLabel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                Icon(radarIcons[reading.target.type],
-                    size: 20, color: radarColors[reading.target.type]),
+                Icon(
+                  radarIcons[reading.target.type],
+                  size: 20,
+                  color: radarColors[reading.target.type],
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -196,8 +203,7 @@ class _RadarPainter extends CustomPainter {
     final text = TextPainter(
       text: const TextSpan(
         text: 'N',
-        style: TextStyle(
-            color: AppColors.citrus, fontWeight: FontWeight.w800),
+        style: TextStyle(color: AppColors.citrus, fontWeight: FontWeight.w800),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -205,8 +211,9 @@ class _RadarPainter extends CustomPainter {
 
     for (final reading in readings) {
       // La radice quadrata distanzia meglio i luoghi vicini.
-      final ratio =
-          math.sqrt((reading.distanceMeters / rangeMeters).clamp(0.0, 1.0));
+      final ratio = math.sqrt(
+        (reading.distanceMeters / rangeMeters).clamp(0.0, 1.0),
+      );
       canvas.drawCircle(
         _point(center, radius * ratio, reading.relativeAngle),
         4.5,

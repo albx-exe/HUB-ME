@@ -39,12 +39,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
           _ServiceTile(name: 'JSONBin.io', result: _database),
           _ServiceTile(name: 'Groq', result: _groq),
           ListTile(
-            leading: Icon(google ? Icons.info_outline : Icons.error_outline,
-                color: google ? AppColors.sea : context.alert),
+            leading: Icon(
+              google ? Icons.info_outline : Icons.error_outline,
+              color: google ? AppColors.sea : context.alert,
+            ),
             title: const Text('Google Sign-In'),
-            subtitle: Text(google
-                ? 'ID presente: si verifica facendo l’accesso'
-                : 'Non configurato'),
+            subtitle: Text(
+              google
+                  ? 'ID presente: si verifica facendo l’accesso'
+                  : 'Non configurato',
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -68,22 +72,23 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
-        future: result,
-        builder: (context, snapshot) {
-          final isDone = snapshot.connectionState == ConnectionState.done;
-          final error = snapshot.data;
-          return ListTile(
-            leading: !isDone
-                ? const SizedBox.square(
-                    dimension: 24, child: CircularProgressIndicator())
-                : Icon(
-                    error == null ? Icons.check_circle : Icons.error_outline,
-                    color: error == null ? AppColors.sea : context.alert,
-                  ),
-            title: Text(name),
-            subtitle: Text(
-                !isDone ? 'Controllo in corso…' : error ?? 'Funziona'),
-          );
-        },
+    future: result,
+    builder: (context, snapshot) {
+      final isDone = snapshot.connectionState == ConnectionState.done;
+      final error = snapshot.data;
+      return ListTile(
+        leading: !isDone
+            ? const SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(),
+              )
+            : Icon(
+                error == null ? Icons.check_circle : Icons.error_outline,
+                color: error == null ? AppColors.sea : context.alert,
+              ),
+        title: Text(name),
+        subtitle: Text(!isDone ? 'Controllo in corso…' : error ?? 'Funziona'),
       );
+    },
+  );
 }

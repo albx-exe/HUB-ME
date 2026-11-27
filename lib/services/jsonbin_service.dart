@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/config/api_config.dart';
 import '../core/utils/json_utils.dart';
 import '../models/itinerary.dart';
+import '../models/place.dart';
 import '../models/post.dart';
 import '../models/user_account.dart';
 
@@ -26,12 +27,15 @@ class JsonBinConfig {
   /// Valori presi da env.json; null se incompleti (modalità demo locale).
   static JsonBinConfig? fromEnvironment() => !ApiConfig.isJsonBinConfigured
       ? null
-      : const JsonBinConfig(
+      : JsonBinConfig(
           accessKey: ApiConfig.jsonBinAccessKey,
           binIds: {
             'users': ApiConfig.usersBinId,
             'posts': ApiConfig.postsBinId,
             'itineraries': ApiConfig.itinerariesBinId,
+            // Facoltativo: senza, i posti aggiunti restano sul telefono.
+            if (ApiConfig.placesBinId.isNotEmpty)
+              'places': ApiConfig.placesBinId,
           },
         );
 
@@ -55,9 +59,9 @@ class JsonBinService {
     JsonBinConfig? config,
     bool useEnvironment = true,
     this.namespace,
-  })  : _client = client ?? http.Client(),
-        _config =
-            config ?? (useEnvironment ? JsonBinConfig.fromEnvironment() : null);
+  }) : _client = client ?? http.Client(),
+       _config =
+           config ?? (useEnvironment ? JsonBinConfig.fromEnvironment() : null);
 
   static const _timeout = Duration(seconds: 12);
 
@@ -70,6 +74,10 @@ class JsonBinService {
   final String? namespace;
 
   bool get isLocalOnly => _config == null;
+
+  /// Configurazione per una raccolta; null se il suo bin non esiste.
+  JsonBinConfig? _configFor(String collection) =>
+      _config?.binIds.containsKey(collection) ?? false ? _config : null;
 
   /// Vero se l'ultima lettura viene dalla copia locale per un problema di rete.
   bool get isShowingCachedData => _isShowingCachedData;
@@ -98,7 +106,8 @@ class JsonBinService {
     return null;
   }
 
-  Future<void> saveUser(UserAccount user) => _upsert('users', user.toRemoteJson());
+  Future<void> saveUser(UserAccount user) =>
+      _upsert('users', user.toRemoteJson());
 
   // --- Post e commenti -----------------------------------------------------
 
@@ -113,25 +122,32 @@ class JsonBinService {
   Future<void> addComment(String postId, Comment comment, {Post? seed}) =>
       _updatePost(
         postId,
-        (post) => post.copyWith(comments: [
-          ...post.comments.where((item) => item.id != comment.id),
-          comment,
-        ]),
+        (post) => post.copyWith(
+          comments: [
+            ...post.comments.where((item) => item.id != comment.id),
+            comment,
+          ],
+        ),
         seed,
       );
 
   /// Gradimento da 1 a 5; null lo toglie.
-  Future<void> setRating(String postId, String userId, int? value,
-          {Post? seed}) =>
-      _updatePost(postId, (post) => post.withRating(userId, value), seed);
+  Future<void> setRating(
+    String postId,
+    String userId,
+    int? value, {
+    Post? seed,
+  }) => _updatePost(postId, (post) => post.withRating(userId, value), seed);
 
   /// Elimina un post, ma solo se è dell'autore indicato.
-  Future<void> deletePost(String postId, String authorId) =>
-      _modify('posts', (items) => items.removeWhere((item) =>
-          item['id'] == postId && item['authorId'] == authorId));
+  Future<void> deletePost(String postId, String authorId) => _modify(
+    'posts',
+    (items) => items.removeWhere(
+      (item) => item['id'] == postId && item['authorId'] == authorId,
+    ),
+  );
 
-  Future<void> _updatePost(
-          String id, Post Function(Post) change, Post? seed) =>
+  Future<void> _updatePost(String id, Post Function(Post) change, Post? seed) =>
       _modify('posts', (items) {
         final index = items.indexWhere((item) => item['id'] == id);
         if (index >= 0) {
@@ -142,6 +158,13 @@ class JsonBinService {
           throw const JsonBinException('Questo post non esiste più.');
         }
       });
+
+  // --- Posti aggiunti dagli utenti ---
+
+  Future<List<Place>> fetchPlaces() async =>
+      (await _read('places')).map(Place.fromJson).toList();
+
+  Future<void> addPlace(Place place) => _upsert('places', place.toJson());
 
   // --- Itinerari -----------------------------------------------------------
 
@@ -155,15 +178,19 @@ class JsonBinService {
   Future<void> saveItinerary(Itinerary itinerary) =>
       _upsert('itineraries', itinerary.toJson());
 
-  Future<void> deleteItinerary(String id) => _modify('itineraries',
-      (items) => items.removeWhere((item) => item['id'] == id));
+  Future<void> deleteItinerary(String id) => _modify(
+    'itineraries',
+    (items) => items.removeWhere((item) => item['id'] == id),
+  );
 
   // --- Privacy (GDPR) ------------------------------------------------------
 
   /// Diritto alla cancellazione: elimina tutto ciò che riguarda l'utente.
   Future<void> deleteUserData(String userId) async {
-    await _modify('itineraries',
-        (items) => items.removeWhere((item) => item['ownerId'] == userId));
+    await _modify(
+      'itineraries',
+      (items) => items.removeWhere((item) => item['ownerId'] == userId),
+    );
     await _modify('posts', (items) {
       items.removeWhere((item) => item['authorId'] == userId);
       for (var i = 0; i < items.length; i++) {
@@ -179,7 +206,9 @@ class JsonBinService {
       }
     });
     await _modify(
-        'users', (items) => items.removeWhere((item) => item['id'] == userId));
+      'users',
+      (items) => items.removeWhere((item) => item['id'] == userId),
+    );
   }
 
   // --- Operazioni di base --------------------------------------------------
@@ -195,7 +224,7 @@ class JsonBinService {
       });
 
   Future<List<JsonMap>> _read(String collection) async {
-    final config = _config;
+    final config = _configFor(collection);
     if (config == null) return _readLocal(collection);
     try {
       final items = await _readRemote(config, collection);
@@ -210,18 +239,20 @@ class JsonBinService {
   }
 
   /// Accoda la modifica dopo le precedenti sulla stessa raccolta.
-  Future<void> _modify(
-      String collection, void Function(List<JsonMap>) change) {
-    final result = (_queues[collection] ?? Future<void>.value())
-        .then((_) => _modifyNow(collection, change));
+  Future<void> _modify(String collection, void Function(List<JsonMap>) change) {
+    final result = (_queues[collection] ?? Future<void>.value()).then(
+      (_) => _modifyNow(collection, change),
+    );
     // Un errore non deve bloccare le modifiche successive in coda.
     _queues[collection] = result.then((_) {}, onError: (_) {});
     return result;
   }
 
   Future<void> _modifyNow(
-      String collection, void Function(List<JsonMap>) change) async {
-    final config = _config;
+    String collection,
+    void Function(List<JsonMap>) change,
+  ) async {
+    final config = _configFor(collection);
     if (config == null) {
       final items = await _readLocal(collection);
       change(items);
@@ -237,15 +268,16 @@ class JsonBinService {
   // --- Rete ----------------------------------------------------------------
 
   Future<List<JsonMap>> _readRemote(
-      JsonBinConfig config, String collection) async {
+    JsonBinConfig config,
+    String collection,
+  ) async {
     final id = config.binIds[collection];
-    final response = await _send(() => _client.get(
-          Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id/latest'),
-          headers: {
-            'X-Access-Key': config.accessKey,
-            'X-Bin-Meta': 'false',
-          },
-        ));
+    final response = await _send(
+      () => _client.get(
+        Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id/latest'),
+        headers: {'X-Access-Key': config.accessKey, 'X-Bin-Meta': 'false'},
+      ),
+    );
     Object? body;
     try {
       body = jsonDecode(utf8.decode(response.bodyBytes));
@@ -260,17 +292,22 @@ class JsonBinService {
   }
 
   Future<void> _writeRemote(
-      JsonBinConfig config, String collection, List<JsonMap> items) async {
+    JsonBinConfig config,
+    String collection,
+    List<JsonMap> items,
+  ) async {
     final id = config.binIds[collection];
-    await _send(() => _client.put(
-          Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id'),
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Access-Key': config.accessKey,
-            'X-Bin-Versioning': 'false',
-          },
-          body: jsonEncode({collection: items}),
-        ));
+    await _send(
+      () => _client.put(
+        Uri.parse('${ApiConfig.jsonBinBaseUrl}/b/$id'),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Access-Key': config.accessKey,
+          'X-Bin-Versioning': 'false',
+        },
+        body: jsonEncode({collection: items}),
+      ),
+    );
   }
 
   Future<http.Response> _send(Future<http.Response> Function() call) async {
@@ -293,16 +330,16 @@ class JsonBinService {
 
   // --- Copia sul dispositivo -----------------------------------------------
 
-  String _localKey(String collection) =>
-      namespace != null
-          ? '${namespace}_$collection'
-          : isLocalOnly
-              ? 'local_$collection'
-              : 'cache_$collection';
+  String _localKey(String collection) => namespace != null
+      ? '${namespace}_$collection'
+      : _configFor(collection) == null
+      ? 'local_$collection'
+      : 'cache_$collection';
 
   Future<bool> _hasLocal(String collection) async =>
-      (await SharedPreferences.getInstance())
-          .containsKey(_localKey(collection));
+      (await SharedPreferences.getInstance()).containsKey(
+        _localKey(collection),
+      );
 
   Future<List<JsonMap>> _readLocal(String collection) async {
     final preferences = await SharedPreferences.getInstance();

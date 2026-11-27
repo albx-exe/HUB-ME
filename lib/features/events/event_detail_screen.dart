@@ -30,7 +30,8 @@ class EventDetailScreen extends StatelessWidget {
     }
     if (!opened) {
       messenger.showSnackBar(
-          const SnackBar(content: Text('Impossibile aprire il link.')));
+        const SnackBar(content: Text('Impossibile aprire il link.')),
+      );
     }
   }
 
@@ -39,8 +40,10 @@ class EventDetailScreen extends StatelessWidget {
     final now = DateTime.now();
     final isPast = event.isPastAt(now);
     final url = event.registrationUrl;
-    final editions =
-        context.read<CatalogProvider>().previousEditions(event, now);
+    final editions = context.read<CatalogProvider>().previousEditions(
+      event,
+      now,
+    );
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -49,15 +52,14 @@ class EventDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           if (event.isDemo)
-            const Align(
-                alignment: Alignment.centerLeft, child: DemoBadge()),
+            const Align(alignment: Alignment.centerLeft, child: DemoBadge()),
           const SizedBox(height: 8),
-          Text(event.title,
-              style:
-                  text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            event.title,
+            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          Text('${formatRange(event.startDate, event.endDate)}, '
-              'ore ${formatTime(event.startDate)}'),
+          Text(formatRange(event.startDate, event.endDate)),
           Text('${event.venue}, ${event.municipality}'),
           const SizedBox(height: 16),
           Text(event.description),
@@ -106,8 +108,10 @@ class EventDetailScreen extends StatelessWidget {
           ],
           for (final edition in editions) ...[
             const SizedBox(height: 24),
-            Text('Edizione precedente: ${edition.title}',
-                style: text.titleLarge),
+            Text(
+              'Edizione precedente: ${edition.title}',
+              style: text.titleLarge,
+            ),
             for (final review in edition.reviews) _ReviewTile(review),
           ],
         ],
@@ -123,26 +127,32 @@ class _ReviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Wrap(
-          spacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(review.authorName,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (review.isVerifiedParticipant)
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.verified, size: 16, color: AppColors.sea),
-                  SizedBox(width: 4),
-                  Text('Partecipante verificato',
-                      style: TextStyle(fontSize: 12, color: AppColors.sea)),
-                ],
-              ),
-          ],
+    contentPadding: EdgeInsets.zero,
+    title: Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          review.authorName,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text('${'★' * review.rating}${'☆' * (5 - review.rating)}\n'
-            '${review.text}'),
-      );
+        if (review.isVerifiedParticipant)
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.verified, size: 16, color: AppColors.sea),
+              SizedBox(width: 4),
+              Text(
+                'Partecipante verificato',
+                style: TextStyle(fontSize: 12, color: AppColors.sea),
+              ),
+            ],
+          ),
+      ],
+    ),
+    subtitle: Text(
+      '${'★' * review.rating}${'☆' * (5 - review.rating)}\n'
+      '${review.text}',
+    ),
+  );
 }

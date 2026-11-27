@@ -42,27 +42,31 @@ void main() {
 
   testWidgets('feed: mi piace, commento e navigazione', (tester) async {
     await signIn();
-    await session.demoDatabase.addPost(Post(
-      id: 'p1',
-      authorId: 'altro',
-      authorName: 'Altro utente',
-      imageRef: 'card:mare',
-      description: 'Tramonto sullo Stretto',
-      createdAt: DateTime(2026, 11, 26),
-      placeName: 'Torre Faro, Messina',
-      position: const LatLng(38.266, 15.646),
-      extraMedia: const [PostMedia('card:tramonto')],
-    ));
+    await session.demoDatabase.addPost(
+      Post(
+        id: 'p1',
+        authorId: 'altro',
+        authorName: 'Altro utente',
+        imageRef: 'card:mare',
+        description: 'Tramonto sullo Stretto',
+        createdAt: DateTime(2026, 11, 26),
+        placeName: 'Torre Faro, Messina',
+        position: const LatLng(38.266, 15.646),
+        extraMedia: const [PostMedia('card:tramonto')],
+      ),
+    );
     await startApp(tester, session);
     expect(find.byType(PostCard), findsWidgets);
 
     final first = find.byType(PostCard).first;
-    Finder inFirst(String tooltip) => find.descendant(
-        of: first, matching: find.byTooltip(tooltip));
+    Finder inFirst(String tooltip) =>
+        find.descendant(of: first, matching: find.byTooltip(tooltip));
 
     // Gradimento: tieni premuto sul cuore e scorri di due passi a destra.
-    final heart =
-        find.descendant(of: first, matching: find.byType(RatingHeart));
+    final heart = find.descendant(
+      of: first,
+      matching: find.byType(RatingHeart),
+    );
     await tester.ensureVisible(heart);
     await tester.pumpAndSettle();
     final gesture = await tester.startGesture(tester.getCenter(heart));
@@ -83,8 +87,10 @@ void main() {
     await tester.tap(find.byTooltip('Invia'));
     await tester.pumpAndSettle();
     expect(find.text('Che meraviglia'), findsOneWidget);
-    expect((await demo.fetchPosts()).single.comments.last.text,
-        'Che meraviglia');
+    expect(
+      (await demo.fetchPosts()).single.comments.last.text,
+      'Che meraviglia',
+    );
     await tester.tapAt(const Offset(180, 20));
     await tester.pumpAndSettle();
 
@@ -111,8 +117,10 @@ void main() {
     await tester.ensureVisible(description);
     await tester.enterText(description, 'Granita sul mare');
     await tapText(tester, 'Suggerisci Hashtag con AI');
-    expect(find.text('AI non disponibile: suggerimenti automatici'),
-        findsOneWidget);
+    expect(
+      find.text('AI non disponibile: suggerimenti automatici'),
+      findsOneWidget,
+    );
     await tapText(tester, '#granita');
     await tapText(tester, 'Post ME');
 
@@ -134,20 +142,30 @@ void main() {
     );
     // Lettura riuscita, scrittura fallita.
     final offline = JsonBinService(
-      client: MockClient((request) async => request.method == 'GET'
-          ? http.Response(jsonEncode({'posts': [stored.toJson()]}), 200)
-          : throw http.ClientException('x')),
+      client: MockClient(
+        (request) async => request.method == 'GET'
+            ? http.Response(
+                jsonEncode({
+                  'posts': [stored.toJson()],
+                }),
+                200,
+              )
+            : throw http.ClientException('x'),
+      ),
       config: const JsonBinConfig(
-          accessKey: 'k',
-          binIds: {'users': 'u', 'posts': 'p', 'itineraries': 'i'}),
+        accessKey: 'k',
+        binIds: {'users': 'u', 'posts': 'p', 'itineraries': 'i'},
+      ),
     );
     await session.signInAsGuest();
     final feed = FeedProvider(seed: SeedDataService(bundle: DiskBundle()))
       ..setSession(session.user, offline);
     await feed.load();
     expect(feed.posts, isNotEmpty);
-    await expectLater(feed.rate(feed.posts.first, session.user!, 4),
-        throwsA(isA<JsonBinException>()));
+    await expectLater(
+      feed.rate(feed.posts.first, session.user!, 4),
+      throwsA(isA<JsonBinException>()),
+    );
     expect(feed.posts.first.ratings, isEmpty);
   });
 
@@ -159,15 +177,17 @@ void main() {
       ..setSession(guest, session.demoDatabase);
     await demoFeed.load();
     expect(demoFeed.posts, isEmpty); // niente post dimostrativi
-    await demoFeed.publish(Post(
-      id: 'p-privato',
-      authorId: guest.id,
-      authorName: 'Ospite',
-      imageRef: 'card:mare',
-      description: 'Solo mio',
-      createdAt: DateTime(2026, 11, 26),
-      isPrivate: true,
-    ));
+    await demoFeed.publish(
+      Post(
+        id: 'p-privato',
+        authorId: guest.id,
+        authorName: 'Ospite',
+        imageRef: 'card:mare',
+        description: 'Solo mio',
+        createdAt: DateTime(2026, 11, 26),
+        isPrivate: true,
+      ),
+    );
     expect(demoFeed.postById('p-privato'), isNotNull);
     expect(demoFeed.posts.first.id, 'p-privato');
 
@@ -175,41 +195,48 @@ void main() {
     final other = guest.copyWith(displayName: 'Altro');
     final otherFeed = FeedProvider(seed: seed)
       ..setSession(
-          UserAccount(
-            id: 'altro',
-            displayName: other.displayName,
-            provider: AuthProvider.demo,
-            createdAt: DateTime(2026),
-          ),
-          session.demoDatabase);
+        UserAccount(
+          id: 'altro',
+          displayName: other.displayName,
+          provider: AuthProvider.demo,
+          createdAt: DateTime(2026),
+        ),
+        session.demoDatabase,
+      );
     await otherFeed.load();
-    expect(otherFeed.posts.map((post) => post.id), isNot(contains('p-privato')));
+    expect(
+      otherFeed.posts.map((post) => post.id),
+      isNot(contains('p-privato')),
+    );
 
     // La modalità ufficiale non mostra né i post demo né quelli dimostrativi.
-    final official = FeedProvider(seed: seed)..setSession(
+    final official = FeedProvider(seed: seed)
+      ..setSession(
         UserAccount(
           id: 'g1',
           displayName: 'Google',
           provider: AuthProvider.google,
           createdAt: DateTime(2026),
         ),
-        database);
+        database,
+      );
     await official.load();
     expect(official.posts, isEmpty);
   });
 
   testWidgets('cuore riempito in proporzione alla media', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
-      home: const Scaffold(body: FilledHeart(fraction: 0.6)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(body: FilledHeart(fraction: 0.6)),
+      ),
+    );
     final clip = tester.widget<ClipRect>(find.byType(ClipRect));
     final rect = clip.clipper!.getClip(const Size(28, 28));
     expect(rect.top, closeTo(28 * 0.4, 0.01));
   });
 
-  testWidgets('radar: senza consenso non parte e lo chiede',
-      (tester) async {
+  testWidgets('radar: senza consenso non parte e lo chiede', (tester) async {
     await signIn();
     await startApp(tester, session);
     await tester.tap(find.byTooltip('Radar Bussola'));
@@ -225,30 +252,36 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     RadarReading reading(String title, double angle) => RadarReading(
-          target: RadarTarget(
-            id: title,
-            type: RadarTargetType.place,
-            title: title,
-            position: const LatLng(38, 15),
-          ),
-          distanceMeters: 500,
-          bearing: angle % 360,
-          relativeAngle: angle,
-        );
+      target: RadarTarget(
+        id: title,
+        type: RadarTargetType.place,
+        title: title,
+        position: const LatLng(38, 15),
+      ),
+      distanceMeters: 500,
+      bearing: angle % 360,
+      relativeAngle: angle,
+    );
     RadarReading? tapped;
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(
-        body: RadarSightView(
-          state: RadarState(heading: 92, pitch: 88, readings: [
-            for (var i = 0; i < 9; i++) reading('Davanti $i', i * 3.0),
-            reading('Dietro', 170),
-          ]),
-          rangeMeters: 5000,
-          onTap: (value) => tapped = value,
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: RadarSightView(
+            state: RadarState(
+              heading: 92,
+              pitch: 88,
+              readings: [
+                for (var i = 0; i < 9; i++) reading('Davanti $i', i * 3.0),
+                reading('Dietro', 170),
+              ],
+            ),
+            rangeMeters: 5000,
+            onTap: (value) => tapped = value,
+          ),
         ),
       ),
-    ));
+    );
     expect(find.text('92° E'), findsOneWidget);
     expect(find.textContaining('Davanti 0'), findsOneWidget);
     expect(find.textContaining('Davanti 8'), findsNothing); // massimo 6

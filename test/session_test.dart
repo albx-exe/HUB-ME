@@ -26,8 +26,9 @@ void main() {
     return session;
   }
 
-  testWidgets('percorso completo: demo, privacy, interessi, home',
-      (tester) async {
+  testWidgets('percorso completo: demo, privacy, interessi, home', (
+    tester,
+  ) async {
     final session = await start(tester);
     expect(find.text('Google non configurato'), findsOneWidget);
     expect(find.textContaining('Demo'), findsNothing);
@@ -45,8 +46,11 @@ void main() {
     expect(find.text('Cosa ti piace?'), findsOneWidget);
     await tapText(tester, 'Inizia a esplorare');
     expect(session.step, SessionStep.onboarding);
-    await tester.scrollUntilVisible(find.text('Mare'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Mare'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapText(tester, 'Mare');
     await tapText(tester, 'Inizia a esplorare');
 
@@ -70,8 +74,9 @@ void main() {
     expect(await session.demoDatabase.fetchUser(saved.id), isNull);
   });
 
-  testWidgets('rifiutando la privacy si torna al login senza salvare',
-      (tester) async {
+  testWidgets('rifiutando la privacy si torna al login senza salvare', (
+    tester,
+  ) async {
     final session = await start(tester);
     await session.signInAsGuest();
     await tester.pumpAndSettle();
@@ -102,8 +107,7 @@ void main() {
     expect(second.step, SessionStep.ready);
   });
 
-  test('la modalità Demo non contatta mai il database ufficiale',
-      () async {
+  test('la modalità Demo non contatta mai il database ufficiale', () async {
     var calls = 0;
     database = JsonBinService(
       client: MockClient((_) async {

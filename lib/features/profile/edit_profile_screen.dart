@@ -39,8 +39,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pick(bool camera) async {
     try {
-      final file =
-          await context.read<MediaService>().pickImage(fromCamera: camera);
+      final file = await context.read<MediaService>().pickImage(
+        fromCamera: camera,
+      );
       if (file != null) setState(() => _photo = file);
     } catch (_) {
       _show('Impossibile aprire la galleria o la fotocamera.');
@@ -67,7 +68,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         bio: _bio.text.trim(),
         photoUrl: url,
       );
-      if (!synced) _show('Salvato sul telefono: lo invieremo appena possibile.');
+      if (!synced) {
+        _show('Salvato sul telefono: lo invieremo appena possibile.');
+      }
       navigator.pop();
     } on MediaException catch (error) {
       _show(error.message);
@@ -86,7 +89,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           Center(
             child: photo == null
                 ? UserAvatar(
-                    name: _user.displayName, photo: _user.photoUrl, radius: 56)
+                    name: _user.displayName,
+                    photo: _user.photoUrl,
+                    radius: 56,
+                  )
                 : CircleAvatar(
                     radius: 56,
                     backgroundImage: FileImage(File(photo.path)),

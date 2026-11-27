@@ -24,7 +24,8 @@ class _LoginScreenState extends State<LoginScreen> {
       final done = await context.read<SessionProvider>().signInWithGoogle();
       if (!done) {
         messenger.showSnackBar(
-            const SnackBar(content: Text('Accesso non completato.')));
+          const SnackBar(content: Text('Accesso non completato.')),
+        );
       }
     } on AuthException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
@@ -54,60 +55,63 @@ class _LoginScreenState extends State<LoginScreen> {
                 constraints: BoxConstraints(minHeight: box.maxHeight - 52),
                 child: IntrinsicHeight(
                   child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Align(
-                  alignment: Alignment.topRight,
-                  child: AppIconImage(size: 92),
-                ),
-                const Spacer(),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                const Text('SCOPRI,', style: thin),
-                const Text('CONDIVIDI &', style: thin),
-                ShaderMask(
-                  shaderCallback: (rect) => const LinearGradient(
-                    colors: [Color(0xFF6EA8FF), AppColors.violetLight],
-                  ).createShader(rect),
-                  child: const Text(
-                    'VIVI MESSINA',
-                    style: TextStyle(
-                      fontFamily: 'Sora',
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                      const Align(
+                        alignment: Alignment.topRight,
+                        child: AppIconImage(size: 92),
+                      ),
+                      const Spacer(),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('SCOPRI,', style: thin),
+                            const Text('CONDIVIDI &', style: thin),
+                            ShaderMask(
+                              shaderCallback: (rect) => const LinearGradient(
+                                colors: [
+                                  Color(0xFF6EA8FF),
+                                  AppColors.violetLight,
+                                ],
+                              ).createShader(rect),
+                              child: const Text(
+                                'VIVI MESSINA',
+                                style: TextStyle(
+                                  fontFamily: 'Sora',
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Divider(color: Colors.white24),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Hub-ME è il social di Messina e provincia: luoghi, eventi, '
+                        'autobus ATM e il Radar Bussola per scoprire cosa hai '
+                        'intorno.',
+                        style: TextStyle(color: Colors.white70, height: 1.45),
+                      ),
+                      const Spacer(),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: _PillButton(
+                          label: _isBusy
+                              ? 'Accesso…'
+                              : googleReady
+                              ? 'Accedi con Google'
+                              : 'Google non configurato',
+                          onPressed: _isBusy || !googleReady ? null : _google,
+                        ),
+                      ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Divider(color: Colors.white24),
-                const SizedBox(height: 12),
-                const Text(
-                  'Hub-ME è il social di Messina e provincia: luoghi, eventi, '
-                  'autobus ATM e il Radar Bussola per scoprire cosa hai '
-                  'intorno.',
-                  style: TextStyle(color: Colors.white70, height: 1.45),
-                ),
-                const Spacer(),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: _PillButton(
-                    label: _isBusy
-                        ? 'Accesso…'
-                        : googleReady
-                            ? 'Accedi con Google'
-                            : 'Google non configurato',
-                    onPressed: _isBusy || !googleReady ? null : _google,
-                  ),
-                ),
-              ],
                   ),
                 ),
               ),
@@ -128,38 +132,42 @@ class _PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: onPressed == null ? 0.6 : 1,
-        child: Material(
-          color: Colors.transparent,
-          shape: const StadiumBorder(side: BorderSide(color: Colors.white24)),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 6, 6, 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(label,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w600)),
+    opacity: onPressed == null ? 0.6 : 1,
+    child: Material(
+      color: Colors.transparent,
+      shape: const StadiumBorder(side: BorderSide(color: Colors.white24)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 6, 6, 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(width: 14),
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: AppColors.seaGradient,
-                    ),
-                    child: const Icon(Icons.north_east, color: Colors.white),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(width: 14),
+              Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppColors.seaGradient,
+                ),
+                child: const Icon(Icons.north_east, color: Colors.white),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

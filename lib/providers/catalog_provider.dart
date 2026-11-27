@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/event.dart';
 import '../models/interest.dart';
 import '../models/place.dart';
+import '../core/constants/territory.dart';
+import '../services/jsonbin_service.dart';
 import '../services/seed_data_service.dart';
 
 /// Catalogo di luoghi ed eventi.
@@ -14,8 +16,37 @@ class CatalogProvider extends ChangeNotifier {
 
   final SeedDataService _seed;
 
-  List<Place> _places = [];
-  List<Place> get places => _places;
+  List<Place> _seedPlaces = [];
+  List<Place> _userPlaces = [];
+
+  /// Luoghi del catalogo più quelli aggiunti dagli utenti.
+  List<Place> get places => [..._seedPlaces, ..._userPlaces];
+
+  JsonBinService? _database;
+
+  /// Chiamato a ogni cambio di sessione.
+  void setDatabase(JsonBinService database) {
+    if (identical(database, _database)) return;
+    _database = database;
+    loadUserPlaces();
+  }
+
+  Future<void> loadUserPlaces() async {
+    final database = _database;
+    if (database == null) return;
+    try {
+      _userPlaces = await database.fetchPlaces();
+      notifyListeners();
+    } on JsonBinException {
+      // Senza rete restano i luoghi del catalogo.
+    }
+  }
+
+  Future<void> addPlace(Place place) async {
+    await _database!.addPlace(place);
+    _userPlaces = [..._userPlaces.where((item) => item.id != place.id), place];
+    notifyListeners();
+  }
 
   List<Event> _events = [];
   List<Event> get events => _events;
@@ -38,20 +69,19 @@ class CatalogProvider extends ChangeNotifier {
   Future<void> _load() async {
     final preferences = await SharedPreferences.getInstance();
     _hidden = (preferences.getStringList(_hiddenKey) ?? []).toSet();
-    _places = await _seed.loadPlaces();
+    _seedPlaces = await _seed.loadPlaces();
     _events = await _seed.loadEvents();
     notifyListeners();
   }
 
   Place? placeById(String id) =>
-      _places.where((place) => place.id == id).firstOrNull;
+      places.where((place) => place.id == id).firstOrNull;
 
   Event? eventById(String id) =>
       _events.where((event) => event.id == id).firstOrNull;
 
-  /// Comuni con almeno un evento, per il filtro.
-  List<String> get eventMunicipalities =>
-      {for (final event in _events) event.municipality}.toList()..sort();
+  /// Comuni e località della provincia, per il filtro.
+  List<String> get eventMunicipalities => provinceAreas;
 
   /// Argomenti presenti tra gli eventi, per il filtro.
   List<Interest> get eventInterests =>
@@ -66,25 +96,35 @@ class CatalogProvider extends ChangeNotifier {
     Set<Interest> interests = const {},
   }) =>
       _events
-          .where((event) =>
-              event.isPastAt(now) == past &&
-              (municipality == null || event.municipality == municipality) &&
-              (interests.isEmpty ||
-                  event.interests.any(interests.contains)))
+          .where(
+            (event) =>
+                event.isPastAt(now) == past &&
+                (municipality == null ||
+                    inArea(
+                      municipality,
+                      municipality: event.municipality,
+                      text: '${event.title} ${event.venue}',
+                    )) &&
+                (interests.isEmpty || event.interests.any(interests.contains)),
+          )
           .toList()
-        ..sort((a, b) => past
-            ? b.startDate.compareTo(a.startDate)
-            : a.startDate.compareTo(b.startDate));
+        ..sort(
+          (a, b) => past
+              ? b.startDate.compareTo(a.startDate)
+              : a.startDate.compareTo(b.startDate),
+        );
 
   /// Edizioni concluse dello stesso evento, dalla più recente.
   List<Event> previousEditions(Event event, DateTime now) =>
       event.seriesId == null
-          ? []
-          : (_events
-              .where((other) =>
+      ? []
+      : (_events
+            .where(
+              (other) =>
                   other.seriesId == event.seriesId &&
                   other.id != event.id &&
-                  other.isPastAt(now))
-              .toList()
-            ..sort((a, b) => b.startDate.compareTo(a.startDate)));
+                  other.isPastAt(now),
+            )
+            .toList()
+          ..sort((a, b) => b.startDate.compareTo(a.startDate)));
 }

@@ -83,8 +83,10 @@ class HubMap extends StatelessWidget {
                 color: context.card.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(AppConstants.osmAttribution,
-                  style: TextStyle(fontSize: 10, color: context.muted)),
+              child: Text(
+                AppConstants.osmAttribution,
+                style: TextStyle(fontSize: 10, color: context.muted),
+              ),
             ),
           ),
         ),
@@ -109,7 +111,12 @@ const _night = <double>[
 
 /// Segnaposto rotondo e pulito, con bordo e ombra leggera.
 class MapDot extends StatelessWidget {
-  const MapDot({super.key, required this.icon, required this.color, this.size = 36});
+  const MapDot({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.size = 36,
+  });
 
   final IconData icon;
   final Color color;
@@ -117,18 +124,18 @@ class MapDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2.5),
-          boxShadow: const [
-            BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 3)),
-          ],
-        ),
-        child: Icon(icon, size: size * 0.5, color: Colors.white),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 2.5),
+      boxShadow: const [
+        BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 3)),
+      ],
+    ),
+    child: Icon(icon, size: size * 0.5, color: Colors.white),
+  );
 }
 
 /// Posizione dell'utente: punto blu con un alone che pulsa.
@@ -137,31 +144,31 @@ class UserLocationDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.4, end: 1),
-        duration: const Duration(milliseconds: 1200),
-        curve: Curves.easeOut,
-        builder: (_, value, child) => Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 44 * value,
-              height: 44 * value,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.sea.withValues(alpha: 0.35 * (1.2 - value)),
-              ),
-            ),
-            child!,
-          ],
-        ),
-        child: Container(
-          width: 18,
-          height: 18,
+    tween: Tween(begin: 0.4, end: 1),
+    duration: const Duration(milliseconds: 1200),
+    curve: Curves.easeOut,
+    builder: (_, value, child) => Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 44 * value,
+          height: 44 * value,
           decoration: BoxDecoration(
-            color: AppColors.sea,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
+            color: AppColors.sea.withValues(alpha: 0.35 * (1.2 - value)),
           ),
         ),
-      );
+        child!,
+      ],
+    ),
+    child: Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        color: AppColors.sea,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+      ),
+    ),
+  );
 }

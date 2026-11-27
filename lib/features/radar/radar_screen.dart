@@ -28,8 +28,7 @@ class RadarScreen extends StatefulWidget {
 /// Automatica segue l'inclinazione; le altre due sono scelte a mano.
 enum _ViewMode { auto, radar, map }
 
-class _RadarScreenState extends State<RadarScreen>
-    with WidgetsBindingObserver {
+class _RadarScreenState extends State<RadarScreen> with WidgetsBindingObserver {
   final _service = SensorRadarService();
   final _map = MapController();
 
@@ -104,9 +103,9 @@ class _RadarScreenState extends State<RadarScreen>
   }
 
   void _applyFilters() => _service.setTargets(
-        _targets.where((target) => _types.contains(target.type)).toList(),
-        rangeMeters: _range,
-      );
+    _targets.where((target) => _types.contains(target.type)).toList(),
+    rangeMeters: _range,
+  );
 
   Future<void> _start() async {
     final result = await _service.start(
@@ -114,8 +113,9 @@ class _RadarScreenState extends State<RadarScreen>
       demoPosition: _useDemoPosition ? AppConstants.messinaCenter : null,
     );
     if (!mounted || result == RadarStartResult.cancelled) return;
-    setState(() =>
-        _problem = result == RadarStartResult.started ? null : result);
+    setState(
+      () => _problem = result == RadarStartResult.started ? null : result,
+    );
   }
 
   void _setDemoPosition(bool value) {
@@ -173,12 +173,16 @@ class _RadarScreenState extends State<RadarScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(reading.target.title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                reading.target.title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 4),
-              Text('${formatDistance(reading.distanceMeters)} · '
-                  '${cardinal(reading.bearing)}'),
+              Text(
+                '${formatDistance(reading.distanceMeters)} · '
+                '${cardinal(reading.bearing)}',
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -211,13 +215,15 @@ class _RadarScreenState extends State<RadarScreen>
   @override
   Widget build(BuildContext context) {
     // Consenso revocato dal profilo: il radar si spegne subito.
-    final allowed =
-        context.select<SessionProvider, bool>((s) => s.sensorsAllowed);
+    final allowed = context.select<SessionProvider, bool>(
+      (s) => s.sensorsAllowed,
+    );
     if (!allowed) {
       _service.stop();
       return _Message(
         icon: Icons.shield_outlined,
-        text: 'Per il Radar Bussola serve il tuo consenso a GPS, bussola e '
+        text:
+            'Per il Radar Bussola serve il tuo consenso a GPS, bussola e '
             'giroscopio.',
         action: 'Attiva il radar',
         onPressed: _grantConsent,
@@ -234,24 +240,24 @@ class _RadarScreenState extends State<RadarScreen>
   Widget _buildProblem(RadarStartResult problem) {
     final (text, action, onPressed) = switch (problem) {
       RadarStartResult.locationServiceOff => (
-          'La posizione del telefono è disattivata.',
-          'Apri impostazioni',
-          () async {
-            await Geolocator.openLocationSettings();
-          },
-        ),
+        'La posizione del telefono è disattivata.',
+        'Apri impostazioni',
+        () async {
+          await Geolocator.openLocationSettings();
+        },
+      ),
       RadarStartResult.permissionDeniedForever => (
-          'Il permesso alla posizione è bloccato nelle impostazioni.',
-          'Apri impostazioni',
-          () async {
-            await Geolocator.openAppSettings();
-          },
-        ),
+        'Il permesso alla posizione è bloccato nelle impostazioni.',
+        'Apri impostazioni',
+        () async {
+          await Geolocator.openAppSettings();
+        },
+      ),
       _ => (
-          'Il radar ha bisogno del permesso alla posizione.',
-          'Riprova',
-          _start,
-        ),
+        'Il radar ha bisogno del permesso alla posizione.',
+        'Riprova',
+        _start,
+      ),
     };
     return _Message(
       icon: Icons.location_off_outlined,
@@ -328,7 +334,8 @@ class _RadarScreenState extends State<RadarScreen>
         _centerMapOnce();
       },
       markers: [
-        for (final reading in isVisible ? state.readings : const <RadarReading>[])
+        for (final reading
+            in isVisible ? state.readings : const <RadarReading>[])
           Marker(
             point: reading.target.position,
             width: 30,
@@ -353,8 +360,11 @@ class _RadarScreenState extends State<RadarScreen>
             height: 44,
             child: Transform.rotate(
               angle: (state.heading ?? 0) * math.pi / 180,
-              child: const Icon(Icons.navigation,
-                  size: 36, color: AppColors.messinaRed),
+              child: const Icon(
+                Icons.navigation,
+                size: 36,
+                color: AppColors.messinaRed,
+              ),
             ),
           ),
       ],
@@ -362,98 +372,97 @@ class _RadarScreenState extends State<RadarScreen>
   }
 
   Widget _buildControls() => Row(
-        children: [
-          SegmentedButton<_ViewMode>(
-            style: SegmentedButton.styleFrom(
-              backgroundColor: context.card,
-              selectedBackgroundColor: AppColors.citrus,
-              selectedForegroundColor: Colors.white,
-              visualDensity: VisualDensity.compact,
-            ),
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: _ViewMode.auto, label: Text('Auto')),
-              ButtonSegment(
-                value: _ViewMode.radar,
-                icon: Icon(Icons.explore, semanticLabel: 'Radar'),
-              ),
-              ButtonSegment(
-                value: _ViewMode.map,
-                icon: Icon(Icons.map, semanticLabel: 'Mappa'),
-              ),
-            ],
-            selected: {_mode},
-            onSelectionChanged: (value) => setState(() {
-              _mode = value.first;
-              _hasCentered = false;
-            }),
+    children: [
+      SegmentedButton<_ViewMode>(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: context.card,
+          selectedBackgroundColor: AppColors.citrus,
+          selectedForegroundColor: Colors.white,
+          visualDensity: VisualDensity.compact,
+        ),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: _ViewMode.auto, label: Text('Auto')),
+          ButtonSegment(
+            value: _ViewMode.radar,
+            icon: Icon(Icons.explore, semanticLabel: 'Radar'),
           ),
-          const Spacer(),
-          IconButton.filled(
-            tooltip: 'Filtri del radar',
-            onPressed: _openFilters,
-            icon: const Icon(Icons.tune),
+          ButtonSegment(
+            value: _ViewMode.map,
+            icon: Icon(Icons.map, semanticLabel: 'Mappa'),
           ),
         ],
-      );
+        selected: {_mode},
+        onSelectionChanged: (value) => setState(() {
+          _mode = value.first;
+          _hasCentered = false;
+        }),
+      ),
+      const Spacer(),
+      IconButton.filled(
+        tooltip: 'Filtri del radar',
+        onPressed: _openFilters,
+        icon: const Icon(Icons.tune),
+      ),
+    ],
+  );
 
   Future<void> _openFilters() => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (context) => StatefulBuilder(
-          builder: (context, refresh) {
-            void change(VoidCallback action) {
-              refresh(action);
-              setState(_applyFilters);
-            }
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, refresh) {
+        void change(VoidCallback action) {
+          refresh(action);
+          setState(_applyFilters);
+        }
 
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (type, label) in const [
+                  (RadarTargetType.place, 'Luoghi'),
+                  (RadarTargetType.event, 'Eventi'),
+                  (RadarTargetType.atmStop, 'Fermate ATM'),
+                ])
+                  CheckboxListTile(
+                    title: Text(label),
+                    secondary: Icon(radarIcons[type], color: radarColors[type]),
+                    value: _types.contains(type),
+                    onChanged: (value) => change(
+                      () => value == true
+                          ? _types.add(type)
+                          : _types.remove(type),
+                    ),
+                  ),
+                Wrap(
+                  spacing: 8,
                   children: [
-                    for (final (type, label) in const [
-                      (RadarTargetType.place, 'Luoghi'),
-                      (RadarTargetType.event, 'Eventi'),
-                      (RadarTargetType.atmStop, 'Fermate ATM'),
-                    ])
-                      CheckboxListTile(
-                        title: Text(label),
-                        secondary:
-                            Icon(radarIcons[type], color: radarColors[type]),
-                        value: _types.contains(type),
-                        onChanged: (value) => change(() => value == true
-                            ? _types.add(type)
-                            : _types.remove(type)),
+                    for (final km in const [1, 5, 20, 80])
+                      ChoiceChip(
+                        label: Text('$km km'),
+                        selected: _range == km * 1000,
+                        onSelected: (_) => change(() => _range = km * 1000),
                       ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final km in const [1, 5, 20, 80])
-                          ChoiceChip(
-                            label: Text('$km km'),
-                            selected: _range == km * 1000,
-                            onSelected: (_) =>
-                                change(() => _range = km * 1000),
-                          ),
-                      ],
-                    ),
-                    SwitchListTile(
-                      title: const Text('Posizione demo: Piazza Duomo'),
-                      subtitle: const Text('Per provare fuori Messina'),
-                      value: _useDemoPosition,
-                      onChanged: (value) =>
-                          refresh(() => _setDemoPosition(value)),
-                    ),
                   ],
                 ),
-              ),
-            );
-          },
-        ),
-      );
+                SwitchListTile(
+                  title: const Text('Posizione demo: Piazza Duomo'),
+                  subtitle: const Text('Per provare fuori Messina'),
+                  value: _useDemoPosition,
+                  onChanged: (value) => refresh(() => _setDemoPosition(value)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Valori dal vivo: mostrano alla giuria i tre sensori al lavoro.
@@ -470,8 +479,8 @@ class _SensorBar extends StatelessWidget {
     final gps = isDemoPosition
         ? 'demo'
         : state.userPosition == null
-            ? 'ricerca…'
-            : 'attivo';
+        ? 'ricerca…'
+        : 'attivo';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(

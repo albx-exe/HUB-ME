@@ -28,14 +28,16 @@ void main() {
     auth: AuthService(),
     database: JsonBinService(),
   );
-  runApp(HubMeApp(
-    session: session,
-    seed: SeedDataService(),
-    // Per usare le vere API ATM basta cambiare questa riga.
-    atm: AtmMockService(),
-    groq: GroqService(),
-    notifications: NotificationService(),
-  ));
+  runApp(
+    HubMeApp(
+      session: session,
+      seed: SeedDataService(),
+      // Per usare le vere API ATM basta cambiare questa riga.
+      atm: AtmMockService(),
+      groq: GroqService(),
+      notifications: NotificationService(),
+    ),
+  );
   session.restore();
 }
 
@@ -68,7 +70,10 @@ class HubMeApp extends StatelessWidget {
           update: (_, session, feed) =>
               feed!..setSession(session.user, session.store),
         ),
-        ChangeNotifierProvider(create: (_) => CatalogProvider(seed)),
+        ChangeNotifierProxyProvider<SessionProvider, CatalogProvider>(
+          create: (_) => CatalogProvider(seed),
+          update: (_, session, catalog) => catalog!..setDatabase(session.store),
+        ),
         // Segue la sessione: uscendo, itinerari e promemoria spariscono.
         ChangeNotifierProxyProvider<SessionProvider, AdventureProvider>(
           lazy: false,
@@ -76,7 +81,8 @@ class HubMeApp extends StatelessWidget {
             database: session.store,
             notifications: notifications,
           ),
-          update: (_, session, adventure) => adventure!..setUser(session.user, session.store),
+          update: (_, session, adventure) =>
+              adventure!..setUser(session.user, session.store),
         ),
         Provider.value(value: seed),
         Provider.value(value: media),
@@ -85,15 +91,15 @@ class HubMeApp extends StatelessWidget {
       ],
       child: Builder(
         builder: (context) => MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: context.watch<ThemeProvider>().mode,
-        locale: const Locale('it'),
-        supportedLocales: const [Locale('it')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const _SessionGate(),
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: context.watch<ThemeProvider>().mode,
+          locale: const Locale('it'),
+          supportedLocales: const [Locale('it')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const _SessionGate(),
         ),
       ),
     );
@@ -128,6 +134,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        body: NightBackdrop(child: Center(child: AppIconImage(size: 120))),
-      );
+    body: NightBackdrop(child: Center(child: AppIconImage(size: 120))),
+  );
 }

@@ -15,8 +15,8 @@ import 'atm_service.dart';
 /// di arrivo e mappa sono sempre coerenti tra loro e tra telefoni diversi.
 class AtmMockService implements AtmService {
   AtmMockService({AssetBundle? bundle, DateTime Function()? clock})
-      : _bundle = bundle ?? rootBundle,
-        _clock = clock ?? DateTime.now;
+    : _bundle = bundle ?? rootBundle,
+      _clock = clock ?? DateTime.now;
 
   static const _walkingMetersPerSecond = 1.25;
 
@@ -77,10 +77,14 @@ class AtmMockService implements AtmService {
           if (finalWalk > maxWalkingMeters) continue;
 
           final forward = alighting.offset > boarding.offset;
-          final vehicleAt =
-              route.nextArrival(boarding.offset, forward, arrivalOnFoot);
-          final ride =
-              route.travelTime((alighting.offset - boarding.offset).abs());
+          final vehicleAt = route.nextArrival(
+            boarding.offset,
+            forward,
+            arrivalOnFoot,
+          );
+          final ride = route.travelTime(
+            (alighting.offset - boarding.offset).abs(),
+          );
           final end = vehicleAt.add(ride).add(_walkingTime(finalWalk));
           if (best != null && !end.isBefore(best.$2)) continue;
           best = (
@@ -130,8 +134,10 @@ class _Network {
     final byId = {for (final stop in stops) stop.id: stop};
     for (final line in lines) {
       if (line.path.length < 2) continue;
-      routes[line.id] =
-          _Route(line, line.stopIds.map((id) => byId[id]).nonNulls.toList());
+      routes[line.id] = _Route(
+        line,
+        line.stopIds.map((id) => byId[id]).nonNulls.toList(),
+      );
     }
   }
 
@@ -145,7 +151,8 @@ class _Route {
   _Route(this.line, List<AtmStop> lineStops) {
     for (var i = 1; i < line.path.length; i++) {
       _offsets.add(
-          _offsets.last + distanceMeters(line.path[i - 1], line.path[i]));
+        _offsets.last + distanceMeters(line.path[i - 1], line.path[i]),
+      );
     }
     var from = 0.0;
     for (final stop in lineStops) {
@@ -178,19 +185,23 @@ class _Route {
     final tripMs = travelTime(length).inMilliseconds;
     final vehicles = <AtmVehicle>[];
     for (final forward in [true, false]) {
-      for (var trip = nowMs ~/ _headwayMs;
-          nowMs - trip * _headwayMs <= tripMs;
-          trip--) {
+      for (
+        var trip = nowMs ~/ _headwayMs;
+        nowMs - trip * _headwayMs <= tripMs;
+        trip--
+      ) {
         final run = (nowMs - trip * _headwayMs) / 1000 * _metersPerSecond;
         final (position, bearing) = _pointAt(forward ? run : length - run);
-        vehicles.add(AtmVehicle(
-          id: '${line.id}-${forward ? 'A' : 'R'}-$trip',
-          lineId: line.id,
-          position: position,
-          bearing: forward ? bearing : (bearing + 180) % 360,
-          updatedAt: now,
-          isSimulated: true,
-        ));
+        vehicles.add(
+          AtmVehicle(
+            id: '${line.id}-${forward ? 'A' : 'R'}-$trip',
+            lineId: line.id,
+            position: position,
+            bearing: forward ? bearing : (bearing + 180) % 360,
+            updatedAt: now,
+            isSimulated: true,
+          ),
+        );
       }
     }
     return vehicles;
@@ -221,8 +232,11 @@ class _Route {
       for (var step = 0; step <= steps; step++) {
         final offset = _offsets[i - 1] + segment * step / steps;
         if (offset < from) continue;
-        final point =
-            _interpolate(line.path[i - 1], line.path[i], step / steps);
+        final point = _interpolate(
+          line.path[i - 1],
+          line.path[i],
+          step / steps,
+        );
         final distance = distanceMeters(position, point);
         if (distance < bestDistance) {
           bestDistance = distance;
@@ -234,7 +248,7 @@ class _Route {
   }
 
   static LatLng _interpolate(LatLng a, LatLng b, double t) => LatLng(
-        a.latitude + (b.latitude - a.latitude) * t,
-        a.longitude + (b.longitude - a.longitude) * t,
-      );
+    a.latitude + (b.latitude - a.latitude) * t,
+    a.longitude + (b.longitude - a.longitude) * t,
+  );
 }

@@ -37,8 +37,7 @@ class AdventureProvider extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
-  Itinerary? byId(String id) =>
-      _all.where((item) => item.id == id).firstOrNull;
+  Itinerary? byId(String id) => _all.where((item) => item.id == id).firstOrNull;
 
   /// Chiamato a ogni cambio di sessione.
   void setUser(UserAccount? user, JsonBinService store) {
@@ -124,16 +123,16 @@ class AdventureProvider extends ChangeNotifier {
   }
 
   static Itinerary _withDone(Itinerary itinerary, String refId, bool isDone) =>
-      itinerary.copyWith(stops: [
-        for (final stop in itinerary.stops)
-          stop.refId == refId ? stop.copyWith(isDone: isDone) : stop,
-      ]);
+      itinerary.copyWith(
+        stops: [
+          for (final stop in itinerary.stops)
+            stop.refId == refId ? stop.copyWith(isDone: isDone) : stop,
+        ],
+      );
 
   void _put(Itinerary itinerary) {
-    _all = [
-      ..._all.where((item) => item.id != itinerary.id),
-      itinerary,
-    ]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    _all = [..._all.where((item) => item.id != itinerary.id), itinerary]
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
     notifyListeners();
   }
 
@@ -152,16 +151,29 @@ class AdventureProvider extends ChangeNotifier {
     final lastMoment = DateTime(end.year, end.month, end.day + 1);
     final scored = <(int, Suggestion)>[];
 
-    void consider(String id, String title, StopType type,
-        Set<Interest> topics, String text, String prefix) {
-      final common =
-          Interest.matching(user: interests, topics: topics, text: text);
+    void consider(
+      String id,
+      String title,
+      StopType type,
+      Set<Interest> topics,
+      String text,
+      String prefix,
+    ) {
+      final common = Interest.matching(
+        user: interests,
+        topics: topics,
+        text: text,
+      );
       if (common.isEmpty || used.contains(id)) return;
       scored.add((
         common.length,
         (
           stop: ItineraryStop(
-              type: type, refId: id, title: title, isSuggested: true),
+            type: type,
+            refId: id,
+            title: title,
+            isSuggested: true,
+          ),
           reason: prefix + common.map((item) => item.label).join(', '),
         ),
       ));

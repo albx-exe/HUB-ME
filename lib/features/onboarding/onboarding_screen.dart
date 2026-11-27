@@ -42,8 +42,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _toggle(Interest interest) => setState(() {
-        if (!_selected.remove(interest)) _selected.add(interest);
-      });
+    if (!_selected.remove(interest)) _selected.add(interest);
+  });
 
   void _addCustom() {
     final interest = Interest.custom(_search.text);
@@ -57,13 +57,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     // Presi ora: dopo il salvataggio questa schermata può non esserci più.
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final synced =
-        await context.read<SessionProvider>().saveInterests({..._selected});
+    final synced = await context.read<SessionProvider>().saveInterests({
+      ..._selected,
+    });
     if (!synced) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Interessi salvati sul telefono: li invieremo appena '
-            'il database sarà raggiungibile.'),
-      ));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Interessi salvati sul telefono: li invieremo appena '
+            'il database sarà raggiungibile.',
+          ),
+        ),
+      );
     }
     if (widget.isEditing && mounted) navigator.pop();
   }
@@ -72,17 +77,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final query = _search.text.trim().toLowerCase();
-    final customSelected =
-        _selected.where((interest) => interest.isCustom).toList();
+    final customSelected = _selected
+        .where((interest) => interest.isCustom)
+        .toList();
     List<Interest> inCategory(InterestCategory category) =>
         (category == InterestCategory.personali
                 ? customSelected
-                : Interest.values
-                    .where((interest) => interest.category == category))
+                : Interest.values.where(
+                    (interest) => interest.category == category,
+                  ))
             .where((interest) => interest.label.toLowerCase().contains(query))
             .toList();
-    final isInCatalog = [...Interest.values, ...customSelected]
-        .any((interest) => interest.label.toLowerCase() == query);
+    final isInCatalog = [
+      ...Interest.values,
+      ...customSelected,
+    ].any((interest) => interest.label.toLowerCase() == query);
 
     return Scaffold(
       appBar: widget.isEditing
@@ -97,8 +106,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Text(
                     'Cosa ti piace?',
-                    style: text.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: text.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -123,8 +133,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _addCustom,
                         icon: const Icon(Icons.add),
-                        label: Text('Aggiungi “${_search.text.trim()}”',
-                            overflow: TextOverflow.ellipsis),
+                        label: Text(
+                          'Aggiungi “${_search.text.trim()}”',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   for (final category in InterestCategory.values)
@@ -145,11 +157,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _selected.isEmpty || _isSaving ? null : _save,
-                  child: Text(_isSaving
-                      ? 'Salvataggio…'
-                      : widget.isEditing
-                          ? 'Salva'
-                          : 'Inizia a esplorare'),
+                  child: Text(
+                    _isSaving
+                        ? 'Salvataggio…'
+                        : widget.isEditing
+                        ? 'Salva'
+                        : 'Inizia a esplorare',
+                  ),
                 ),
               ),
             ),
@@ -186,9 +200,13 @@ class _CategorySection extends StatelessWidget {
               Icon(_categoryIcons[category], size: 20, color: AppColors.sea),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(category.label,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 16)),
+                child: Text(
+                  category.label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
               ),
             ],
           ),
@@ -229,14 +247,14 @@ class _InterestChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilterChip(
-        selected: isSelected,
-        showCheckmark: false,
-        onSelected: (_) => onTap(),
-        label: Text(interest.label),
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : context.ink,
-          fontWeight: FontWeight.w600,
-        ),
-        selectedColor: AppColors.strait,
-      );
+    selected: isSelected,
+    showCheckmark: false,
+    onSelected: (_) => onTap(),
+    label: Text(interest.label),
+    labelStyle: TextStyle(
+      color: isSelected ? Colors.white : context.ink,
+      fontWeight: FontWeight.w600,
+    ),
+    selectedColor: AppColors.strait,
+  );
 }

@@ -43,8 +43,9 @@ class _LineMapScreenState extends State<LineMapScreen> {
       body: FutureBuilder(
         future: _stops,
         builder: (context, stopsSnapshot) {
-          final stops = (stopsSnapshot.data ?? const <AtmStop>[])
-              .where((stop) => line.stopIds.contains(stop.id));
+          final stops = (stopsSnapshot.data ?? const <AtmStop>[]).where(
+            (stop) => line.stopIds.contains(stop.id),
+          );
           return StreamBuilder(
             stream: _vehicles,
             builder: (context, snapshot) {
@@ -80,7 +81,9 @@ class _LineMapScreenState extends State<LineMapScreen> {
                                       ? AppColors.messinaRed
                                       : Colors.white,
                                   border: Border.all(
-                                      color: AppColors.strait, width: 3),
+                                    color: AppColors.strait,
+                                    width: 3,
+                                  ),
                                 ),
                               ),
                             ),
@@ -92,8 +95,9 @@ class _LineMapScreenState extends State<LineMapScreen> {
                             width: 40,
                             height: 40,
                             child: MapDot(
-                                icon: atmLineIcon(line.type),
-                                color: AppColors.citrus),
+                              icon: atmLineIcon(line.type),
+                              color: AppColors.citrus,
+                            ),
                           ),
                       ],
                     ),
@@ -107,17 +111,19 @@ class _LineMapScreenState extends State<LineMapScreen> {
                           Text(
                             vehicles.any((vehicle) => vehicle.isSimulated)
                                 ? '${vehicles.length} mezzi · posizioni '
-                                    'simulate, aggiornate ogni secondo'
+                                      'simulate, aggiornate ogni secondo'
                                 : '${vehicles.length} mezzi in servizio',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           if (line.notice.isNotEmpty)
-                            Text(line.notice,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    color: AppColors.messinaRed)),
+                            Text(
+                              line.notice,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppColors.messinaRed,
+                              ),
+                            ),
                         ],
                       ),
                     ),
