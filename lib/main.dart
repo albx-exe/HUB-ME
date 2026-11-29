@@ -93,12 +93,22 @@ class HubMeApp extends StatelessWidget {
         builder: (context) => MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: context.watch<ThemeProvider>().lowVision
+              ? AppTheme.highContrast
+              : AppTheme.light,
+          darkTheme: context.watch<ThemeProvider>().lowVision
+              ? AppTheme.highContrast
+              : AppTheme.dark,
           themeMode: context.watch<ThemeProvider>().mode,
           locale: const Locale('it'),
           supportedLocales: const [Locale('it')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          // Ipovedenti: testi più grandi in tutta l'app.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: context.watch<ThemeProvider>().lowVision ? 1.3 : 1,
+            maxScaleFactor: 2,
+            child: child!,
+          ),
           home: const _SessionGate(),
         ),
       ),

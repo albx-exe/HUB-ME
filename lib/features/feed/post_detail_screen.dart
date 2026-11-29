@@ -45,7 +45,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
       appBar: AppBar(
         title: const Text('Post'),
         actions: [
-          if (post.authorId == userId)
+          if (post.authorId == userId ||
+              context.select<SessionProvider, bool>((s) => s.isAdmin))
             IconButton(
               tooltip: 'Elimina post',
               onPressed: () async {

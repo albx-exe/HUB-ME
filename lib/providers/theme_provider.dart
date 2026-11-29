@@ -15,10 +15,27 @@ class ThemeProvider extends ChangeNotifier {
 
   Future<void> _load() async {
     final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool(_lowVisionKey) ?? false) {
+      _lowVision = true;
+      notifyListeners();
+    }
     final saved = ThemeMode.values.asNameMap()[preferences.getString(_key)];
     if (saved == null || saved == _mode) return;
     _mode = saved;
     notifyListeners();
+  }
+
+  static const _lowVisionKey = 'low_vision';
+
+  /// Modalità ipovedenti: contrasto massimo e testi più grandi.
+  bool _lowVision = false;
+  bool get lowVision => _lowVision;
+
+  Future<void> setLowVision(bool value) async {
+    _lowVision = value;
+    notifyListeners();
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_lowVisionKey, value);
   }
 
   Future<void> setMode(ThemeMode mode) async {

@@ -21,10 +21,37 @@ class FeedProvider extends ChangeNotifier {
   List<Post> _all = [];
 
   /// Post visibili all'utente attuale.
-  List<Post> get posts => [
-    for (final post in _all)
-      if (!post.isPrivate || post.authorId == _user?.id) post,
-  ];
+  /// Post visibili all'utente: prima quelli degli amici, poi gli altri,
+  /// ciascun gruppo dal più recente.
+  List<Post> get posts {
+    final friends = _user?.friends ?? const <String>{};
+    final visible = [
+      for (final post in _all)
+        if (!post.isPrivate || post.authorId == _user?.id) post,
+    ];
+    return [
+      ...visible.where((post) => friends.contains(post.authorId)),
+      ...visible.where((post) => !friends.contains(post.authorId)),
+    ];
+  }
+
+  /// Post pubblici di un utente, per la sua pagina profilo.
+  List<Post> postsBy(String userId) =>
+      posts.where((post) => post.authorId == userId).toList();
+
+  /// Amministratore: elimina qualsiasi post.
+  Future<void> adminDelete(Post post) async {
+    await _database!.deleteAnyPost(post.id);
+    _all = _all.where((item) => item.id != post.id).toList();
+    notifyListeners();
+  }
+
+  /// Amministratore: rimuove i residui della vecchia demo.
+  Future<int> purgeDemo() async {
+    final removed = await _database!.purgeDemoPosts();
+    await load();
+    return removed;
+  }
 
   List<Place> _places = [];
   List<Place> get places => _places;

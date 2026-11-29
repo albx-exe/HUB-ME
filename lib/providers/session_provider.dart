@@ -175,6 +175,35 @@ class SessionProvider extends ChangeNotifier {
     return synced;
   }
 
+  /// Account amministratore: può eliminare qualsiasi post e ripulire i
+  /// contenuti della vecchia demo. È un controllo dell'app: chi possiede la
+  /// chiave JSONBin potrebbe comunque modificare i dati, quindi in produzione
+  /// servirebbe un server.
+  static const adminEmail = 'albaxx.0021@gmail.com';
+
+  bool get isAdmin => _user?.email?.toLowerCase() == adminEmail;
+
+  Future<void> toggleFriend(String userId) async {
+    final user = _user;
+    if (user == null || userId == user.id) return;
+    final friends = user.friends.contains(userId)
+        ? user.friends.difference({userId})
+        : {...user.friends, userId};
+    _user = user.copyWith(friends: friends);
+    await _saveUserLocally();
+    notifyListeners();
+    await _sync();
+  }
+
+  Future<bool> setShowEmail(bool value) async {
+    final user = _user;
+    if (user == null) return false;
+    _user = user.copyWith(showEmail: value);
+    await _saveUserLocally();
+    notifyListeners();
+    return _sync();
+  }
+
   Future<void> signOut() async {
     final user = _user;
     if (user == null) return;
@@ -236,7 +265,10 @@ class SessionProvider extends ChangeNotifier {
       final private = Interest.listFromJson({
         'items': preferences.getStringList(_privateKey(user)) ?? [],
       }, 'items');
-      _user = remote.copyWith(interests: {...remote.interests, ...private});
+      _user = remote.copyWith(
+        interests: {...remote.interests, ...private},
+        email: user.email,
+      );
       await _saveUserLocally();
     } on JsonBinException {
       // Senza rete si prosegue con l'onboarding.

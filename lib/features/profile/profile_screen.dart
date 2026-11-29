@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/jsonbin_service.dart';
@@ -205,6 +206,60 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.visibility_outlined),
+                  title: const Text('Modalità ipovedenti'),
+                  subtitle: const Text('Contrasto alto e testi più grandi'),
+                  value: context.watch<ThemeProvider>().lowVision,
+                  onChanged: context.read<ThemeProvider>().setLowVision,
+                ),
+                if (user.email != null)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.alternate_email),
+                    title: const Text('Mostra la mia email nel profilo'),
+                    subtitle: Text(user.email!),
+                    value: user.showEmail,
+                    onChanged: session.setShowEmail,
+                  ),
+              ],
+            ),
+          ),
+          if (session.isAdmin) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.admin_panel_settings),
+                title: const Text('Amministratore'),
+                subtitle: const Text(
+                  'Puoi eliminare qualsiasi post dal menu o dal dettaglio.',
+                ),
+                trailing: TextButton(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      final removed = await context
+                          .read<FeedProvider>()
+                          .purgeDemo();
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Eliminati $removed post demo.'),
+                        ),
+                      );
+                    } on JsonBinException catch (error) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(error.message)),
+                      );
+                    }
+                  },
+                  child: const Text('Pulisci demo'),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () async {
               final navigator = Navigator.of(context);

@@ -71,7 +71,8 @@ class _PrivacyDialogState extends State<PrivacyDialog> {
             icon: Icons.cloud_outlined,
             text:
                 'Su JSONBin.io salviamo nome, foto del profilo, interessi, '
-                'post, commenti e itinerari. L’email non viene salvata; gli '
+                'post, commenti e itinerari. L’email si salva solo se scegli di '
+                  'mostrarla nel profilo; gli '
                 'interessi religiosi o scritti da te restano sul telefono. '
                 'Per i premi salviamo quali posti hai visitato e quando, '
                 'non la tua posizione.',

@@ -7,6 +7,7 @@ import '../../models/place.dart';
 import '../../providers/feed_provider.dart';
 import '../../services/groq_service.dart';
 import '../../widgets/hub_image.dart';
+import '../../widgets/audio_guide_button.dart';
 import '../../widgets/hub_map.dart';
 import '../../core/constants/territory.dart';
 import '../../providers/session_provider.dart';
@@ -89,6 +90,11 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                   onRefresh: () => setState(() => _summary = _summarize()),
                 ),
                 const SizedBox(height: 20),
+                AudioGuideButton(
+                  text:
+                      '${place.name}, ${place.municipality}. ${place.overview}',
+                ),
+                const SizedBox(height: 12),
                 _PlaceMapCard(place: place),
                 const SizedBox(height: 12),
                 _CheckInCard(place: place),

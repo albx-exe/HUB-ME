@@ -99,6 +99,25 @@ abstract final class AppTheme {
     ),
   );
 
+  /// Modalità ipovedenti: nero, bianco e giallo, con contrasto molto alto
+  /// (oltre 15:1) e bordi spessi.
+  static final ThemeData highContrast = _build(
+    const ColorScheme.dark(
+      primary: Color(0xFFFFE066),
+      onPrimary: Colors.black,
+      secondary: Color(0xFFFFE066),
+      tertiary: Color(0xFFFFE066),
+      onTertiary: Colors.black,
+      error: Color(0xFFFF8A80),
+      surface: Colors.black,
+      surfaceContainerLow: Color(0xFF0D0D0D),
+      surfaceContainerHigh: Color(0xFF1A1A1A),
+      onSurface: Colors.white,
+      onSurfaceVariant: Color(0xFFE6E6E6),
+      outlineVariant: Colors.white,
+    ),
+  );
+
   static ThemeData _build(ColorScheme scheme) {
     final isDark = scheme.brightness == Brightness.dark;
     final card = scheme.surfaceContainerLow;

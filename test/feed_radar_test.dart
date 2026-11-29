@@ -298,4 +298,38 @@ void main() {
     final now = DateTime(2026, 12, 8, 12);
     expect(formatAge(now.subtract(const Duration(hours: 3)), now), '3 h');
   });
+
+  test('amici in cima al feed, email solo se pubblica, pulizia demo', () async {
+    await session.signInAsGuest();
+    final me = session.user!;
+    Post post(String id, String author, int day) => Post(
+      id: id,
+      authorId: author,
+      authorName: author,
+      imageRef: 'card:mare',
+      description: id,
+      createdAt: DateTime(2026, 11, day),
+    );
+    final db = session.demoDatabase;
+    await db.addPost(post('vecchio-amico', 'amico', 1));
+    await db.addPost(post('nuovo-altro', 'altro', 20));
+    await db.addPost(post('seed-1', 'demo-A', 5));
+    await session.toggleFriend('amico');
+    final feed = FeedProvider(seed: SeedDataService(bundle: DiskBundle()))
+      ..setSession(session.user, db);
+    await feed.load();
+    expect(feed.posts.first.id, 'vecchio-amico');
+    expect(feed.postsBy('altro').single.id, 'nuovo-altro');
+
+    expect(await feed.purgeDemo(), 1);
+    expect(feed.posts.map((p) => p.id), isNot(contains('seed-1')));
+
+    final withEmail = me.copyWith(email: 'a@b.it');
+    expect(withEmail.toRemoteJson()['email'], isNull);
+    expect(
+      withEmail.copyWith(showEmail: true).toRemoteJson()['email'],
+      'a@b.it',
+    );
+    expect(session.isAdmin, isFalse);
+  });
 }

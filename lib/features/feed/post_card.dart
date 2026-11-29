@@ -12,6 +12,7 @@ import '../../widgets/media_carousel.dart';
 import '../../widgets/rating_heart.dart';
 import '../navigation/navigation_screen.dart';
 import 'comments_sheet.dart';
+import '../profile/user_profile_screen.dart';
 import 'post_detail_screen.dart';
 
 /// Azioni comuni a scheda e dettaglio del post.
@@ -46,6 +47,7 @@ mixin PostActions<T extends StatefulWidget> on State<T> {
   /// Vero se il post è stato eliminato.
   Future<bool> confirmDelete() async {
     final feed = context.read<FeedProvider>();
+    final myId = context.read<SessionProvider>().user?.id;
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -66,7 +68,11 @@ mixin PostActions<T extends StatefulWidget> on State<T> {
     );
     if (confirmed != true) return false;
     try {
-      await feed.delete(post);
+      if (post.authorId == myId) {
+        await feed.delete(post);
+      } else {
+        await feed.adminDelete(post);
+      }
       return true;
     } on JsonBinException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
@@ -100,7 +106,9 @@ class _PostCardState extends State<PostCard> with PostActions {
   @override
   Widget build(BuildContext context) {
     final userId = context.select<SessionProvider, String?>((s) => s.user?.id);
-    final isMine = post.authorId == userId;
+    final isMine =
+        post.authorId == userId ||
+        context.select<SessionProvider, bool>((s) => s.isAdmin);
     final credit = post.imageCredit;
 
     return Card(
@@ -240,6 +248,15 @@ class PostHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final placeName = post.placeName;
     return ListTile(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => UserProfileScreen(
+            userId: post.authorId,
+            fallbackName: post.authorName,
+          ),
+        ),
+      ),
       leading: UserAvatar(name: post.authorName, photo: post.authorPhotoUrl),
       title: Row(
         children: [

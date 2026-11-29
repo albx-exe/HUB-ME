@@ -139,6 +139,28 @@ class JsonBinService {
     Post? seed,
   }) => _updatePost(postId, (post) => post.withRating(userId, value), seed);
 
+  /// Amministratore: elimina un post qualsiasi.
+  Future<void> deleteAnyPost(String postId) => _modify(
+    'posts',
+    (items) => items.removeWhere((item) => item['id'] == postId),
+  );
+
+  /// Amministratore: toglie i post della vecchia demo (autori "demo-" o id
+  /// "seed-"). Restituisce quanti ne ha eliminati.
+  Future<int> purgeDemoPosts() async {
+    var removed = 0;
+    await _modify('posts', (items) {
+      final before = items.length;
+      items.removeWhere(
+        (item) =>
+            '${item['authorId']}'.startsWith('demo-') ||
+            '${item['id']}'.startsWith('seed-'),
+      );
+      removed = before - items.length;
+    });
+    return removed;
+  }
+
   /// Elimina un post, ma solo se è dell'autore indicato.
   Future<void> deletePost(String postId, String authorId) => _modify(
     'posts',

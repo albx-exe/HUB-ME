@@ -71,6 +71,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
         </intent>
+        <!-- Guida audio: motore di sintesi vocale del telefono -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- Apertura dei link di iscrizione nel browser -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

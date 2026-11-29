@@ -31,6 +31,7 @@ class AuthService {
         // L'ID Google non viene salvato: se ne ricava uno diverso e stabile.
         id: const Uuid().v5(Namespace.url.value, 'hubme:google:${account.id}'),
         displayName: account.displayName ?? 'Utente Google',
+        email: account.email,
         photoUrl: account.photoUrl,
         provider: AuthProvider.google,
         createdAt: DateTime.now(),
