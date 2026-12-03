@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:hub_me/models/interest.dart';
+import 'package:hub_me/models/user_account.dart';
 import 'package:hub_me/providers/session_provider.dart';
 import 'package:hub_me/services/auth_service.dart';
 import 'package:hub_me/services/jsonbin_service.dart';
@@ -43,6 +44,14 @@ void main() {
     await tapText(tester, 'Continua');
 
     expect(session.sensorsAllowed, isFalse);
+    // Prima la scelta tra messinese e turista, salvata nel profilo.
+    expect(find.text('Chi sei?'), findsOneWidget);
+    await tapText(tester, 'Continua');
+    expect(find.text('Chi sei?'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Messinese')));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Continua');
+    expect(session.user!.userType, UserType.messinese);
     expect(find.text('Cosa ti piace?'), findsOneWidget);
     await tapText(tester, 'Inizia a esplorare');
     expect(session.step, SessionStep.onboarding);

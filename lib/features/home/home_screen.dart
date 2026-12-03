@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/decor.dart';
 import '../adventure/adventure_screen.dart';
 import '../events/events_screen.dart';
 import '../feed/create_post_screen.dart';
@@ -53,6 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
+        // L'intestazione a onda arriva fin sotto la barra di stato.
+        top: isRadar,
         child: Column(
           children: [
             if (!isRadar) _Header(onOpen: _open),
@@ -101,8 +104,15 @@ class _Header extends StatelessWidget {
     final user = context.watch<SessionProvider>().user;
     final themes = context.watch<ThemeProvider>();
     final firstName = user?.displayName.split(' ').first ?? '';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 16, 8),
+    final decorative = context.decorative;
+    final onHeader = decorative ? Colors.white : context.ink;
+    return CurvedHeader(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        MediaQuery.paddingOf(context).top + 10,
+        16,
+        decorative ? 34 : 12,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -116,39 +126,78 @@ class _Header extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                     letterSpacing: 2,
-                    color: context.ink,
+                    color: onHeader,
                   ),
                 ),
-                Text(
-                  'Messina in tasca',
-                  style: TextStyle(color: context.accent, fontSize: 13),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.waves,
+                      size: 14,
+                      color: decorative
+                          ? AppColors.violetLight
+                          : context.accent,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'Messina in tasca',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: decorative
+                              ? AppColors.violetLight
+                              : context.accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   _greeting(),
-                  style: TextStyle(color: context.muted, fontSize: 14),
+                  style: TextStyle(
+                    color: decorative ? Colors.white70 : context.muted,
+                    fontSize: 14,
+                  ),
                 ),
                 Text(
                   firstName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: onHeader),
                 ),
               ],
             ),
           ),
           IconButton.filled(
             tooltip: 'Nuovo post',
-            style: IconButton.styleFrom(backgroundColor: AppColors.citrus),
+            style: IconButton.styleFrom(
+              backgroundColor: decorative
+                  ? AppColors.citrus
+                  : Theme.of(context).colorScheme.primary,
+            ),
             onPressed: () => onOpen(const CreatePostScreen()),
-            icon: const Icon(Icons.add, color: Colors.white),
+            icon: Icon(
+              Icons.add,
+              color: decorative
+                  ? Colors.white
+                  : Theme.of(context).colorScheme.onPrimary,
+            ),
           ),
           const SizedBox(width: 8),
           IconButton(
             tooltip: context.isDark ? 'Tema chiaro' : 'Tema scuro',
             style: IconButton.styleFrom(
-              backgroundColor: context.card,
-              side: BorderSide(color: context.outline),
+              backgroundColor: decorative
+                  ? Colors.white.withValues(alpha: 0.18)
+                  : context.card,
+              side: BorderSide(
+                color: decorative ? Colors.white38 : context.outline,
+              ),
             ),
             onPressed: () => themes.setMode(
               context.isDark ? ThemeMode.light : ThemeMode.dark,
@@ -157,7 +206,7 @@ class _Header extends StatelessWidget {
               context.isDark
                   ? Icons.light_mode_outlined
                   : Icons.dark_mode_outlined,
-              color: AppColors.violetLight,
+              color: decorative ? Colors.white : context.accent,
             ),
           ),
           const SizedBox(width: 8),
@@ -171,9 +220,10 @@ class _Header extends StatelessWidget {
                 onTap: () => onOpen(const ProfileScreen()),
                 child: Container(
                   padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: AppColors.seaGradient,
+                    gradient: decorative ? AppColors.sunsetGradient : null,
+                    color: decorative ? null : context.ink,
                   ),
                   child: UserAvatar(
                     name: user?.displayName ?? '?',
@@ -219,22 +269,27 @@ class _FloatingBar extends StatelessWidget {
             onTap: () => onSelect(target),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(isSelected ? selectedIcon : icon, color: color),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: color,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+              // Testi grandi (ipovedenti): la voce si riduce invece di
+              // uscire dalla barra.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(isSelected ? selectedIcon : icon, color: color),
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: color,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

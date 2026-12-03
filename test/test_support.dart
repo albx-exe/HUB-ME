@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_me/main.dart';
 import 'package:hub_me/models/itinerary.dart';
@@ -99,5 +100,21 @@ Future<void> tapText(WidgetTester tester, String text) async {
     await tester.pumpAndSettle();
   }
   await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}
+
+/// Nella Home i post stanno sotto "I preferiti dai Messinesi": si scorre il
+/// feed finché [finder] non è visibile.
+Future<void> scrollFeedTo(WidgetTester tester, Finder finder) async {
+  final feed = find
+      .descendant(
+        of: find.byType(RefreshIndicator),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  for (var i = 0; i < 30 && finder.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(feed, const Offset(0, -250));
+    await tester.pump();
+  }
   await tester.pumpAndSettle();
 }

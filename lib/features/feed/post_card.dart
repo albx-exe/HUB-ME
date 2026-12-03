@@ -7,11 +7,14 @@ import '../../models/post.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../services/jsonbin_service.dart';
+import '../../models/user_account.dart';
+import '../../widgets/decor.dart';
 import '../../widgets/hub_image.dart';
 import '../../widgets/media_carousel.dart';
 import '../../widgets/rating_heart.dart';
 import '../navigation/navigation_screen.dart';
 import 'comments_sheet.dart';
+import '../profile/social_widgets.dart';
 import '../profile/user_profile_screen.dart';
 import 'post_detail_screen.dart';
 
@@ -110,128 +113,155 @@ class _PostCardState extends State<PostCard> with PostActions {
         post.authorId == userId ||
         context.select<SessionProvider, bool>((s) => s.isAdmin);
     final credit = post.imageCredit;
+    final placeName = post.placeName;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PostHeader(
-            post: post,
-            trailing: isMine
-                ? PopupMenuButton<String>(
-                    tooltip: 'Altre azioni',
-                    onSelected: (_) => confirmDelete(),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Elimina post'),
-                      ),
-                    ],
-                  )
-                : null,
-          ),
-          GestureDetector(
-            onTap: _openDetail,
-            onDoubleTap: () {
-              rate(5);
-              setState(() => _showHeart = true);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      MediaCarousel(
-                        media: post.allMedia,
-                        itemBuilder: mediaPreview,
-                      ),
-                      if (credit != null)
-                        Align(
-                          alignment: Alignment.bottomRight,
-                          child: Container(
-                            margin: const EdgeInsets.all(8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              credit,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: softShadow(context),
+      ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PostHeader(
+              post: post,
+              trailing: isMine
+                  ? PopupMenuButton<String>(
+                      tooltip: 'Altre azioni',
+                      onSelected: (_) => confirmDelete(),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Elimina post'),
+                        ),
+                      ],
+                    )
+                  : null,
+            ),
+            GestureDetector(
+              onTap: _openDetail,
+              onDoubleTap: () {
+                rate(5);
+                setState(() => _showHeart = true);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        MediaCarousel(
+                          media: post.allMedia,
+                          itemBuilder: mediaPreview,
+                        ),
+                        if (placeName != null) ...[
+                          const IgnorePointer(child: PhotoScrim()),
+                          Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                10,
+                                0,
+                                10,
+                                credit == null ? 10 : 30,
+                              ),
+                              child: HubPill(
+                                label: placeName,
+                                icon: Icons.place,
+                                color: AppColors.violetLight,
+                                onPhoto: true,
                               ),
                             ),
                           ),
-                        ),
-                      if (_showHeart)
-                        Center(
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: 1),
-                            duration: const Duration(milliseconds: 600),
-                            curve: Curves.elasticOut,
-                            onEnd: () {
-                              if (mounted) setState(() => _showHeart = false);
-                            },
-                            builder: (_, value, child) =>
-                                Transform.scale(scale: value, child: child),
-                            child: const Icon(
-                              Icons.favorite,
-                              size: 110,
-                              color: Colors.white,
+                        ],
+                        if (credit != null)
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: Container(
+                              margin: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                credit,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                        if (_showHeart)
+                          Center(
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0, end: 1),
+                              duration: const Duration(milliseconds: 600),
+                              curve: Curves.elasticOut,
+                              onEnd: () {
+                                if (mounted) setState(() => _showHeart = false);
+                              },
+                              builder: (_, value, child) =>
+                                  Transform.scale(scale: value, child: child),
+                              child: const Icon(
+                                Icons.favorite,
+                                size: 110,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-            child: Row(
-              children: [
-                Flexible(
-                  child: RatingHeart(
-                    average: post.averageRating,
-                    count: post.ratings.length,
-                    myRating: post.ratings[userId],
-                    onRate: rate,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: RatingHeart(
+                      average: post.averageRating,
+                      count: post.ratings.length,
+                      myRating: post.ratings[userId],
+                      onRate: rate,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Commenti',
-                  onPressed: () => showCommentsSheet(context, post.id),
-                  icon: const Icon(Icons.mode_comment_outlined),
-                ),
-                Text('${post.comments.length}'),
-                const Spacer(),
-                if (post.canNavigate)
                   IconButton(
-                    tooltip: 'Naviga verso il luogo',
-                    onPressed: openNavigation,
-                    icon: Icon(Icons.public, color: context.accent),
+                    tooltip: 'Commenti',
+                    onPressed: () => showCommentsSheet(context, post.id),
+                    icon: const Icon(Icons.mode_comment_outlined),
                   ),
-              ],
+                  Text('${post.comments.length}'),
+                  const Spacer(),
+                  if (post.canNavigate)
+                    IconButton(
+                      tooltip: 'Naviga verso il luogo',
+                      onPressed: openNavigation,
+                      icon: Icon(Icons.public, color: context.accent),
+                    ),
+                ],
+              ),
             ),
-          ),
-          InkWell(
-            onTap: _openDetail,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: PostText(post: post, maxLines: 3),
+            InkWell(
+              onTap: _openDetail,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: PostText(post: post, maxLines: 3),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -247,6 +277,8 @@ class PostHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeName = post.placeName;
+    context.select<SessionProvider, int>((s) => s.user?.following.length ?? 0);
+    final relation = context.watch<FeedProvider>().relationTo(post.authorId);
     return ListTile(
       onTap: () => Navigator.push(
         context,
@@ -258,19 +290,31 @@ class PostHeader extends StatelessWidget {
         ),
       ),
       leading: UserAvatar(name: post.authorName, photo: post.authorPhotoUrl),
-      title: Row(
+      // Wrap: con testi grandi i badge vanno a capo invece di uscire.
+      title: Wrap(
+        spacing: 6,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Flexible(
-            child: Text(
-              post.authorName,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          Text(
+            post.authorName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          if (post.isPrivate) ...[
-            const SizedBox(width: 6),
-            Icon(Icons.lock, size: 16, color: context.muted),
-          ],
+          if (post.isPrivate) Icon(Icons.lock, size: 16, color: context.muted),
+          // Discreto: "Amico" o "Seguito" accanto al nome.
+          if (relation == Relation.friend || relation == Relation.following)
+            HubPill(
+              label: relation == Relation.friend ? 'Amico' : 'Seguito',
+              icon: relation == Relation.friend
+                  ? Icons.handshake
+                  : Icons.how_to_reg,
+              color: relation == Relation.friend ? context.warm : null,
+              dense: true,
+            ),
+          if (post.authorType == UserType.messinese)
+            const UserTypeBadge(type: UserType.messinese),
         ],
       ),
       subtitle: Text(

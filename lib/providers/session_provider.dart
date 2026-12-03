@@ -183,16 +183,28 @@ class SessionProvider extends ChangeNotifier {
 
   bool get isAdmin => _user?.email?.toLowerCase() == adminEmail;
 
-  Future<void> toggleFriend(String userId) async {
+  /// Segui o smetti di seguire. Se anche l'altro ti segue, diventate
+  /// automaticamente "Amici": la relazione si calcola, non si salva.
+  Future<void> toggleFollow(String userId) async {
     final user = _user;
     if (user == null || userId == user.id) return;
-    final friends = user.friends.contains(userId)
-        ? user.friends.difference({userId})
-        : {...user.friends, userId};
-    _user = user.copyWith(friends: friends);
+    final following = user.following.contains(userId)
+        ? user.following.difference({userId})
+        : {...user.following, userId};
+    _user = user.copyWith(following: following);
     await _saveUserLocally();
     notifyListeners();
     await _sync();
+  }
+
+  /// Messinese o turista. Falso se il database va aggiornato più tardi.
+  Future<bool> setUserType(UserType type) async {
+    final user = _user;
+    if (user == null) return false;
+    _user = user.copyWith(userType: type);
+    await _saveUserLocally();
+    notifyListeners();
+    return _sync();
   }
 
   Future<bool> setShowEmail(bool value) async {

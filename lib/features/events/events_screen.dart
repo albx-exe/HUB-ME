@@ -7,6 +7,7 @@ import '../../models/event.dart';
 import '../../models/interest.dart';
 import '../../providers/catalog_provider.dart';
 import 'event_detail_screen.dart';
+import '../../widgets/decor.dart';
 
 /// Eventi della provincia, con filtri per comune e interessi.
 class EventsScreen extends StatefulWidget {
@@ -35,7 +36,12 @@ class _EventsScreenState extends State<EventsScreen> {
         interests: _interests,
       );
       if (events.isEmpty) {
-        return const Center(child: Text('Nessun evento con questi filtri.'));
+        return const EmptyState(
+          icon: Icons.event_busy,
+          title: 'Nessun evento trovato',
+          message: 'Prova un altro comune o togli qualche filtro.',
+          satellites: [Icons.celebration, Icons.music_note],
+        );
       }
       return ListView.separated(
         padding: const EdgeInsets.all(12),

@@ -2,13 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../models/user_account.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/jsonbin_service.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../feed/post_card.dart';
+import '../../widgets/decor.dart';
+import '../onboarding/user_type_screen.dart';
+import 'connections_screen.dart';
 import 'edit_profile_screen.dart';
+import 'social_widgets.dart';
 import 'services_screen.dart';
 
 /// Profilo: interessi, consensi, uscita e cancellazione dei dati.
@@ -60,35 +65,62 @@ class ProfileScreen extends StatelessWidget {
     if (user == null) return const Scaffold();
     final photo = user.photoUrl;
     final text = Theme.of(context).textTheme;
+    final feed = context.watch<FeedProvider>();
+    final onHeader = context.decorative;
+    void openConnections(int tab) => Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ConnectionsScreen(initialTab: tab),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profilo')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: CurvedHeader(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      UserAvatar(
-                        name: user.displayName,
-                        photo: photo,
-                        radius: 34,
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: onHeader ? Colors.white : context.ink,
+                        ),
+                        child: UserAvatar(
+                          name: user.displayName,
+                          photo: photo,
+                          radius: 34,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(user.displayName, style: text.titleLarge),
+                            Text(
+                              user.displayName,
+                              style: text.titleLarge?.copyWith(
+                                color: onHeader ? Colors.white : null,
+                              ),
+                            ),
                             Text(
                               user.isDemo ? 'Modalità Demo' : 'Account Google',
-                              style: TextStyle(color: context.muted),
+                              style: TextStyle(
+                                color: onHeader
+                                    ? Colors.white70
+                                    : context.muted,
+                              ),
                             ),
+                            const SizedBox(height: 4),
+                            UserTypeBadge(type: user.userType, onPhoto: true),
                           ],
                         ),
                       ),
@@ -105,11 +137,61 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                   if (user.bio.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    Text(user.bio),
+                    const SizedBox(height: 12),
+                    Text(
+                      user.bio,
+                      style: TextStyle(color: onHeader ? Colors.white : null),
+                    ),
                   ],
+                  const SizedBox(height: 8),
+                  SocialCounters(
+                    posts: feed.postsBy(user.id).length,
+                    following: user.following.length,
+                    followers: feed.followerCount(user.id),
+                    onHeader: true,
+                    onTapFollowing: () => openConnections(0),
+                    onTapFollowers: () => openConnections(2),
+                  ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.groups_outlined),
+                  title: const Text('Seguiti e amici'),
+                  subtitle: Text(
+                    '${feed.friends.length} amici · '
+                    '${user.following.length} seguiti',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => openConnections(0),
+                ),
+                ListTile(
+                  leading: Icon(
+                    user.userType == UserType.turista
+                        ? Icons.luggage_outlined
+                        : Icons.home_work_outlined,
+                  ),
+                  title: const Text('Chi sei'),
+                  subtitle: Text(
+                    user.userType == null
+                        ? 'Non ancora scelto: messinese o turista?'
+                        : user.userType!.label,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UserTypeScreen(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),

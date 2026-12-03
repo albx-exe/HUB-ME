@@ -207,6 +207,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           position: _position,
           hashtags: _hashtags.toList(),
           isPrivate: _isPrivate,
+          authorType: user.userType,
         ),
       );
       navigator.pop();

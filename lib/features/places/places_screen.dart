@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/place.dart';
 import '../../providers/catalog_provider.dart';
 import '../../widgets/hub_image.dart';
+import '../../widgets/decor.dart';
 import '../../widgets/hub_map.dart';
 import 'add_place_screen.dart';
 import 'place_detail_screen.dart';
@@ -29,7 +30,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
 
   void _open(Place place) => Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => PlaceDetailScreen(place: place)),
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          PlaceDetailScreen(place: place, heroTag: placeHeroTag(place)),
+    ),
   );
 
   @override
@@ -128,7 +132,12 @@ class _PlacesScreenState extends State<PlacesScreen> {
           ),
           Expanded(
             child: places.isEmpty
-                ? const Center(child: Text('Nessun luogo con questi filtri.'))
+                ? const EmptyState(
+                    icon: Icons.travel_explore,
+                    title: 'Nessun luogo con questi filtri',
+                    message: 'Prova un altro comune o un’altra categoria.',
+                    satellites: [Icons.castle_outlined, Icons.beach_access],
+                  )
                 : _onMap
                 ? _PlacesMap(places: places, onOpen: _open)
                 : GridView.builder(
@@ -212,6 +221,9 @@ class _PlacesMap extends StatelessWidget {
   );
 }
 
+/// Tag Hero dell'immagine di un luogo nella sezione Posti.
+String placeHeroTag(Place place) => 'place-${place.id}';
+
 class _PlaceTile extends StatelessWidget {
   const _PlaceTile(this.place, {required this.isHidden, required this.onOpen});
 
@@ -220,82 +232,95 @@ class _PlaceTile extends StatelessWidget {
   final ValueChanged<Place> onOpen;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => onOpen(place),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: isHidden ? 0.35 : 1,
-            child: place.imageRef == null
-                ? DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.seaGradient,
-                    ),
-                    child: Icon(
-                      categoryIcon(place.category),
-                      size: 56,
-                      color: Colors.white54,
-                    ),
-                  )
-                : HubImage(place.imageRef),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.center,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black87],
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(26),
+      boxShadow: softShadow(context),
+    ),
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => onOpen(place),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Opacity(
+              opacity: isHidden ? 0.35 : 1,
+              child: Hero(
+                tag: placeHeroTag(place),
+                child: place.imageRef == null
+                    ? DecoratedBox(
+                        decoration: const BoxDecoration(
+                          gradient: AppColors.seaGradient,
+                        ),
+                        child: Icon(
+                          categoryIcon(place.category),
+                          size: 56,
+                          color: Colors.white54,
+                        ),
+                      )
+                    : HubImage(place.imageRef),
               ),
             ),
-          ),
-          Align(
-            alignment: Alignment.topRight,
-            child: IconButton(
-              tooltip: isHidden
-                  ? 'Mostra ${place.name}'
-                  : 'Nascondi ${place.name}',
-              style: IconButton.styleFrom(backgroundColor: Colors.black45),
-              onPressed: () =>
-                  context.read<CatalogProvider>().toggleHidden(place.id),
-              icon: Icon(
-                isHidden ? Icons.visibility : Icons.visibility_off_outlined,
-                color: Colors.white,
-                size: 20,
+            const PhotoScrim(),
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: HubPill(
+                  label: placeCategories[place.category]?.$1 ?? 'Altro',
+                  icon: categoryIcon(place.category),
+                  onPhoto: true,
+                  dense: true,
+                ),
               ),
             ),
-          ),
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    place.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    place.municipality,
-                    style: const TextStyle(
-                      color: AppColors.violetLight,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
+            Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                tooltip: isHidden
+                    ? 'Mostra ${place.name}'
+                    : 'Nascondi ${place.name}',
+                style: IconButton.styleFrom(backgroundColor: Colors.black45),
+                onPressed: () =>
+                    context.read<CatalogProvider>().toggleHidden(place.id),
+                icon: Icon(
+                  isHidden ? Icons.visibility : Icons.visibility_off_outlined,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
             ),
-          ),
-        ],
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      place.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      place.municipality,
+                      style: const TextStyle(
+                        color: AppColors.violetLight,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

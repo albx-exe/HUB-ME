@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/interest.dart';
 import '../../providers/session_provider.dart';
+import 'user_type_screen.dart';
 
 const _categoryIcons = {
   InterestCategory.cultura: Icons.palette,
@@ -34,6 +35,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   };
   final _search = TextEditingController();
   bool _isSaving = false;
+
+  /// Primo accesso: prima si sceglie tra messinese e turista.
+  late bool _askType =
+      !widget.isEditing &&
+      context.read<SessionProvider>().user?.userType == null;
 
   @override
   void dispose() {
@@ -75,6 +81,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_askType) {
+      return UserTypeScreen(onDone: () => setState(() => _askType = false));
+    }
     final text = Theme.of(context).textTheme;
     final query = _search.text.trim().toLowerCase();
     final customSelected = _selected

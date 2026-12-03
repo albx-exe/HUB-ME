@@ -106,6 +106,13 @@ class JsonBinService {
     return null;
   }
 
+  /// Tutti i profili: servono per follower, amici e autori messinesi.
+  Future<List<UserAccount>> fetchUsers() async =>
+      (await _read('users'))
+          .map(UserAccount.fromJson)
+          .where((user) => user.id.isNotEmpty)
+          .toList();
+
   Future<void> saveUser(UserAccount user) =>
       _upsert('users', user.toRemoteJson());
 

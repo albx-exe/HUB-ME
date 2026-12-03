@@ -7,7 +7,8 @@ import '../../models/place.dart';
 import '../../providers/feed_provider.dart';
 import '../../services/groq_service.dart';
 import '../../widgets/hub_image.dart';
-import '../../widgets/audio_guide_button.dart';
+import '../../widgets/audio_guide_player.dart';
+import '../../widgets/decor.dart';
 import '../../widgets/hub_map.dart';
 import '../../core/constants/territory.dart';
 import '../../providers/session_provider.dart';
@@ -22,9 +23,12 @@ import '../navigation/navigation_screen.dart';
 
 /// Scheda di un luogo: panoramica e "Sintesi della Community".
 class PlaceDetailScreen extends StatefulWidget {
-  const PlaceDetailScreen({super.key, required this.place});
+  const PlaceDetailScreen({super.key, required this.place, this.heroTag});
 
   final Place place;
+
+  /// Tag dell'immagine nella schermata di partenza, per l'animazione Hero.
+  final String? heroTag;
 
   @override
   State<PlaceDetailScreen> createState() => _PlaceDetailScreenState();
@@ -53,85 +57,209 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final credit = place.imageCredit;
+    final (categoryLabel, categoryIconData) =
+        placeCategories[place.category] ?? placeCategories['altro']!;
+    final visited = context.select<SessionProvider, bool>(
+      (s) => s.user?.visits.containsKey(place.id) ?? false,
+    );
+    final pick = place.localPick;
     return Scaffold(
-      appBar: AppBar(title: Text(place.name)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          AspectRatio(aspectRatio: 1.4, child: HubImage(place.imageRef)),
-          if (credit != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-              child: Text(
-                credit,
-                style: TextStyle(fontSize: 11, color: context.muted),
-              ),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 300,
+            foregroundColor: Colors.white,
+            backgroundColor: context.decorative
+                ? AppColors.deepSea
+                : Theme.of(context).colorScheme.surface,
+            title: Text(place.name),
+            flexibleSpace: FlexibleSpaceBar(
+              background: _PlaceHero(place: place, heroTag: widget.heroTag),
             ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  place.name,
-                  style: text.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (credit != null)
+                    Text(
+                      credit,
+                      style: TextStyle(fontSize: 11, color: context.muted),
+                    ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      HubPill(label: categoryLabel, icon: categoryIconData),
+                      HubPill(
+                        label: place.municipality,
+                        icon: Icons.location_on_outlined,
+                        color: AppColors.cyan,
+                      ),
+                      if (pick != null)
+                        HubPill(
+                          label: 'Scelto dai Messinesi',
+                          icon: Icons.favorite,
+                          color: context.warm,
+                        ),
+                      if (visited)
+                        HubPill(
+                          label: 'Visitato · premio',
+                          icon: Icons.emoji_events,
+                          color: context.warm,
+                        ),
+                    ],
                   ),
-                ),
-                Text(
-                  '${place.address}, ${place.municipality}',
-                  style: TextStyle(color: context.muted),
-                ),
-                const SizedBox(height: 16),
-                Text(place.overview, style: text.bodyLarge),
-                const SizedBox(height: 20),
-                _SummaryBox(
-                  summary: _summary,
-                  onRefresh: () => setState(() => _summary = _summarize()),
-                ),
-                const SizedBox(height: 20),
-                AudioGuideButton(
-                  text:
-                      '${place.name}, ${place.municipality}. ${place.overview}',
-                ),
-                const SizedBox(height: 12),
-                _PlaceMapCard(place: place),
-                const SizedBox(height: 12),
-                _CheckInCard(place: place),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => NavigationScreen(
-                        title: place.name,
-                        destination: place.position,
+                  const SizedBox(height: 12),
+                  Text(
+                    place.name,
+                    style: text.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    [
+                      if (place.address.isNotEmpty) place.address,
+                      place.municipality,
+                    ].join(', '),
+                    style: TextStyle(color: context.muted),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(place.overview, style: text.bodyLarge),
+                  if (pick != null) ...[
+                    const SizedBox(height: 16),
+                    _LocalTip(tip: pick.tip),
+                  ],
+                  const SizedBox(height: 20),
+                  AudioGuideCard(guide: place.guide, title: place.name),
+                  const SizedBox(height: 20),
+                  _SummaryBox(
+                    summary: _summary,
+                    onRefresh: () => setState(() => _summary = _summarize()),
+                  ),
+                  const SizedBox(height: 20),
+                  _PlaceMapCard(place: place),
+                  const SizedBox(height: 12),
+                  _CheckInCard(place: place),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => NavigationScreen(
+                          title: place.name,
+                          destination: place.position,
+                        ),
                       ),
                     ),
+                    icon: const Icon(Icons.public),
+                    label: const Text('Come arrivare'),
                   ),
-                  icon: const Icon(Icons.public),
-                  label: const Text('Come arrivare'),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => addToAdventure(
-                    context,
-                    ItineraryStop(
-                      type: StopType.place,
-                      refId: place.id,
-                      title: place.fullName,
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => addToAdventure(
+                      context,
+                      ItineraryStop(
+                        type: StopType.place,
+                        refId: place.id,
+                        title: place.fullName,
+                      ),
                     ),
+                    icon: const Icon(Icons.hiking),
+                    label: const Text('Aggiungi al programma'),
                   ),
-                  icon: const Icon(Icons.hiking),
-                  label: const Text('Aggiungi al programma'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Foto grande con bordo a onda e velo scuro per il titolo.
+class _PlaceHero extends StatelessWidget {
+  const _PlaceHero({required this.place, this.heroTag});
+
+  final Place place;
+  final String? heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = place.imageRef == null
+        ? DecoratedBox(
+            decoration: const BoxDecoration(gradient: AppColors.seaGradient),
+            child: Icon(
+              categoryIcon(place.category),
+              size: 80,
+              color: Colors.white54,
+            ),
+          )
+        : HubImage(place.imageRef);
+    final tag = heroTag;
+    final photo = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (tag == null) image else Hero(tag: tag, child: image),
+        const PhotoScrim(),
+      ],
+    );
+    return context.decorative
+        ? ClipPath(clipper: const WaveClipper(depth: 24), child: photo)
+        : photo;
+  }
+}
+
+/// Il consiglio dei messinesi, in evidenza.
+class _LocalTip extends StatelessWidget {
+  const _LocalTip({required this.tip});
+
+  final String tip;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: context.decorative
+          ? AppColors.amber.withValues(alpha: context.isDark ? 0.14 : 0.18)
+          : null,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(
+        color: context.decorative
+            ? AppColors.amber.withValues(alpha: 0.5)
+            : context.ink,
+        width: context.decorative ? 1 : 2,
+      ),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.format_quote_rounded, color: context.warm, size: 28),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Il consiglio dei messinesi',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: context.warm,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(tip, style: const TextStyle(fontStyle: FontStyle.italic)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _SummaryBox extends StatelessWidget {

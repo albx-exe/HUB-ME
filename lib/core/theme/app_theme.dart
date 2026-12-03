@@ -1,35 +1,51 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palette: blu dello Stretto e oro degli agrumi su fondo notturno.
+/// Palette dello Stretto e della Sicilia: blu mare profondo, ciano delle
+/// acque basse, ambra del sole e terracotta delle ceramiche.
 abstract final class AppColors {
   static const strait = Color(0xFF1D5FD1); // blu dello Stretto
   static const sea = Color(0xFF4C9BFF); // azzurro mare
-  /// Accento viola (il nome resta per compatibilità con il resto del codice).
-  static const citrus = Color(0xFF8B5CF6);
-  static const violetLight = Color(0xFFB79CFF);
+  static const deepSea = Color(0xFF0B3D91); // blu mare profondo
+  static const cyan = Color(0xFF22B5D8); // acqua bassa sulla sabbia
+  static const amber = Color(0xFFF4A62A); // sole e agrumi
+
+  /// Accento caldo terracotta (il nome resta per compatibilità con il resto
+  /// del codice). Il testo bianco sopra ha contrasto 4,9:1.
+  static const citrus = Color(0xFFC2491F);
+
+  /// Ambra chiara, leggibile su foto scure e fondi notturni (11:1).
+  static const violetLight = Color(0xFFFFC56B);
   static const messinaRed = Color(0xFFE5484D); // rosso Messina
   static const heart = Color(0xFFFF5A5F);
 
   // Tema chiaro.
-  static const background = Color(0xFFF3F5FA);
+  static const background = Color(0xFFF3F6FA);
   static const ink = Color(0xFF121826);
   static const muted = Color(0xFF5E6779);
   static const outline = Color(0xFFE2E6EF);
 
   // Tema scuro.
-  static const nightBackground = Color(0xFF07080D);
-  static const nightCard = Color(0xFF11131B);
-  static const nightCardHigh = Color(0xFF181B26);
-  static const nightOutline = Color(0xFF232736);
+  static const nightBackground = Color(0xFF060A12);
+  static const nightCard = Color(0xFF0F1520);
+  static const nightCardHigh = Color(0xFF16202E);
+  static const nightOutline = Color(0xFF223047);
   static const nightInk = Color(0xFFF1F3F9);
-  static const nightMuted = Color(0xFF9AA1B5);
+  static const nightMuted = Color(0xFF9AA6BA);
   static const nightPrimary = Color(0xFF7DB4FF);
   static const nightRed = Color(0xFFFF8A80);
 
+  /// Dal blu profondo al ciano: il mare dello Stretto.
   static const seaGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1546A8), Color(0xFF2F80FF), Color(0xFF5FB0FF)],
+    colors: [deepSea, strait, cyan],
+  );
+
+  /// Tramonto sullo Stretto: per i richiami caldi (premi, Messinesi).
+  static const sunsetGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [citrus, Color(0xFFE07A2F), amber],
   );
 
   /// Riempimento delle card: una luce appena accennata dall'alto.
@@ -38,6 +54,30 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
     colors: [nightCardHigh, nightCard],
   );
+
+  /// Velo scuro sulle foto, per leggere il testo bianco sopra.
+  static const photoScrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: [0.35, 1],
+    colors: [Colors.transparent, Color(0xE6000000)],
+  );
+}
+
+/// Stile grafico del tema: in modalità ipovedenti le decorazioni (gradienti,
+/// onde, ombre) si spengono e restano colori pieni ad alto contrasto.
+@immutable
+class HubStyle extends ThemeExtension<HubStyle> {
+  const HubStyle({required this.decorative});
+
+  final bool decorative;
+
+  @override
+  HubStyle copyWith({bool? decorative}) =>
+      HubStyle(decorative: decorative ?? this.decorative);
+
+  @override
+  HubStyle lerp(HubStyle? other, double t) => t < 0.5 ? this : other ?? this;
 }
 
 /// Colori che cambiano tra tema chiaro e scuro.
@@ -55,6 +95,15 @@ extension HubColors on BuildContext {
   Color get card => _scheme.surfaceContainerLow;
   Color get outline => _scheme.outlineVariant;
   bool get isDark => _scheme.brightness == Brightness.dark;
+
+  /// Falso in modalità ipovedenti: niente gradienti, onde e ombre.
+  bool get decorative =>
+      Theme.of(this).extension<HubStyle>()?.decorative ?? true;
+
+  /// Accento caldo leggibile come testo o icona (ambra in alto contrasto).
+  Color get warm => decorative
+      ? (isDark ? AppColors.violetLight : AppColors.citrus)
+      : _scheme.primary;
 }
 
 /// Tema Hub-ME (Material 3), chiaro e scuro.
@@ -116,9 +165,10 @@ abstract final class AppTheme {
       onSurfaceVariant: Color(0xFFE6E6E6),
       outlineVariant: Colors.white,
     ),
+    decorative: false,
   );
 
-  static ThemeData _build(ColorScheme scheme) {
+  static ThemeData _build(ColorScheme scheme, {bool decorative = true}) {
     final isDark = scheme.brightness == Brightness.dark;
     final card = scheme.surfaceContainerLow;
     final pill = RoundedRectangleBorder(
@@ -137,6 +187,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       colorScheme: scheme,
+      extensions: [HubStyle(decorative: decorative)],
       fontFamily: 'Manrope',
       textTheme: base
           .copyWith(
@@ -234,8 +285,9 @@ abstract final class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? AppColors.citrus : null,
+          (states) => states.contains(WidgetState.selected)
+              ? (decorative ? AppColors.citrus : scheme.primary)
+              : null,
         ),
         thumbColor: WidgetStateProperty.resolveWith(
           (states) =>

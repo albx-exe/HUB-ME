@@ -1,1 +1,1360 @@
-{"source":"Coordinate © OpenStreetMap contributors (ODbL)","places":[{"id":"duomo","name":"Duomo di Messina","municipality":"Messina","address":"Piazza Duomo","overview":"La cattedrale della città, con il campanile che ospita il celebre orologio meccanico e astronomico.","position":{"lat":38.192231,"lng":15.555286},"interests":["cultura","luoghiDiCulto"],"aliases":["cattedrale","campanile","orologio astronomico","piazza duomo"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cima_del_Campanile_del_Duomo_di_Messina.jpg/500px-Cima_del_Campanile_del_Duomo_di_Messina.jpg","imageCredit":"Foto: DM, pubblico dominio – Wikimedia Commons","category":"chiesa"},{"id":"cairoli","name":"Piazza Cairoli","municipality":"Messina","address":"Piazza Cairoli","overview":"La piazza alberata nel cuore dello shopping e degli incontri cittadini.","position":{"lat":38.185837,"lng":15.556077},"interests":["movida","gastronomia"],"aliases":["centro","shopping"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Fontana_Piazza_Cairoli.jpg/500px-Fontana_Piazza_Cairoli.jpg","imageCredit":"Foto: Pubblico dominio – Wikimedia Commons","category":"piazza"},{"id":"orione","name":"Fontana di Orione","municipality":"Messina","address":"Piazza Duomo","overview":"Fontana cinquecentesca di Giovanni Angelo Montorsoli dedicata al mitico fondatore della città.","position":{"lat":38.192292,"lng":15.554313},"interests":["cultura"],"aliases":["montorsoli"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Fontana_di_Orione_%28Messina%29_08_12_2023_04.jpg/960px-Fontana_di_Orione_%28Messina%29_08_12_2023_04.jpg","imageCredit":"Foto: Effems, CC0 – Wikimedia Commons","category":"monumento"},{"id":"nettuno","name":"Fontana del Nettuno","municipality":"Messina","address":"Via Garibaldi","overview":"Fontana monumentale del Montorsoli dedicata al dio del mare.","position":{"lat":38.199365,"lng":15.557761},"interests":["cultura","mare"],"aliases":["montorsoli"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Fontana_del_Nettuno_%28Messina%29_08.jpg/960px-Fontana_del_Nettuno_%28Messina%29_08.jpg","imageCredit":"Foto: Xxlstier, CC BY 4.0 – Wikimedia Commons","category":"monumento"},{"id":"catalani","name":"Chiesa dei Catalani","municipality":"Messina","address":"Via Cardines","overview":"Chiesa della Santissima Annunziata, esempio di architettura di epoca normanna.","position":{"lat":38.19125,"lng":15.556249},"interests":["cultura","luoghiDiCulto"],"aliases":["annunziata dei catalani"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Chiesa_dei_Catalani_Messina_31-5-22.jpg/960px-Chiesa_dei_Catalani_Messina_31-5-22.jpg","imageCredit":"Foto: Jeanne Griffin, CC BY-SA 4.0 – Wikimedia Commons","category":"chiesa"},{"id":"cristo-re","name":"Sacrario di Cristo Re","municipality":"Messina","address":"Viale Principe Umberto","overview":"Sacrario dei caduti con grande cupola, affacciato sul porto e sullo Stretto.","position":{"lat":38.19636,"lng":15.55176},"interests":["luoghiDiCulto","cultura"],"aliases":["panorama","belvedere"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Sacrario_di_Cristo_Re_%28Messina%29_06_11_2023_01.jpg/960px-Sacrario_di_Cristo_Re_%28Messina%29_06_11_2023_01.jpg","imageCredit":"Foto: Effems, CC0 – Wikimedia Commons","category":"chiesa"},{"id":"montalto","name":"Santuario di Montalto","municipality":"Messina","address":"Via della Zecca","overview":"Santuario su un colle panoramico sopra il centro storico.","position":{"lat":38.19355,"lng":15.550866},"interests":["luoghiDiCulto"],"aliases":["madonna di montalto"],"category":"chiesa"},{"id":"mume","name":"Museo Regionale (MuMe)","municipality":"Messina","address":"Viale della Libertà 465","overview":"Museo regionale che conserva opere di Antonello da Messina e Caravaggio.","position":{"lat":38.217,"lng":15.564303},"interests":["cultura"],"aliases":["mume","caravaggio","antonello"],"category":"museo"},{"id":"teatro-vittorio","name":"Teatro Vittorio Emanuele","municipality":"Messina","address":"Via Garibaldi","overview":"Il principale teatro della città, sede di stagioni di prosa e musica.","position":{"lat":38.195683,"lng":15.556246},"interests":["cultura","musica"],"aliases":["teatro"],"category":"monumento"},{"id":"galleria","name":"Galleria Vittorio Emanuele III","municipality":"Messina","address":"Piazza Antonello","overview":"Galleria coperta del Novecento, ritrovo serale.","position":{"lat":38.194097,"lng":15.55395},"interests":["movida","cultura"],"aliases":["piazza antonello"],"category":"monumento"},{"id":"orto-botanico","name":"Orto Botanico Pietro Castelli","municipality":"Messina","address":"Piazza XX Settembre","overview":"Il giardino botanico universitario, un\u0027oasi verde in città.","position":{"lat":38.19243,"lng":15.546444},"interests":["natura","cultura"],"aliases":["giardino","università"],"category":"natura"},{"id":"forte-salvatore","name":"Forte San Salvatore","municipality":"Messina","address":"Via San Raineri","overview":"Fortificazione all\u0027ingresso del porto, con la stele della Madonna della Lettera.","position":{"lat":38.19696,"lng":15.563638},"interests":["cultura","mare"],"aliases":["madonnina","stele"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Stretto_di_Messina_06_11_2023_08.jpg/960px-Stretto_di_Messina_06_11_2023_08.jpg","imageCredit":"Foto: Effems, CC0 – Wikimedia Commons","category":"monumento"},{"id":"ganzirri","name":"Lago di Ganzirri","municipality":"Messina","address":"Ganzirri","overview":"Lago salmastro noto per la molluschicoltura e i locali sulle sue rive.","position":{"lat":38.260772,"lng":15.616193},"interests":["natura","gastronomia","mare"],"aliases":["pantano grande","cozze"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Ganzirri_%28Messina%29_11.jpg/960px-Ganzirri_%28Messina%29_11.jpg","imageCredit":"Foto: Xxlstier, CC BY 4.0 – Wikimedia Commons","category":"natura"},{"id":"torre-faro","name":"Torre Faro","municipality":"Messina","address":"Torre Faro","overview":"Borgo marinaro a Capo Peloro, estremità nord-orientale della Sicilia.","position":{"lat":38.266066,"lng":15.645948},"interests":["mare","natura"],"aliases":["capo peloro","pilone"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Messina_-_Pilone_di_Torre_Faro_-_202208301312_2.jpg/960px-Messina_-_Pilone_di_Torre_Faro_-_202208301312_2.jpg","imageCredit":"Foto: Cesare Barillà, CC BY-SA 4.0 – Wikimedia Commons","category":"spiaggia"},{"id":"stazione","name":"Stazione Messina Centrale","municipality":"Messina","address":"Piazza della Repubblica","overview":"La stazione ferroviaria principale della città.","position":{"lat":38.184887,"lng":15.56136},"interests":[],"aliases":["treni"],"category":"altro"},{"id":"taormina-teatro","name":"Teatro Antico","municipality":"Taormina","address":"Via Teatro Greco","overview":"Teatro antico affacciato sul mare e sull\u0027Etna, ancora usato per gli spettacoli.","position":{"lat":37.852371,"lng":15.292271},"interests":["cultura","musica"],"aliases":["teatro greco"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Teatro_antico_di_Taormina_23-01-2023.jpg/960px-Teatro_antico_di_Taormina_23-01-2023.jpg","imageCredit":"Foto: Jeanne Griffin, CC BY-SA 4.0 – Wikimedia Commons","category":"monumento"},{"id":"isola-bella","name":"Isola Bella","municipality":"Taormina","address":"Mazzarò","overview":"Isolotto e riserva naturale unito alla costa da una striscia di spiaggia.","position":{"lat":37.850251,"lng":15.300716},"interests":["mare","natura"],"aliases":["spiaggia"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Isola_Bella_Island_Taormina_Sicily_09.jpg/960px-Isola_Bella_Island_Taormina_Sicily_09.jpg","imageCredit":"Foto: Scott Wylie, CC BY 4.0 – Wikimedia Commons","category":"spiaggia"},{"id":"milazzo-castello","name":"Castello di Milazzo","municipality":"Milazzo","address":"Via Francesco Calascione","overview":"Vasta cittadella fortificata che domina la città e il golfo.","position":{"lat":38.232047,"lng":15.242393},"interests":["cultura"],"aliases":["cittadella"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Castello_di_Milazzo_22_10_2020_07.jpg/960px-Castello_di_Milazzo_22_10_2020_07.jpg","imageCredit":"Foto: Effems, CC BY-SA 4.0 – Wikimedia Commons","category":"castello"},{"id":"tindari","name":"Santuario di Tindari","municipality":"Patti","address":"Tindari","overview":"Santuario della Madonna Nera sul promontorio sopra i laghetti di Marinello.","position":{"lat":38.141383,"lng":15.046425},"interests":["luoghiDiCulto","natura"],"aliases":["madonna nera","marinello"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Santuario_Maria_Santissima_del_Tindari_06.jpg/960px-Santuario_Maria_Santissima_del_Tindari_06.jpg","imageCredit":"Foto: Vinceferraro, CC BY-SA 4.0 – Wikimedia Commons","category":"chiesa"},{"id":"lipari","name":"Lipari","municipality":"Lipari","address":"Isole Eolie","overview":"La maggiore delle isole Eolie, patrimonio UNESCO.","position":{"lat":38.469272,"lng":14.95645},"interests":["mare","natura"],"aliases":["eolie"],"category":"isola"},{"id":"savoca","name":"Borgo di Savoca","municipality":"Savoca","address":"Savoca","overview":"Borgo collinare medievale, set di alcune scene del film Il Padrino.","position":{"lat":37.955859,"lng":15.339322},"interests":["cultura"],"aliases":["il padrino"],"imageRef":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Panorama_del_Borgo_di_Savoca.JPG/960px-Panorama_del_Borgo_di_Savoca.JPG","imageCredit":"Foto: Eugenio Nicola Scarcella, pubblico dominio – Wikimedia Commons","category":"borgo"},{"id":"castelmola","name":"Borgo di Castelmola","municipality":"Castelmola","address":"Castelmola","overview":"Borgo panoramico sopra Taormina.","position":{"lat":37.858348,"lng":15.277316},"interests":["cultura","gastronomia"],"aliases":["vino alla mandorla"],"category":"borgo"},{"id":"giardini-naxos","name":"Lungomare di Giardini Naxos","municipality":"Giardini Naxos","overview":"Lungomare dell\u0027antica Naxos, prima colonia greca di Sicilia, con spiagge e locali.","position":{"lat":37.830851,"lng":15.269174},"address":"","category":"spiaggia","interests":["mare","movida","storia"],"aliases":["Giardini Naxos"]},{"id":"capo-milazzo","name":"Capo Milazzo","municipality":"Milazzo","overview":"Promontorio con sentieri a picco sul mare e vista sulle Eolie.","position":{"lat":38.270219,"lng":15.224544},"address":"","category":"natura","interests":["natura","mare","trekking"],"aliases":["Milazzo"]},{"id":"piscina-venere","name":"Piscina di Venere","municipality":"Milazzo","overview":"Piscina naturale di acqua cristallina tra gli scogli di Capo Milazzo.","position":{"lat":38.269029,"lng":15.224939},"address":"","category":"spiaggia","interests":["mare","natura"],"aliases":["Milazzo"]},{"id":"laghetti-marinello","name":"Laghetti di Marinello","municipality":"Patti","overview":"Riserva naturale di lagune e spiagge ai piedi del promontorio di Tindari.","position":{"lat":38.142239,"lng":15.047416},"address":"","category":"natura","interests":["natura","mare","birdwatching"],"aliases":["Patti"]},{"id":"tindari-teatro","name":"Teatro greco di Tindari","municipality":"Patti","overview":"Teatro dell\u0027antica Tyndaris affacciato sul golfo di Patti, nell\u0027area archeologica.","position":{"lat":38.143720,"lng":15.042298},"address":"","category":"monumento","interests":["cultura","archeologia","storia"],"aliases":["Patti"]},{"id":"patti-duomo","name":"Cattedrale di San Bartolomeo","municipality":"Patti","overview":"La cattedrale di Patti, sul colle che domina la città.","position":{"lat":38.138126,"lng":14.964058},"address":"","category":"chiesa","interests":["luoghiDiCulto","cultura"],"aliases":["Patti"]},{"id":"gole-alcantara","name":"Gole dell\u0027Alcantara","municipality":"Motta Camastra","overview":"Canyon di basalto scavato dal fiume Alcantara, con acqua gelida tutto l\u0027anno.","position":{"lat":37.879603,"lng":15.174145},"address":"","category":"natura","interests":["natura","trekking"],"aliases":["Motta Camastra"]},{"id":"castello-forza","name":"Castello di Forza d\u0027Agrò","municipality":"Forza d\u0027Agrò","overview":"Fortezza medievale sopra un borgo arroccato con vista sulla costa ionica.","position":{"lat":37.916784,"lng":15.331520},"address":"","category":"castello","interests":["cultura","storia"],"aliases":["Forza d\u0027Agrò"]},{"id":"montalbano","name":"Castello di Montalbano Elicona","municipality":"Montalbano Elicona","overview":"Castello federiciano nel borgo, vicino all\u0027altopiano dell\u0027Argimusco.","position":{"lat":38.024047,"lng":15.010598},"address":"","category":"castello","interests":["cultura","storia","montagna"],"aliases":["Montalbano Elicona"]},{"id":"novara-sicilia","name":"Borgo di Novara di Sicilia","municipality":"Novara di Sicilia","overview":"Borgo medievale in pietra arenaria ai piedi della Rocca Salvatesta.","position":{"lat":38.016185,"lng":15.131956},"address":"","category":"borgo","interests":["cultura","montagna","tradizioni"],"aliases":["Novara di Sicilia"]},{"id":"castroreale","name":"Borgo di Castroreale","municipality":"Castroreale","overview":"Borgo collinare ricco di chiese e palazzi storici.","position":{"lat":38.099272,"lng":15.210686},"address":"","category":"borgo","interests":["cultura","storia"],"aliases":["Castroreale"]},{"id":"capo-orlando","name":"Lungomare di Capo d\u0027Orlando","municipality":"Capo d\u0027Orlando","overview":"Lungomare della cittadina tirrenica, tra spiagge e passeggiate.","position":{"lat":38.150715,"lng":14.732477},"address":"","category":"spiaggia","interests":["mare","movida"],"aliases":["Capo d\u0027Orlando"]},{"id":"santagata","name":"Castello Gallego","municipality":"Sant\u0027Agata di Militello","overview":"Castello sul mare della cittadina, porta dei Nebrodi.","position":{"lat":38.070161,"lng":14.633250},"address":"","category":"castello","interests":["cultura","mare"],"aliases":["Sant\u0027Agata di Militello"]},{"id":"santo-stefano","name":"Borgo di Santo Stefano di Camastra","municipality":"Santo Stefano di Camastra","overview":"Il paese della ceramica artistica, con botteghe lungo le strade.","position":{"lat":38.015444,"lng":14.349027},"address":"","category":"borgo","interests":["artigianato","ceramica","cultura"],"aliases":["Santo Stefano di Camastra"]},{"id":"mistretta","name":"Borgo di Mistretta","municipality":"Mistretta","overview":"Borgo dei Nebrodi con palazzi in pietra e chiese monumentali.","position":{"lat":37.929885,"lng":14.362873},"address":"","category":"borgo","interests":["cultura","montagna"],"aliases":["Mistretta"]},{"id":"san-marco","name":"Borgo di San Marco d\u0027Alunzio","municipality":"San Marco d\u0027Alunzio","overview":"Borgo arroccato con il tempio di Ercole trasformato in chiesa.","position":{"lat":38.073514,"lng":14.699354},"address":"","category":"borgo","interests":["cultura","storia"],"aliases":["San Marco d\u0027Alunzio"]},{"id":"tortorici","name":"Borgo di Tortorici","municipality":"Tortorici","overview":"Centro dei Nebrodi noto per la lavorazione del bronzo e le nocciole.","position":{"lat":38.030103,"lng":14.824190},"address":"","category":"borgo","interests":["montagna","artigianato","gastronomia"],"aliases":["Tortorici"]},{"id":"barcellona","name":"Barcellona Pozzo di Gotto","municipality":"Barcellona Pozzo di Gotto","overview":"Città della costa tirrenica, base per il Longano e i borghi vicini.","position":{"lat":38.148306,"lng":15.217552},"address":"","category":"borgo","interests":["cultura"],"aliases":["Barcellona Pozzo di Gotto"]},{"id":"vulcano","name":"Isola di Vulcano","municipality":"Lipari","overview":"Isola eolia con fanghi termali e il cratere della Fossa.","position":{"lat":38.413672,"lng":14.953142},"address":"","category":"isola","interests":["mare","natura","montagna"],"aliases":["Lipari"]},{"id":"stromboli","name":"Isola di Stromboli","municipality":"Lipari","overview":"Isola eolia con il vulcano attivo e la Sciara del Fuoco.","position":{"lat":38.791796,"lng":15.211175},"address":"","category":"isola","interests":["mare","natura","montagna"],"aliases":["Lipari"]},{"id":"salina","name":"Isola di Salina","municipality":"Santa Marina Salina","overview":"L\u0027isola verde delle Eolie, con vigneti di malvasia e capperi.","position":{"lat":38.556269,"lng":14.858632},"address":"","category":"isola","interests":["mare","natura","vino"],"aliases":["Santa Marina Salina"]},{"id":"panarea","name":"Isola di Panarea","municipality":"Lipari","overview":"La più piccola delle Eolie abitate, tra calette e scogli.","position":{"lat":38.636013,"lng":15.067248},"address":"","category":"isola","interests":["mare","movida"],"aliases":["Lipari"]},{"id":"filicudi","name":"Isola di Filicudi","municipality":"Lipari","overview":"Isola eolia appartata, con il villaggio preistorico di Capo Graziano.","position":{"lat":38.560542,"lng":14.581789},"address":"","category":"isola","interests":["mare","natura","archeologia"],"aliases":["Lipari"]},{"id":"alicudi","name":"Isola di Alicudi","municipality":"Lipari","overview":"L\u0027isola eolia più selvaggia, senza strade e con mulattiere.","position":{"lat":38.533902,"lng":14.359875},"address":"","category":"isola","interests":["mare","natura","trekking"],"aliases":["Lipari"]},{"id":"lipari-castello","name":"Castello di Lipari","municipality":"Lipari","overview":"Acropoli fortificata con il Museo archeologico eoliano.","position":{"lat":38.466922,"lng":14.957153},"address":"","category":"castello","interests":["cultura","archeologia","musei"],"aliases":["Lipari"]},{"id":"letojanni","name":"Spiaggia di Letojanni","municipality":"Letojanni","overview":"Borgo marinaro tra Taormina e Capo Sant\u0027Alessio.","position":{"lat":37.880261,"lng":15.306443},"address":"","category":"spiaggia","interests":["mare"],"aliases":["Letojanni"]},{"id":"scaletta","name":"Castello di Scaletta Zanclea","municipality":"Scaletta Zanclea","overview":"Torre-castello medievale sulla costa ionica.","position":{"lat":38.052876,"lng":15.465221},"address":"","category":"castello","interests":["cultura","storia"],"aliases":["Scaletta Zanclea"]},{"id":"rometta","name":"Borgo di Rometta","municipality":"Rometta","overview":"Borgo collinare sui Peloritani con vista sullo Stretto e le Eolie.","position":{"lat":38.171065,"lng":15.414300},"address":"","category":"borgo","interests":["cultura","montagna"],"aliases":["Rometta"]},{"id":"francavilla","name":"Castello di Francavilla di Sicilia","municipality":"Francavilla di Sicilia","overview":"Ruderi del castello sulla valle dell\u0027Alcantara.","position":{"lat":37.896623,"lng":15.140384},"address":"","category":"castello","interests":["storia","natura"],"aliases":["Francavilla di Sicilia"]},{"id":"floresta","name":"Borgo di Floresta","municipality":"Floresta","overview":"Il comune più alto della Sicilia, nel cuore dei Nebrodi.","position":{"lat":37.987633,"lng":14.909680},"address":"","category":"borgo","interests":["montagna","natura","gastronomia"],"aliases":["Floresta"]},{"id":"capo-calava","name":"Capo Calavà","municipality":"Gioiosa Marea","overview":"Promontorio sul Tirreno con vista sulle Eolie.","position":{"lat":38.192732,"lng":14.915700},"address":"","category":"natura","interests":["natura","mare"],"aliases":["Gioiosa Marea"]},{"id":"oliveri","name":"Spiaggia di Oliveri","municipality":"Oliveri","overview":"Spiaggia sotto il promontorio di Tindari.","position":{"lat":38.123481,"lng":15.060849},"address":"","category":"spiaggia","interests":["mare"],"aliases":["Oliveri"]}]}
+{
+ "source": "Coordinate © OpenStreetMap contributors (ODbL)",
+ "places": [
+  {
+   "id": "duomo",
+   "name": "Duomo di Messina",
+   "municipality": "Messina",
+   "address": "Piazza Duomo",
+   "overview": "La cattedrale della città, con il campanile che ospita il celebre orologio meccanico e astronomico.",
+   "position": {
+    "lat": 38.192231,
+    "lng": 15.555286
+   },
+   "interests": [
+    "cultura",
+    "luoghiDiCulto"
+   ],
+   "aliases": [
+    "cattedrale",
+    "campanile",
+    "orologio astronomico",
+    "piazza duomo"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cima_del_Campanile_del_Duomo_di_Messina.jpg/500px-Cima_del_Campanile_del_Duomo_di_Messina.jpg",
+   "imageCredit": "Foto: DM, pubblico dominio – Wikimedia Commons",
+   "category": "chiesa",
+   "audioGuide": {
+    "history": "Il Duomo di Messina nasce in epoca normanna, nel dodicesimo secolo, ed è il cuore religioso della città. Ha attraversato terremoti, incendi e guerre: fu gravemente danneggiato nel 1783, crollò quasi del tutto nel terremoto del 1908 e bruciò durante i bombardamenti del 1943. Ogni volta i messinesi lo hanno ricostruito, recuperando forme e materiali originali.",
+    "details": "Alza lo sguardo sul campanile: ospita uno dei più grandi orologi astronomici e meccanici del mondo, costruito nel 1933 dalla ditta Ungerer di Strasburgo. Sulla facciata osserva i tre portali gotici, con quello centrale ricco di sculture. All'interno, le navate scandite da colonne e il grande mosaico dell'abside raccontano la ricostruzione del Novecento.",
+    "legends": "A mezzogiorno l'orologio prende vita: il leone ruggisce, il gallo canta e si muovono le statue. Tra queste ci sono Dina e Clarenza, due eroine che secondo la tradizione nel 1282, durante la guerra del Vespro, diedero l'allarme suonando le campane e respingendo di notte un attacco nemico alle mura.",
+    "tips": "Arriva in piazza qualche minuto prima delle dodici per trovare un buon posto davanti al campanile. Dopo lo spettacolo, la Fontana di Orione è a pochi passi; per una pausa all'uso messinese, ordina una granita di mandorla o di caffè con la brioche."
+   },
+   "localPick": {
+    "score": 9,
+    "tip": "A mezzogiorno in punto davanti al campanile: anche dopo anni, lo spettacolo dell'orologio emoziona."
+   }
+  },
+  {
+   "id": "cairoli",
+   "name": "Piazza Cairoli",
+   "municipality": "Messina",
+   "address": "Piazza Cairoli",
+   "overview": "La piazza alberata nel cuore dello shopping e degli incontri cittadini.",
+   "position": {
+    "lat": 38.185837,
+    "lng": 15.556077
+   },
+   "interests": [
+    "movida",
+    "gastronomia"
+   ],
+   "aliases": [
+    "centro",
+    "shopping"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Fontana_Piazza_Cairoli.jpg/500px-Fontana_Piazza_Cairoli.jpg",
+   "imageCredit": "Foto: Pubblico dominio – Wikimedia Commons",
+   "category": "piazza",
+   "audioGuide": {
+    "history": "Piazza Cairoli è il centro della vita cittadina. Prende il nome dai fratelli Cairoli, patrioti del Risorgimento, e fu ridisegnata dopo il terremoto del 1908.",
+    "details": "Osserva i grandi alberi, la fontana e i palazzi del viale San Martino, la via dello shopping che parte da qui.",
+    "legends": "Per i messinesi dire ci vediamo a Cairoli significa darsi appuntamento in centro: è il punto d'incontro di intere generazioni.",
+    "tips": "Fermati in uno dei bar storici per una granita con la brioche o, a pranzo, prova la focaccia messinese con scarola, tuma e acciughe."
+   },
+   "localPick": {
+    "score": 8,
+    "tip": "Granita di mandorla con brioche e poi una passeggiata sul viale San Martino."
+   }
+  },
+  {
+   "id": "orione",
+   "name": "Fontana di Orione",
+   "municipality": "Messina",
+   "address": "Piazza Duomo",
+   "overview": "Fontana cinquecentesca di Giovanni Angelo Montorsoli dedicata al mitico fondatore della città.",
+   "position": {
+    "lat": 38.192292,
+    "lng": 15.554313
+   },
+   "interests": [
+    "cultura"
+   ],
+   "aliases": [
+    "montorsoli"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Fontana_di_Orione_%28Messina%29_08_12_2023_04.jpg/960px-Fontana_di_Orione_%28Messina%29_08_12_2023_04.jpg",
+   "imageCredit": "Foto: Effems, CC0 – Wikimedia Commons",
+   "category": "monumento",
+   "audioGuide": {
+    "history": "La Fontana di Orione fu realizzata tra il 1547 e il 1553 dallo scultore fiorentino Giovanni Angelo Montorsoli, allievo di Michelangelo. Celebra l'arrivo in città del primo acquedotto, che portava l'acqua del torrente Camaro. È considerata tra le più belle fontane del Cinquecento.",
+    "details": "Al vertice c'è Orione, il gigante che secondo il mito fondò Messina, con il cane Sirio. Sul bordo della vasca più grande osserva le quattro statue sdraiate: rappresentano i fiumi Nilo, Tevere, Ebro e Camaro. Gira intorno alla fontana per scoprire mostri marini, putti e iscrizioni latine.",
+    "legends": "Il mito vuole che Orione, figlio di Nettuno, abbia costruito il porto naturale di Messina, la falce di terra che chiude la rada. Per questo la città lo considera il suo fondatore leggendario.",
+    "tips": "Visitala di sera, quando l'illuminazione mette in risalto i marmi bianchi, oppure abbinala allo spettacolo dell'orologio del Duomo, proprio lì accanto."
+   },
+   "localPick": {
+    "score": 7,
+    "tip": "Di sera, con le luci accese, la fontana è ancora più bella."
+   }
+  },
+  {
+   "id": "nettuno",
+   "name": "Fontana del Nettuno",
+   "municipality": "Messina",
+   "address": "Via Garibaldi",
+   "overview": "Fontana monumentale del Montorsoli dedicata al dio del mare.",
+   "position": {
+    "lat": 38.199365,
+    "lng": 15.557761
+   },
+   "interests": [
+    "cultura",
+    "mare"
+   ],
+   "aliases": [
+    "montorsoli"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Fontana_del_Nettuno_%28Messina%29_08.jpg/960px-Fontana_del_Nettuno_%28Messina%29_08.jpg",
+   "imageCredit": "Foto: Xxlstier, CC BY 4.0 – Wikimedia Commons",
+   "category": "monumento",
+   "audioGuide": {
+    "history": "Anche la Fontana del Nettuno è opera del Montorsoli, completata nel 1557. In origine era affacciata direttamente sul mare, perché il dio doveva proteggere la città e il suo porto.",
+    "details": "Nettuno, in piedi, tende il braccio per placare le acque. Ai suoi piedi, incatenati, ci sono Scilla e Cariddi, i due mostri che secondo il mito rendevano pericoloso lo Stretto. Alcune statue che vedi sono copie: gli originali più preziosi si conservano al Museo regionale.",
+    "legends": "Scilla, sulla sponda calabrese, era un mostro con sei teste; Cariddi, su quella siciliana, inghiottiva il mare tre volte al giorno. Gli antichi raccontavano così le correnti e i vortici dello Stretto, che i marinai conoscono ancora oggi.",
+    "tips": "Fermati sul lato mare della via Garibaldi per una foto con la statua contro il cielo. Proseguendo verso nord trovi la passeggiata a mare, perfetta al tramonto."
+   }
+  },
+  {
+   "id": "catalani",
+   "name": "Chiesa dei Catalani",
+   "municipality": "Messina",
+   "address": "Via Cardines",
+   "overview": "Chiesa della Santissima Annunziata, esempio di architettura di epoca normanna.",
+   "position": {
+    "lat": 38.19125,
+    "lng": 15.556249
+   },
+   "interests": [
+    "cultura",
+    "luoghiDiCulto"
+   ],
+   "aliases": [
+    "annunziata dei catalani"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Chiesa_dei_Catalani_Messina_31-5-22.jpg/960px-Chiesa_dei_Catalani_Messina_31-5-22.jpg",
+   "imageCredit": "Foto: Jeanne Griffin, CC BY-SA 4.0 – Wikimedia Commons",
+   "category": "chiesa",
+   "audioGuide": {
+    "history": "La Chiesa della Santissima Annunziata dei Catalani risale al dodicesimo secolo, in età normanna. Il nome viene dai mercanti catalani che dal Cinquecento ne ebbero la cura. È tra i pochi edifici medievali sopravvissuti al terremoto del 1908.",
+    "details": "Nota che la chiesa si trova più in basso rispetto alla strada: dopo i terremoti la città è stata ricostruita a un livello più alto. Osserva le arcate cieche, le pietre di colori diversi e la cupoletta: un intreccio di stile bizantino, arabo e normanno.",
+    "legends": "Si racconta che la chiesa sia stata costruita sui resti di un antico tempio dedicato a Nettuno. Che sia vero o no, la sua sopravvivenza al 1908 ha fatto nascere tra i messinesi l'idea di un luogo protetto.",
+    "tips": "La chiesa apre in orari limitati, soprattutto per le funzioni: controlla prima. Il Duomo è a due minuti a piedi, così puoi visitarli insieme."
+   }
+  },
+  {
+   "id": "cristo-re",
+   "name": "Sacrario di Cristo Re",
+   "municipality": "Messina",
+   "address": "Viale Principe Umberto",
+   "overview": "Sacrario dei caduti con grande cupola, affacciato sul porto e sullo Stretto.",
+   "position": {
+    "lat": 38.19636,
+    "lng": 15.55176
+   },
+   "interests": [
+    "luoghiDiCulto",
+    "cultura"
+   ],
+   "aliases": [
+    "panorama",
+    "belvedere"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Sacrario_di_Cristo_Re_%28Messina%29_06_11_2023_01.jpg/960px-Sacrario_di_Cristo_Re_%28Messina%29_06_11_2023_01.jpg",
+   "imageCredit": "Foto: Effems, CC0 – Wikimedia Commons",
+   "category": "chiesa",
+   "audioGuide": {
+    "history": "Il Sacrario di Cristo Re fu inaugurato nel 1939 e custodisce le spoglie di caduti delle due guerre mondiali. Sorge dove si trovava la Rocca Guelfonia, l'antico castello che dominava la città.",
+    "details": "Osserva la pianta ottagonale e la grande cupola, sormontata dalla statua di Cristo Re. Nella torre si trova una delle campane più grandi d'Italia. Dalla terrazza la vista abbraccia il porto, la falce e la costa calabrese.",
+    "legends": "Si dice che la grande campana sia stata fusa con il bronzo di cannoni nemici, a ricordo dei caduti. Ogni sera, al tramonto, i suoi rintocchi si sentono in gran parte del centro.",
+    "tips": "Sali verso il tramonto: la luce sullo Stretto è spettacolare. Prosegui a piedi lungo il viale Principe Umberto per altri belvedere sulla città."
+   },
+   "localPick": {
+    "score": 9,
+    "tip": "Il miglior affaccio sullo Stretto: vieni al tramonto e ascolta la campana."
+   }
+  },
+  {
+   "id": "montalto",
+   "name": "Santuario di Montalto",
+   "municipality": "Messina",
+   "address": "Via della Zecca",
+   "overview": "Santuario su un colle panoramico sopra il centro storico.",
+   "position": {
+    "lat": 38.19355,
+    "lng": 15.550866
+   },
+   "interests": [
+    "luoghiDiCulto"
+   ],
+   "aliases": [
+    "madonna di montalto"
+   ],
+   "category": "chiesa",
+   "audioGuide": {
+    "history": "Il Santuario della Madonna di Montalto sorge su un colle sopra il centro storico. Le sue origini sono legate al 1282, l'anno della guerra del Vespro, quando i messinesi difesero la città dall'assedio.",
+    "details": "Osserva la facciata e il piazzale panoramico: da qui Messina sembra un presepe disteso tra colline e mare. Dentro, la statua della Madonna è oggetto di grande devozione.",
+    "legends": "La leggenda racconta di una colomba bianca apparsa sul colle, che avrebbe indicato il perimetro della nuova chiesa. Per questo la Madonna di Montalto è chiamata anche Madonna della Dama bianca.",
+    "tips": "Arrivaci con il bus o in auto e fermati sul piazzale per una foto della città dall'alto. È uno dei punti di vista più belli per fotografare il Duomo e la Fontana di Orione."
+   },
+   "localPick": {
+    "score": 8,
+    "tip": "Da qui fai la foto più bella della città, con il Duomo e la falce del porto."
+   }
+  },
+  {
+   "id": "mume",
+   "name": "Museo Regionale (MuMe)",
+   "municipality": "Messina",
+   "address": "Viale della Libertà 465",
+   "overview": "Museo regionale che conserva opere di Antonello da Messina e Caravaggio.",
+   "position": {
+    "lat": 38.217,
+    "lng": 15.564303
+   },
+   "interests": [
+    "cultura"
+   ],
+   "aliases": [
+    "mume",
+    "caravaggio",
+    "antonello"
+   ],
+   "category": "museo",
+   "audioGuide": {
+    "history": "Il Museo Interdisciplinare Regionale di Messina raccoglie l'arte della città dal Medioevo al Settecento, comprese molte opere salvate dalle macerie del terremoto del 1908.",
+    "details": "Non perdere il Polittico di San Gregorio di Antonello da Messina, del 1473, e le due grandi tele di Caravaggio: l'Adorazione dei pastori e la Resurrezione di Lazzaro, dipinte in città nel 1609. Cerca anche le statue originali della Fontana del Nettuno.",
+    "legends": "Caravaggio arrivò a Messina in fuga, dopo essere evaso da Malta. In pochi mesi dipinse capolavori di grande intensità, usando persone del popolo come modelli.",
+    "tips": "Calcola almeno due ore. Il museo è sulla via della Libertà, lungo il mare: dopo la visita prosegui verso Ganzirri per un pranzo a base di pesce."
+   },
+   "localPick": {
+    "score": 8,
+    "tip": "Due Caravaggio e un Antonello a pochi minuti dal centro: un orgoglio della città."
+   }
+  },
+  {
+   "id": "teatro-vittorio",
+   "name": "Teatro Vittorio Emanuele",
+   "municipality": "Messina",
+   "address": "Via Garibaldi",
+   "overview": "Il principale teatro della città, sede di stagioni di prosa e musica.",
+   "position": {
+    "lat": 38.195683,
+    "lng": 15.556246
+   },
+   "interests": [
+    "cultura",
+    "musica"
+   ],
+   "aliases": [
+    "teatro"
+   ],
+   "category": "monumento",
+   "audioGuide": {
+    "history": "Il Teatro Vittorio Emanuele fu inaugurato nel 1852. Il terremoto del 1908 lo danneggiò gravemente e riaprì solo nel 1980. Oggi ospita la stagione di prosa, musica e danza della città.",
+    "details": "Osserva la facciata neoclassica sulla via Garibaldi. All'interno, alza gli occhi sul soffitto della sala: lo dipinse Renato Guttuso con il mito di Colapesce.",
+    "legends": "Colapesce era un ragazzo che nuotava come un pesce. Il re gli chiese di scendere sotto Messina e lui scoprì che la Sicilia poggia su tre colonne, una delle quali era incrinata. Decise di restare sott'acqua per sorreggerla, e secondo la leggenda è ancora lì.",
+    "tips": "Guarda il cartellone sul sito del teatro: assistere a uno spettacolo è il modo migliore per vedere la sala dipinta. Poi fai due passi sulla vicina passeggiata a mare."
+   }
+  },
+  {
+   "id": "galleria",
+   "name": "Galleria Vittorio Emanuele III",
+   "municipality": "Messina",
+   "address": "Piazza Antonello",
+   "overview": "Galleria coperta del Novecento, ritrovo serale.",
+   "position": {
+    "lat": 38.194097,
+    "lng": 15.55395
+   },
+   "interests": [
+    "movida",
+    "cultura"
+   ],
+   "aliases": [
+    "piazza antonello"
+   ],
+   "category": "monumento",
+   "audioGuide": {
+    "history": "La Galleria Vittorio Emanuele III fu costruita alla fine degli anni Venti, durante la ricostruzione dopo il terremoto. Collega il centro con la zona del Palazzo del Governo.",
+    "details": "Osserva la copertura in ferro e vetro, le decorazioni e il pavimento a mosaico. È un esempio di stile eclettico, che mescola elementi liberty e classici.",
+    "legends": "Per i messinesi è il salotto della città: un luogo di incontri, aperitivi e serate, soprattutto d'estate quando la galleria si riempie di musica.",
+    "tips": "Passaci dopo cena, quando i locali sono aperti e la galleria è illuminata."
+   }
+  },
+  {
+   "id": "orto-botanico",
+   "name": "Orto Botanico Pietro Castelli",
+   "municipality": "Messina",
+   "address": "Piazza XX Settembre",
+   "overview": "Il giardino botanico universitario, un'oasi verde in città.",
+   "position": {
+    "lat": 38.19243,
+    "lng": 15.546444
+   },
+   "interests": [
+    "natura",
+    "cultura"
+   ],
+   "aliases": [
+    "giardino",
+    "università"
+   ],
+   "category": "natura",
+   "audioGuide": {
+    "history": "L'Orto Botanico Pietro Castelli fu fondato nel 1638 dal medico e botanico romano di cui porta il nome. È uno dei più antichi d'Italia ed è gestito dall'Università di Messina.",
+    "details": "Cerca le grandi piante grasse, le palme e gli alberi esotici. Le serre e le aiuole tematiche raccontano come la botanica servisse un tempo alla medicina.",
+    "legends": "Nei secoli l'orto è stato distrutto e ricostruito più volte, come la città stessa: oggi è una piccola oasi verde a due passi dal traffico.",
+    "tips": "Controlla gli orari di apertura, che seguono il calendario dell'università. È ideale in primavera, con le fioriture."
+   }
+  },
+  {
+   "id": "forte-salvatore",
+   "name": "Forte San Salvatore",
+   "municipality": "Messina",
+   "address": "Via San Raineri",
+   "overview": "Fortificazione all'ingresso del porto, con la stele della Madonna della Lettera.",
+   "position": {
+    "lat": 38.19696,
+    "lng": 15.563638
+   },
+   "interests": [
+    "cultura",
+    "mare"
+   ],
+   "aliases": [
+    "madonnina",
+    "stele"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Stretto_di_Messina_06_11_2023_08.jpg/960px-Stretto_di_Messina_06_11_2023_08.jpg",
+   "imageCredit": "Foto: Effems, CC0 – Wikimedia Commons",
+   "category": "monumento",
+   "audioGuide": {
+    "history": "Il Forte del Santissimo Salvatore fu costruito dagli spagnoli intorno al 1540, sulla punta della falce che chiude il porto. Doveva difendere la città dagli attacchi dal mare.",
+    "details": "Osserva la stele alta circa sessanta metri sormontata dalla statua della Madonna della Lettera, che benedice chi arriva dal mare. Alla base, l'iscrizione in latino recita: vi benediciamo e benediciamo la vostra città.",
+    "legends": "Secondo la tradizione, nel 42 dopo Cristo i messinesi mandarono un'ambasceria alla Madonna, che rispose con una lettera di benedizione. Il 3 giugno la città festeggia la sua patrona.",
+    "tips": "Il forte è zona militare: si vede meglio dal traghetto o dalla passeggiata a mare. Al tramonto la statua dorata brilla sullo Stretto."
+   }
+  },
+  {
+   "id": "ganzirri",
+   "name": "Lago di Ganzirri",
+   "municipality": "Messina",
+   "address": "Ganzirri",
+   "overview": "Lago salmastro noto per la molluschicoltura e i locali sulle sue rive.",
+   "position": {
+    "lat": 38.260772,
+    "lng": 15.616193
+   },
+   "interests": [
+    "natura",
+    "gastronomia",
+    "mare"
+   ],
+   "aliases": [
+    "pantano grande",
+    "cozze"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Ganzirri_%28Messina%29_11.jpg/960px-Ganzirri_%28Messina%29_11.jpg",
+   "imageCredit": "Foto: Xxlstier, CC BY 4.0 – Wikimedia Commons",
+   "category": "natura",
+   "audioGuide": {
+    "history": "I laghi di Ganzirri e di Faro fanno parte della riserva di Capo Peloro. Sono lagune salmastre, collegate al mare da canali, conosciute da secoli per l'allevamento di cozze e vongole.",
+    "details": "Osserva i pali e le reti dei molluschicoltori, i pescatori e gli uccelli acquatici. Lungo la riva ci sono le case dei pescatori e molti locali.",
+    "legends": "Gli abitanti raccontano che le acque del lago, dolci e salate insieme, danno ai frutti di mare un sapore unico. Ganzirri è da sempre il posto della cena di pesce dei messinesi.",
+    "tips": "Vieni al tramonto e prenota in uno dei ristoranti sulla riva: prova i frutti di mare del lago e gli spaghetti con le cozze."
+   },
+   "localPick": {
+    "score": 10,
+    "tip": "Il venerdì sera si va a mangiare cozze e frutti di mare sul lago: chiedi il pescato del giorno."
+   }
+  },
+  {
+   "id": "torre-faro",
+   "name": "Torre Faro",
+   "municipality": "Messina",
+   "address": "Torre Faro",
+   "overview": "Borgo marinaro a Capo Peloro, estremità nord-orientale della Sicilia.",
+   "position": {
+    "lat": 38.266066,
+    "lng": 15.645948
+   },
+   "interests": [
+    "mare",
+    "natura"
+   ],
+   "aliases": [
+    "capo peloro",
+    "pilone"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Messina_-_Pilone_di_Torre_Faro_-_202208301312_2.jpg/960px-Messina_-_Pilone_di_Torre_Faro_-_202208301312_2.jpg",
+   "imageCredit": "Foto: Cesare Barillà, CC BY-SA 4.0 – Wikimedia Commons",
+   "category": "spiaggia",
+   "audioGuide": {
+    "history": "Torre Faro è il borgo di Capo Peloro, la punta nord-orientale della Sicilia, dove il Tirreno incontra lo Ionio. Qui la Calabria sembra a portata di mano: meno di quattro chilometri.",
+    "details": "Guarda il Pilone, un traliccio alto oltre duecento metri che un tempo portava l'elettricità attraverso lo Stretto. Accanto c'è il faro, e sulla spiaggia le correnti disegnano onde e vortici.",
+    "legends": "Qui la mitologia colloca Cariddi, il mostro che inghiottiva il mare. Nelle giornate calde e calme si può vedere la Fata Morgana, un miraggio che fa sembrare la costa calabrese sospesa nell'aria.",
+    "tips": "Vieni d'estate per un bagno e per guardare i kitesurfer quando soffia il vento. A fine giornata, il tramonto dietro le Eolie è uno spettacolo."
+   },
+   "localPick": {
+    "score": 10,
+    "tip": "Bagno al Pilone, tramonto con le Eolie e un panino con la carne di cavallo prima di tornare."
+   }
+  },
+  {
+   "id": "stazione",
+   "name": "Stazione Messina Centrale",
+   "municipality": "Messina",
+   "address": "Piazza della Repubblica",
+   "overview": "La stazione ferroviaria principale della città.",
+   "position": {
+    "lat": 38.184887,
+    "lng": 15.56136
+   },
+   "interests": [],
+   "aliases": [
+    "treni"
+   ],
+   "category": "altro",
+   "audioGuide": {
+    "history": "La stazione di Messina Centrale fu progettata dall'architetto Angiolo Mazzoni e aperta alla fine degli anni Trenta. È un esempio di architettura razionalista.",
+    "details": "Osserva le linee pulite, i grandi spazi e la vicina Stazione Marittima. Da qui i treni salgono direttamente sulle navi traghetto per attraversare lo Stretto: un caso quasi unico in Europa.",
+    "legends": "Per molti emigrati siciliani questa stazione è stata il luogo dei saluti, del viaggio verso il nord e del ritorno a casa.",
+    "tips": "Dalla stazione partono i bus urbani e le navi per Reggio Calabria e Villa San Giovanni. Usa la sezione Radar per trovare la linea giusta."
+   }
+  },
+  {
+   "id": "taormina-teatro",
+   "name": "Teatro Antico",
+   "municipality": "Taormina",
+   "address": "Via Teatro Greco",
+   "overview": "Teatro antico affacciato sul mare e sull'Etna, ancora usato per gli spettacoli.",
+   "position": {
+    "lat": 37.852371,
+    "lng": 15.292271
+   },
+   "interests": [
+    "cultura",
+    "musica"
+   ],
+   "aliases": [
+    "teatro greco"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Teatro_antico_di_Taormina_23-01-2023.jpg/960px-Teatro_antico_di_Taormina_23-01-2023.jpg",
+   "imageCredit": "Foto: Jeanne Griffin, CC BY-SA 4.0 – Wikimedia Commons",
+   "category": "monumento",
+   "audioGuide": {
+    "history": "Il Teatro Antico di Taormina fu costruito dai Greci, probabilmente nel terzo secolo avanti Cristo, e poi trasformato dai Romani. È il secondo teatro antico della Sicilia per grandezza, dopo quello di Siracusa.",
+    "details": "Dalla cavea osserva la scena in mattoni rossi: attraverso le colonne si vedono il mare e, nelle giornate limpide, l'Etna. È uno dei panorami più famosi del Mediterraneo.",
+    "legends": "Goethe lo visitò nel 1787 e ne rimase incantato. Ancora oggi il teatro ospita concerti, opere e il Taormina Film Fest.",
+    "tips": "Entra al mattino presto o verso il tramonto per evitare la folla e il caldo. Poi passeggia lungo il corso Umberto e assaggia una granita alle mandorle."
+   }
+  },
+  {
+   "id": "isola-bella",
+   "name": "Isola Bella",
+   "municipality": "Taormina",
+   "address": "Mazzarò",
+   "overview": "Isolotto e riserva naturale unito alla costa da una striscia di spiaggia.",
+   "position": {
+    "lat": 37.850251,
+    "lng": 15.300716
+   },
+   "interests": [
+    "mare",
+    "natura"
+   ],
+   "aliases": [
+    "spiaggia"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Isola_Bella_Island_Taormina_Sicily_09.jpg/960px-Isola_Bella_Island_Taormina_Sicily_09.jpg",
+   "imageCredit": "Foto: Scott Wylie, CC BY 4.0 – Wikimedia Commons",
+   "category": "spiaggia",
+   "audioGuide": {
+    "history": "Isola Bella è un isolotto collegato alla costa da una sottile striscia di ciottoli, che a volte il mare copre. Dal 1998 è una riserva naturale gestita dalla Regione.",
+    "details": "Osserva l'acqua trasparente, le grotte nella roccia e la vegetazione mediterranea. Sull'isola si trova la villa costruita dalla nobildonna inglese Florence Trevelyan, che la acquistò alla fine dell'Ottocento.",
+    "legends": "Florence Trevelyan amava così tanto Taormina che vi trascorse il resto della vita, creando anche i giardini pubblici della città. È chiamata la perla del Mediterraneo.",
+    "tips": "Scendi con la funivia da Taormina. Porta scarpe da scoglio: la spiaggia è di ciottoli. Al mattino l'acqua è più calma e la luce più bella per le foto."
+   }
+  },
+  {
+   "id": "milazzo-castello",
+   "name": "Castello di Milazzo",
+   "municipality": "Milazzo",
+   "address": "Via Francesco Calascione",
+   "overview": "Vasta cittadella fortificata che domina la città e il golfo.",
+   "position": {
+    "lat": 38.232047,
+    "lng": 15.242393
+   },
+   "interests": [
+    "cultura"
+   ],
+   "aliases": [
+    "cittadella"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Castello_di_Milazzo_22_10_2020_07.jpg/960px-Castello_di_Milazzo_22_10_2020_07.jpg",
+   "imageCredit": "Foto: Effems, CC BY-SA 4.0 – Wikimedia Commons",
+   "category": "castello",
+   "audioGuide": {
+    "history": "Il Castello di Milazzo è la più grande cittadella fortificata della Sicilia. Il primo nucleo risale agli Arabi e ai Normanni; Federico II di Svevia costruì il mastio, poi Aragonesi e Spagnoli aggiunsero mura e bastioni.",
+    "details": "Percorri le diverse cinte murarie, una dentro l'altra, e cerca il Duomo antico all'interno della cittadella. Dagli spalti la vista abbraccia il golfo e le isole Eolie.",
+    "legends": "Nel 1860 Milazzo fu teatro di una battaglia decisiva della spedizione dei Mille di Garibaldi. Il castello ha visto passare secoli di assedi e guarnigioni.",
+    "tips": "Visitalo nel tardo pomeriggio, poi scendi al borgo e alla marina per cena. Il giorno dopo puoi prendere il traghetto per le Eolie, che parte proprio da Milazzo."
+   }
+  },
+  {
+   "id": "tindari",
+   "name": "Santuario di Tindari",
+   "municipality": "Patti",
+   "address": "Tindari",
+   "overview": "Santuario della Madonna Nera sul promontorio sopra i laghetti di Marinello.",
+   "position": {
+    "lat": 38.141383,
+    "lng": 15.046425
+   },
+   "interests": [
+    "luoghiDiCulto",
+    "natura"
+   ],
+   "aliases": [
+    "madonna nera",
+    "marinello"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Santuario_Maria_Santissima_del_Tindari_06.jpg/960px-Santuario_Maria_Santissima_del_Tindari_06.jpg",
+   "imageCredit": "Foto: Vinceferraro, CC BY-SA 4.0 – Wikimedia Commons",
+   "category": "chiesa",
+   "audioGuide": {
+    "history": "Il Santuario di Tindari sorge sul promontorio dove si trovava l'antica Tyndaris, fondata nel 396 avanti Cristo. Custodisce una statua della Madonna Nera di origine bizantina, venerata da secoli.",
+    "details": "All'interno osserva la statua della Madonna, scura e coronata, con l'iscrizione latina Nigra sum sed formosa: sono nera ma bella. Dal piazzale, guarda giù: le lagune dei laghetti di Marinello disegnano forme sempre diverse.",
+    "legends": "Si racconta che una pellegrina, delusa dal colore della statua, la offese. Poco dopo sua figlia cadde dalla rupe, ma il mare si ritirò e formò una lingua di sabbia che la salvò: così sarebbero nati i laghetti di Marinello.",
+    "tips": "Il santuario è meta di pellegrinaggio, soprattutto a inizio settembre. Unisci la visita al teatro greco e all'area archeologica, a pochi minuti a piedi."
+   },
+   "localPick": {
+    "score": 8,
+    "tip": "Guarda i laghetti di Marinello dalla terrazza: ogni anno hanno una forma diversa."
+   }
+  },
+  {
+   "id": "lipari",
+   "name": "Lipari",
+   "municipality": "Lipari",
+   "address": "Isole Eolie",
+   "overview": "La maggiore delle isole Eolie, patrimonio UNESCO.",
+   "position": {
+    "lat": 38.469272,
+    "lng": 14.95645
+   },
+   "interests": [
+    "mare",
+    "natura"
+   ],
+   "aliases": [
+    "eolie"
+   ],
+   "category": "isola",
+   "audioGuide": {
+    "history": "Lipari è la più grande delle isole Eolie, patrimonio UNESCO dal 2000. Già nel Neolitico era famosa in tutto il Mediterraneo per l'ossidiana, una roccia vulcanica nera e tagliente usata per fare utensili.",
+    "details": "Osserva la rocca del castello che domina il porto e, lungo la costa, le cave di pomice e le colate di ossidiana. Il Museo archeologico eoliano racconta migliaia di anni di storia.",
+    "legends": "Secondo il mito qui viveva Eolo, il dio dei venti, che consegnò a Ulisse un otre con i venti chiusi dentro. I compagni lo aprirono e la nave fu respinta lontano.",
+    "tips": "Noleggia uno scooter per il giro dell'isola e fermati ai belvedere di Quattrocchi. Assaggia il pane cunzato e la granita di gelsi."
+   }
+  },
+  {
+   "id": "savoca",
+   "name": "Borgo di Savoca",
+   "municipality": "Savoca",
+   "address": "Savoca",
+   "overview": "Borgo collinare medievale, set di alcune scene del film Il Padrino.",
+   "position": {
+    "lat": 37.955859,
+    "lng": 15.339322
+   },
+   "interests": [
+    "cultura"
+   ],
+   "aliases": [
+    "il padrino"
+   ],
+   "imageRef": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Panorama_del_Borgo_di_Savoca.JPG/960px-Panorama_del_Borgo_di_Savoca.JPG",
+   "imageCredit": "Foto: Eugenio Nicola Scarcella, pubblico dominio – Wikimedia Commons",
+   "category": "borgo",
+   "audioGuide": {
+    "history": "Savoca è un borgo medievale sulle colline della costa ionica, nel cuore della valle d'Agrò. Le sue chiese e i suoi palazzi raccontano secoli di storia.",
+    "details": "Visita la chiesa di San Nicolò, a picco sulla valle, e la chiesa madre. Nel convento dei Cappuccini si trova una cripta con corpi mummificati di nobili e religiosi del passato.",
+    "legends": "Nel 1971 Francis Ford Coppola girò qui alcune scene del Padrino: il Bar Vitelli è quello dove Michael chiede la mano di Apollonia, e il matrimonio fu girato nella chiesa di San Nicolò.",
+    "tips": "Fermati al Bar Vitelli per una granita di limone. Nei giorni d'estate visita il borgo al mattino o verso sera, quando il caldo è meno forte."
+   },
+   "localPick": {
+    "score": 7,
+    "tip": "Granita al limone al Bar Vitelli, ma la vera chicca è la cripta dei Cappuccini."
+   }
+  },
+  {
+   "id": "castelmola",
+   "name": "Borgo di Castelmola",
+   "municipality": "Castelmola",
+   "address": "Castelmola",
+   "overview": "Borgo panoramico sopra Taormina.",
+   "position": {
+    "lat": 37.858348,
+    "lng": 15.277316
+   },
+   "interests": [
+    "cultura",
+    "gastronomia"
+   ],
+   "aliases": [
+    "vino alla mandorla"
+   ],
+   "category": "borgo",
+   "audioGuide": {
+    "history": "Castelmola è un borgo arroccato sopra Taormina, a circa cinquecento metri di altezza. Il suo nome viene dal castello medievale di cui restano i ruderi.",
+    "details": "Sali ai resti del castello: da lassù la vista spazia dall'Etna alla costa calabrese, con Taormina ai tuoi piedi. Guarda i vicoli lastricati e la piazza a balcone sul mare.",
+    "legends": "Castelmola è famosa per il vino alla mandorla, un vino dolce servito nei bar del borgo.",
+    "tips": "Sali a piedi da Taormina per il sentiero, se te la senti, oppure con il bus. Il tramonto con l'Etna sullo sfondo è il momento migliore."
+   },
+   "localPick": {
+    "score": 7,
+    "tip": "Un bicchiere di vino alla mandorla in piazza, con l'Etna di fronte."
+   }
+  },
+  {
+   "id": "giardini-naxos",
+   "name": "Lungomare di Giardini Naxos",
+   "municipality": "Giardini Naxos",
+   "overview": "Lungomare dell'antica Naxos, prima colonia greca di Sicilia, con spiagge e locali.",
+   "position": {
+    "lat": 37.830851,
+    "lng": 15.269174
+   },
+   "address": "",
+   "category": "spiaggia",
+   "interests": [
+    "mare",
+    "movida",
+    "storia"
+   ],
+   "aliases": [
+    "Giardini Naxos"
+   ],
+   "audioGuide": {
+    "history": "Giardini Naxos sorge dove nel 734 avanti Cristo i Greci fondarono Naxos, la prima colonia greca in Sicilia. Oggi è una località di mare molto vivace.",
+    "details": "Visita il parco archeologico con i resti delle mura e il museo. Lungo il lungomare osserva la baia, con Taormina sulla collina e Capo Schisò.",
+    "legends": "Si racconta che i coloni greci arrivati qui dedicarono un altare ad Apollo, dove i viaggiatori facevano sacrifici prima di partire.",
+    "tips": "Passeggia sul lungomare al tramonto e scegli uno dei ristoranti di pesce. D'estate le spiagge sono attrezzate e affollate: arriva presto."
+   }
+  },
+  {
+   "id": "capo-milazzo",
+   "name": "Capo Milazzo",
+   "municipality": "Milazzo",
+   "overview": "Promontorio con sentieri a picco sul mare e vista sulle Eolie.",
+   "position": {
+    "lat": 38.270219,
+    "lng": 15.224544
+   },
+   "address": "",
+   "category": "natura",
+   "interests": [
+    "natura",
+    "mare",
+    "trekking"
+   ],
+   "aliases": [
+    "Milazzo"
+   ],
+   "audioGuide": {
+    "history": "Capo Milazzo è il promontorio che si allunga nel Tirreno verso le Eolie. È area marina protetta.",
+    "details": "Percorri i sentieri tra ulivi e macchia mediterranea fino al faro. In fondo, la vista si apre su tutte le isole Eolie.",
+    "legends": "Si racconta che qui, nella grotta di Polifemo, si nascondesse il ciclope dell'Odissea. La grotta porta ancora il suo nome.",
+    "tips": "Cammina all'alba o al tramonto. Porta scarpe comode e acqua: i sentieri non sono ombreggiati."
+   },
+   "localPick": {
+    "score": 9,
+    "tip": "Sentiero fino alla Piscina di Venere, poi pranzo a Milazzo: gita perfetta della domenica."
+   }
+  },
+  {
+   "id": "piscina-venere",
+   "name": "Piscina di Venere",
+   "municipality": "Milazzo",
+   "overview": "Piscina naturale di acqua cristallina tra gli scogli di Capo Milazzo.",
+   "position": {
+    "lat": 38.269029,
+    "lng": 15.224939
+   },
+   "address": "",
+   "category": "spiaggia",
+   "interests": [
+    "mare",
+    "natura"
+   ],
+   "aliases": [
+    "Milazzo"
+   ],
+   "audioGuide": {
+    "history": "La Piscina di Venere è una vasca naturale tra gli scogli di Capo Milazzo, separata dal mare da una barriera di roccia.",
+    "details": "Osserva l'acqua cristallina e i pesci che si vedono anche senza maschera. Intorno, le rocce scendono a picco nel mare.",
+    "legends": "Il nome richiama la dea della bellezza: la tradizione vuole che chi si bagna qui ritrovi il fascino della giovinezza.",
+    "tips": "Il sentiero per scendere è ripido: porta scarpe adatte. D'estate arriva presto, perché il posto si riempie."
+   }
+  },
+  {
+   "id": "laghetti-marinello",
+   "name": "Laghetti di Marinello",
+   "municipality": "Patti",
+   "overview": "Riserva naturale di lagune e spiagge ai piedi del promontorio di Tindari.",
+   "position": {
+    "lat": 38.142239,
+    "lng": 15.047416
+   },
+   "address": "",
+   "category": "natura",
+   "interests": [
+    "natura",
+    "mare",
+    "birdwatching"
+   ],
+   "aliases": [
+    "Patti"
+   ],
+   "audioGuide": {
+    "history": "I Laghetti di Marinello sono una riserva naturale ai piedi del promontorio di Tindari. Sono lagune separate dal mare da strisce di sabbia, che cambiano forma con le mareggiate.",
+    "details": "Osserva i colori dell'acqua, dal verde al blu, e gli uccelli migratori. Sotto il promontorio si apre la grotta di Donna Villa.",
+    "legends": "La leggenda della bambina salvata dalla Madonna di Tindari spiega l'origine di queste lagune. La tradizione popolare racconta anche di una maga, Donna Villa, che viveva nella grotta e attirava i marinai.",
+    "tips": "Si raggiungono a piedi dalla spiaggia di Oliveri o in barca. Rispetta la riserva: non si fa il bagno nei laghetti e si resta sui sentieri."
+   }
+  },
+  {
+   "id": "tindari-teatro",
+   "name": "Teatro greco di Tindari",
+   "municipality": "Patti",
+   "overview": "Teatro dell'antica Tyndaris affacciato sul golfo di Patti, nell'area archeologica.",
+   "position": {
+    "lat": 38.14372,
+    "lng": 15.042298
+   },
+   "address": "",
+   "category": "monumento",
+   "interests": [
+    "cultura",
+    "archeologia",
+    "storia"
+   ],
+   "aliases": [
+    "Patti"
+   ],
+   "audioGuide": {
+    "history": "Il teatro greco di Tindari fu costruito alla fine del quarto secolo avanti Cristo e poi adattato dai Romani per i giochi dei gladiatori. Fa parte del parco archeologico di Tyndaris.",
+    "details": "La cavea è scavata nella collina e guarda il golfo di Patti e le Eolie. Nel parco osserva anche la cosiddetta basilica, le terme con mosaici e i resti delle mura.",
+    "legends": "I Greci sceglievano i luoghi dei teatri anche per il paesaggio: qui il pubblico vedeva il mare dietro gli attori.",
+    "tips": "D'estate il teatro ospita spettacoli e concerti. Visita il parco nelle ore meno calde e porta acqua."
+   }
+  },
+  {
+   "id": "patti-duomo",
+   "name": "Cattedrale di San Bartolomeo",
+   "municipality": "Patti",
+   "overview": "La cattedrale di Patti, sul colle che domina la città.",
+   "position": {
+    "lat": 38.138126,
+    "lng": 14.964058
+   },
+   "address": "",
+   "category": "chiesa",
+   "interests": [
+    "luoghiDiCulto",
+    "cultura"
+   ],
+   "aliases": [
+    "Patti"
+   ],
+   "audioGuide": {
+    "history": "La Cattedrale di San Bartolomeo domina Patti dall'alto del colle. Fu fondata in epoca normanna e ricostruita più volte dopo terremoti e guerre.",
+    "details": "All'interno cerca il sarcofago della regina Adelasia, moglie del conte Ruggero I, morta nel dodicesimo secolo. Osserva anche il portale e il campanile.",
+    "legends": "Adelasia del Vasto fu una delle donne più potenti del Medioevo siciliano: governò la contea in nome del figlio Ruggero II, futuro re di Sicilia.",
+    "tips": "Dopo la visita, scendi alla marina di Patti per una passeggiata sul lungomare."
+   }
+  },
+  {
+   "id": "gole-alcantara",
+   "name": "Gole dell'Alcantara",
+   "municipality": "Motta Camastra",
+   "overview": "Canyon di basalto scavato dal fiume Alcantara, con acqua gelida tutto l'anno.",
+   "position": {
+    "lat": 37.879603,
+    "lng": 15.174145
+   },
+   "address": "",
+   "category": "natura",
+   "interests": [
+    "natura",
+    "trekking"
+   ],
+   "aliases": [
+    "Motta Camastra"
+   ],
+   "audioGuide": {
+    "history": "Le Gole dell'Alcantara sono un canyon scavato dal fiume nella lava di un'antica eruzione. L'acqua, fredda anche d'estate, scorre tra pareti alte fino a una ventina di metri.",
+    "details": "Osserva le colonne di basalto, a forma di prismi esagonali: si formano quando la lava si raffredda lentamente. È un fenomeno raro e molto fotogenico.",
+    "legends": "Il nome Alcantara viene dall'arabo al-qantara, che significa il ponte: gli Arabi chiamavano così il fiume per un antico ponte romano.",
+    "tips": "Porta scarpe da scoglio e abiti da bagno: si cammina nell'acqua gelida. Le gole si visitano soprattutto da maggio a settembre, quando il fiume è più tranquillo."
+   },
+   "localPick": {
+    "score": 7,
+    "tip": "D'estate è la nostra aria condizionata naturale: l'acqua è gelida anche ad agosto."
+   }
+  },
+  {
+   "id": "castello-forza",
+   "name": "Castello di Forza d'Agrò",
+   "municipality": "Forza d'Agrò",
+   "overview": "Fortezza medievale sopra un borgo arroccato con vista sulla costa ionica.",
+   "position": {
+    "lat": 37.916784,
+    "lng": 15.33152
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "cultura",
+    "storia"
+   ],
+   "aliases": [
+    "Forza d'Agrò"
+   ]
+  },
+  {
+   "id": "montalbano",
+   "name": "Castello di Montalbano Elicona",
+   "municipality": "Montalbano Elicona",
+   "overview": "Castello federiciano nel borgo, vicino all'altopiano dell'Argimusco.",
+   "position": {
+    "lat": 38.024047,
+    "lng": 15.010598
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "cultura",
+    "storia",
+    "montagna"
+   ],
+   "aliases": [
+    "Montalbano Elicona"
+   ],
+   "audioGuide": {
+    "history": "Montalbano Elicona è un borgo medievale dei Nebrodi, eletto Borgo dei Borghi nel 2015. Il castello fu ampliato da Federico II d'Aragona, re di Sicilia nel Trecento, come residenza estiva.",
+    "details": "Visita il castello con la cappella e le sale, e cammina tra le stradine in pietra. Poco distante si trova l'altopiano dell'Argimusco, con grandi rocce dalle forme strane.",
+    "legends": "Le rocce dell'Argimusco sono chiamate la Stonehenge di Sicilia: alcune ricordano un'aquila o una donna in preghiera. Su di loro circolano molte leggende.",
+    "tips": "Vieni in primavera o in autunno, quando l'aria è fresca. Assaggia i salumi e i formaggi dei Nebrodi nei locali del borgo."
+   },
+   "localPick": {
+    "score": 7,
+    "tip": "In autunno, funghi e formaggi dei Nebrodi e una passeggiata all'Argimusco."
+   }
+  },
+  {
+   "id": "novara-sicilia",
+   "name": "Borgo di Novara di Sicilia",
+   "municipality": "Novara di Sicilia",
+   "overview": "Borgo medievale in pietra arenaria ai piedi della Rocca Salvatesta.",
+   "position": {
+    "lat": 38.016185,
+    "lng": 15.131956
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura",
+    "montagna",
+    "tradizioni"
+   ],
+   "aliases": [
+    "Novara di Sicilia"
+   ],
+   "audioGuide": {
+    "history": "Novara di Sicilia è un borgo medievale costruito in pietra arenaria, ai piedi della Rocca Salvatesta. Fa parte dei borghi più belli d'Italia.",
+    "details": "Osserva le chiese, i portali scolpiti e le scalinate. Sopra il paese svetta la Rocca Salvatesta, chiamata il Cervino di Sicilia per la sua forma.",
+    "legends": "A Carnevale si svolge il torneo del Maiorchino: forme di formaggio vengono fatte rotolare lungo le vie del paese, in una gara antichissima.",
+    "tips": "Assaggia il maiorchino, il formaggio tipico. Per gli escursionisti, la salita alla Rocca Salvatesta regala una vista sulle Eolie e sull'Etna."
+   }
+  },
+  {
+   "id": "castroreale",
+   "name": "Borgo di Castroreale",
+   "municipality": "Castroreale",
+   "overview": "Borgo collinare ricco di chiese e palazzi storici.",
+   "position": {
+    "lat": 38.099272,
+    "lng": 15.210686
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura",
+    "storia"
+   ],
+   "aliases": [
+    "Castroreale"
+   ]
+  },
+  {
+   "id": "capo-orlando",
+   "name": "Lungomare di Capo d'Orlando",
+   "municipality": "Capo d'Orlando",
+   "overview": "Lungomare della cittadina tirrenica, tra spiagge e passeggiate.",
+   "position": {
+    "lat": 38.150715,
+    "lng": 14.732477
+   },
+   "address": "",
+   "category": "spiaggia",
+   "interests": [
+    "mare",
+    "movida"
+   ],
+   "aliases": [
+    "Capo d'Orlando"
+   ]
+  },
+  {
+   "id": "santagata",
+   "name": "Castello Gallego",
+   "municipality": "Sant'Agata di Militello",
+   "overview": "Castello sul mare della cittadina, porta dei Nebrodi.",
+   "position": {
+    "lat": 38.070161,
+    "lng": 14.63325
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "cultura",
+    "mare"
+   ],
+   "aliases": [
+    "Sant'Agata di Militello"
+   ]
+  },
+  {
+   "id": "santo-stefano",
+   "name": "Borgo di Santo Stefano di Camastra",
+   "municipality": "Santo Stefano di Camastra",
+   "overview": "Il paese della ceramica artistica, con botteghe lungo le strade.",
+   "position": {
+    "lat": 38.015444,
+    "lng": 14.349027
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "artigianato",
+    "ceramica",
+    "cultura"
+   ],
+   "aliases": [
+    "Santo Stefano di Camastra"
+   ],
+   "audioGuide": {
+    "history": "Santo Stefano di Camastra è il paese della ceramica artistica, sulla costa tirrenica. Il paese fu ricostruito nel Seicento più in basso, dopo una frana.",
+    "details": "Osserva le botteghe di ceramica lungo la statale, con vasi, piatti e piastrelle dai colori vivi. Il Museo della ceramica si trova in un palazzo nobiliare del centro.",
+    "legends": "La strada principale è chiamata la via della ceramica: ogni artigiano ha il suo stile, tramandato di padre in figlio.",
+    "tips": "Compra un oggetto fatto a mano direttamente dagli artigiani. La spiaggia sotto il paese è ottima per un bagno."
+   }
+  },
+  {
+   "id": "mistretta",
+   "name": "Borgo di Mistretta",
+   "municipality": "Mistretta",
+   "overview": "Borgo dei Nebrodi con palazzi in pietra e chiese monumentali.",
+   "position": {
+    "lat": 37.929885,
+    "lng": 14.362873
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura",
+    "montagna"
+   ],
+   "aliases": [
+    "Mistretta"
+   ]
+  },
+  {
+   "id": "san-marco",
+   "name": "Borgo di San Marco d'Alunzio",
+   "municipality": "San Marco d'Alunzio",
+   "overview": "Borgo arroccato con il tempio di Ercole trasformato in chiesa.",
+   "position": {
+    "lat": 38.073514,
+    "lng": 14.699354
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura",
+    "storia"
+   ],
+   "aliases": [
+    "San Marco d'Alunzio"
+   ],
+   "audioGuide": {
+    "history": "San Marco d'Alunzio è un borgo arroccato sui Nebrodi, che sorge sull'antica città greca di Aluntion.",
+    "details": "Visita il tempio di Ercole, costruito dai Greci e trasformato in chiesa dai Normanni. Osserva le chiese decorate con il marmo rosso estratto nei dintorni.",
+    "legends": "Si dice che il paese abbia una chiesa per ogni domenica di Quaresima e molte altre ancora: per la sua piccola dimensione, il numero di chiese è sorprendente.",
+    "tips": "Visita il borgo al tramonto, quando la luce colora di rosso la pietra. Dal belvedere si vedono il mare e le Eolie."
+   }
+  },
+  {
+   "id": "tortorici",
+   "name": "Borgo di Tortorici",
+   "municipality": "Tortorici",
+   "overview": "Centro dei Nebrodi noto per la lavorazione del bronzo e le nocciole.",
+   "position": {
+    "lat": 38.030103,
+    "lng": 14.82419
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "montagna",
+    "artigianato",
+    "gastronomia"
+   ],
+   "aliases": [
+    "Tortorici"
+   ]
+  },
+  {
+   "id": "barcellona",
+   "name": "Barcellona Pozzo di Gotto",
+   "municipality": "Barcellona Pozzo di Gotto",
+   "overview": "Città della costa tirrenica, base per il Longano e i borghi vicini.",
+   "position": {
+    "lat": 38.148306,
+    "lng": 15.217552
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura"
+   ],
+   "aliases": [
+    "Barcellona Pozzo di Gotto"
+   ]
+  },
+  {
+   "id": "vulcano",
+   "name": "Isola di Vulcano",
+   "municipality": "Lipari",
+   "overview": "Isola eolia con fanghi termali e il cratere della Fossa.",
+   "position": {
+    "lat": 38.413672,
+    "lng": 14.953142
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "natura",
+    "montagna"
+   ],
+   "aliases": [
+    "Lipari"
+   ],
+   "audioGuide": {
+    "history": "Vulcano è l'isola eolia più vicina alla Sicilia. Gli antichi la consideravano la fucina del dio del fuoco, che da qui prese il nome di Vulcano.",
+    "details": "Osserva il Gran Cratere della Fossa, con le fumarole gialle di zolfo, e la baia di Ponente con la sabbia nera. Vicino al porto ci sono le pozze di fanghi termali.",
+    "legends": "Secondo il mito, sotto l'isola il dio Efesto, che i Romani chiamavano Vulcano, forgiava le armi degli dei. Il fumo dei crateri era il respiro della sua fucina.",
+    "tips": "Prima di salire al cratere controlla le ordinanze: l'accesso può essere chiuso per i gas. Porta acqua e cappello e cammina nelle ore fresche."
+   }
+  },
+  {
+   "id": "stromboli",
+   "name": "Isola di Stromboli",
+   "municipality": "Lipari",
+   "overview": "Isola eolia con il vulcano attivo e la Sciara del Fuoco.",
+   "position": {
+    "lat": 38.791796,
+    "lng": 15.211175
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "natura",
+    "montagna"
+   ],
+   "aliases": [
+    "Lipari"
+   ],
+   "audioGuide": {
+    "history": "Stromboli è uno dei vulcani più attivi del mondo: erutta in modo regolare da migliaia di anni. Per questo i marinai lo chiamavano il faro del Mediterraneo.",
+    "details": "Dal mare osserva la Sciara del Fuoco, il pendio nero dove scendono lapilli e lava. Nel villaggio guarda le case bianche e i vicoli senza auto.",
+    "legends": "Nel 1950 Roberto Rossellini girò qui il film Stromboli, con Ingrid Bergman: la loro storia d'amore nata sull'isola fece scandalo in tutto il mondo.",
+    "tips": "Per salire oltre i 400 metri servono guide autorizzate: segui sempre le ordinanze. Al tramonto un giro in barca sotto la Sciara è indimenticabile."
+   }
+  },
+  {
+   "id": "salina",
+   "name": "Isola di Salina",
+   "municipality": "Santa Marina Salina",
+   "overview": "L'isola verde delle Eolie, con vigneti di malvasia e capperi.",
+   "position": {
+    "lat": 38.556269,
+    "lng": 14.858632
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "natura",
+    "vino"
+   ],
+   "aliases": [
+    "Santa Marina Salina"
+   ],
+   "audioGuide": {
+    "history": "Salina è l'isola verde delle Eolie, formata da due vulcani spenti. Il Monte Fossa delle Felci è la cima più alta dell'arcipelago, poco meno di mille metri.",
+    "details": "Osserva i vigneti di malvasia e le piante di cappero sui terrazzamenti. A Pollara, la baia è ciò che resta di un antico cratere crollato nel mare.",
+    "legends": "A Pollara fu girato nel 1994 il film Il Postino, con Massimo Troisi: la casa di Pablo Neruda nel film è ancora lì.",
+    "tips": "Assaggia la malvasia e i capperi di Salina. Al tramonto, la baia di Pollara è uno dei luoghi più belli delle Eolie."
+   }
+  },
+  {
+   "id": "panarea",
+   "name": "Isola di Panarea",
+   "municipality": "Lipari",
+   "overview": "La più piccola delle Eolie abitate, tra calette e scogli.",
+   "position": {
+    "lat": 38.636013,
+    "lng": 15.067248
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "movida"
+   ],
+   "aliases": [
+    "Lipari"
+   ],
+   "audioGuide": {
+    "history": "Panarea è la più piccola delle isole Eolie abitate, famosa per le sue case bianche e le calette.",
+    "details": "A Capo Milazzese osserva i resti di un villaggio dell'età del bronzo, con le basi di capanne ovali. Poco sotto si apre Cala Junco, una piscina naturale tra le rocce.",
+    "legends": "Intorno all'isola, gli isolotti di Basiluzzo, Lisca Bianca e Dattilo sono i resti di un antico vulcano. In alcuni punti dal fondale salgono bollicine di gas.",
+    "tips": "Gira a piedi, perché in paese le auto non ci sono. Per un bagno tranquillo vai a Cala Junco al mattino presto."
+   }
+  },
+  {
+   "id": "filicudi",
+   "name": "Isola di Filicudi",
+   "municipality": "Lipari",
+   "overview": "Isola eolia appartata, con il villaggio preistorico di Capo Graziano.",
+   "position": {
+    "lat": 38.560542,
+    "lng": 14.581789
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "natura",
+    "archeologia"
+   ],
+   "aliases": [
+    "Lipari"
+   ]
+  },
+  {
+   "id": "alicudi",
+   "name": "Isola di Alicudi",
+   "municipality": "Lipari",
+   "overview": "L'isola eolia più selvaggia, senza strade e con mulattiere.",
+   "position": {
+    "lat": 38.533902,
+    "lng": 14.359875
+   },
+   "address": "",
+   "category": "isola",
+   "interests": [
+    "mare",
+    "natura",
+    "trekking"
+   ],
+   "aliases": [
+    "Lipari"
+   ]
+  },
+  {
+   "id": "lipari-castello",
+   "name": "Castello di Lipari",
+   "municipality": "Lipari",
+   "overview": "Acropoli fortificata con il Museo archeologico eoliano.",
+   "position": {
+    "lat": 38.466922,
+    "lng": 14.957153
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "cultura",
+    "archeologia",
+    "musei"
+   ],
+   "aliases": [
+    "Lipari"
+   ],
+   "audioGuide": {
+    "history": "Il Castello di Lipari è un'acropoli fortificata su una rocca vulcanica abitata da oltre seimila anni.",
+    "details": "Entra dalle mura spagnole del Cinquecento e visita la Cattedrale e il Museo archeologico eoliano, uno dei più importanti del Mediterraneo.",
+    "legends": "Nel 1544 il pirata Barbarossa assediò l'isola e deportò gran parte degli abitanti: le mura che vedi furono costruite subito dopo.",
+    "tips": "Riserva almeno mezza giornata al museo. Al tramonto, dagli spalti si vede il porto illuminarsi."
+   }
+  },
+  {
+   "id": "letojanni",
+   "name": "Spiaggia di Letojanni",
+   "municipality": "Letojanni",
+   "overview": "Borgo marinaro tra Taormina e Capo Sant'Alessio.",
+   "position": {
+    "lat": 37.880261,
+    "lng": 15.306443
+   },
+   "address": "",
+   "category": "spiaggia",
+   "interests": [
+    "mare"
+   ],
+   "aliases": [
+    "Letojanni"
+   ]
+  },
+  {
+   "id": "scaletta",
+   "name": "Castello di Scaletta Zanclea",
+   "municipality": "Scaletta Zanclea",
+   "overview": "Torre-castello medievale sulla costa ionica.",
+   "position": {
+    "lat": 38.052876,
+    "lng": 15.465221
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "cultura",
+    "storia"
+   ],
+   "aliases": [
+    "Scaletta Zanclea"
+   ]
+  },
+  {
+   "id": "rometta",
+   "name": "Borgo di Rometta",
+   "municipality": "Rometta",
+   "overview": "Borgo collinare sui Peloritani con vista sullo Stretto e le Eolie.",
+   "position": {
+    "lat": 38.171065,
+    "lng": 15.4143
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "cultura",
+    "montagna"
+   ],
+   "aliases": [
+    "Rometta"
+   ]
+  },
+  {
+   "id": "francavilla",
+   "name": "Castello di Francavilla di Sicilia",
+   "municipality": "Francavilla di Sicilia",
+   "overview": "Ruderi del castello sulla valle dell'Alcantara.",
+   "position": {
+    "lat": 37.896623,
+    "lng": 15.140384
+   },
+   "address": "",
+   "category": "castello",
+   "interests": [
+    "storia",
+    "natura"
+   ],
+   "aliases": [
+    "Francavilla di Sicilia"
+   ]
+  },
+  {
+   "id": "floresta",
+   "name": "Borgo di Floresta",
+   "municipality": "Floresta",
+   "overview": "Il comune più alto della Sicilia, nel cuore dei Nebrodi.",
+   "position": {
+    "lat": 37.987633,
+    "lng": 14.90968
+   },
+   "address": "",
+   "category": "borgo",
+   "interests": [
+    "montagna",
+    "natura",
+    "gastronomia"
+   ],
+   "aliases": [
+    "Floresta"
+   ]
+  },
+  {
+   "id": "capo-calava",
+   "name": "Capo Calavà",
+   "municipality": "Gioiosa Marea",
+   "overview": "Promontorio sul Tirreno con vista sulle Eolie.",
+   "position": {
+    "lat": 38.192732,
+    "lng": 14.9157
+   },
+   "address": "",
+   "category": "natura",
+   "interests": [
+    "natura",
+    "mare"
+   ],
+   "aliases": [
+    "Gioiosa Marea"
+   ]
+  },
+  {
+   "id": "oliveri",
+   "name": "Spiaggia di Oliveri",
+   "municipality": "Oliveri",
+   "overview": "Spiaggia sotto il promontorio di Tindari.",
+   "position": {
+    "lat": 38.123481,
+    "lng": 15.060849
+   },
+   "address": "",
+   "category": "spiaggia",
+   "interests": [
+    "mare"
+   ],
+   "aliases": [
+    "Oliveri"
+   ]
+  }
+ ]
+}

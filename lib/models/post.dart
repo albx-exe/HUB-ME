@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../core/utils/json_utils.dart';
+import 'user_account.dart';
 
 /// Commento a un post.
 class Comment {
@@ -75,7 +76,12 @@ class Post {
     this.comments = const [],
     this.isPrivate = false,
     this.extraMedia = const [],
+    this.authorType,
   });
+
+  /// Messinese o turista al momento della pubblicazione: serve per "I
+  /// preferiti dai Messinesi". Null nei post più vecchi.
+  final UserType? authorType;
 
   /// Massimo di foto e video per post.
   static const maxMedia = 10;
@@ -164,6 +170,7 @@ class Post {
         'extraMedia',
         PostMedia.fromJson,
       ).where((item) => item.ref.isNotEmpty).take(maxMedia - 1).toList(),
+      authorType: UserType.values.asNameMap()[json['authorType']],
     );
   }
 
@@ -187,6 +194,7 @@ class Post {
       'comments': comments.map((comment) => comment.toJson()).toList(),
       'isPrivate': isPrivate,
       'extraMedia': extraMedia.map((item) => item.toJson()).toList(),
+      'authorType': authorType?.name,
     };
   }
 
@@ -208,5 +216,6 @@ class Post {
     comments: comments ?? this.comments,
     isPrivate: isPrivate,
     extraMedia: extraMedia,
+    authorType: authorType,
   );
 }

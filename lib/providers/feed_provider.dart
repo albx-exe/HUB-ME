@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,6 +7,7 @@ import '../models/place.dart';
 import '../models/post.dart';
 import '../models/user_account.dart';
 import '../services/jsonbin_service.dart';
+import '../services/local_favorites.dart';
 import '../services/seed_data_service.dart';
 
 /// Feed della modalità in uso.
@@ -20,18 +23,79 @@ class FeedProvider extends ChangeNotifier {
 
   List<Post> _all = [];
 
-  /// Post visibili all'utente attuale.
-  /// Post visibili all'utente: prima quelli degli amici, poi gli altri,
-  /// ciascun gruppo dal più recente.
+  /// Profili letti dal database: follower, amici e autori messinesi.
+  Map<String, UserAccount> _users = {};
+
+  /// Profilo di un utente; per l'utente attuale, la versione più recente.
+  UserAccount? userById(String id) => id == _user?.id ? _user : _users[id];
+
+  /// Tutti i profili noti, con quello dell'utente attuale aggiornato.
+  Iterable<UserAccount> get _allUsers => [
+    ..._users.values.where((user) => user.id != _user?.id),
+    ?_user,
+  ];
+
+  /// Rapporto tra l'utente attuale e [otherId].
+  Relation relationTo(String otherId) {
+    final me = _user;
+    if (me == null || otherId == me.id) return Relation.none;
+    final iFollow = me.following.contains(otherId);
+    final followsMe = _users[otherId]?.following.contains(me.id) ?? false;
+    return switch ((iFollow, followsMe)) {
+      (true, true) => Relation.friend,
+      (true, false) => Relation.following,
+      (false, true) => Relation.follower,
+      (false, false) => Relation.none,
+    };
+  }
+
+  /// Chi segue [userId].
+  List<UserAccount> followersOf(String userId) => [
+    for (final user in _allUsers)
+      if (user.id != userId && user.following.contains(userId)) user,
+  ];
+
+  /// Quanti seguono [userId].
+  int followerCount(String userId) => followersOf(userId).length;
+
+  /// Utenti seguiti dall'utente attuale (con il profilo, se è noto).
+  List<UserAccount> get followingProfiles => [
+    for (final id in _user?.following ?? const <String>{}) ?_users[id],
+  ];
+
+  /// Seguiti che ricambiano: gli amici dell'utente attuale.
+  List<UserAccount> get friends => followingProfiles
+      .where((user) => relationTo(user.id) == Relation.friend)
+      .toList();
+
+  /// Profili segnati come messinesi.
+  Set<String> get localUserIds => {
+    for (final user in _allUsers)
+      if (user.isLocal) user.id,
+  };
+
+  /// "I preferiti dai Messinesi" tra i [places] indicati.
+  List<LocalFavorite> localFavorites(List<Place> places) => rankLocalFavorites(
+    places: places,
+    posts: _all,
+    localUserIds: localUserIds,
+  );
+
+  /// Post visibili all'utente: prima quelli degli amici, poi dei seguiti,
+  /// poi della community, ciascun gruppo dal più recente.
   List<Post> get posts {
-    final friends = _user?.friends ?? const <String>{};
     final visible = [
       for (final post in _all)
         if (!post.isPrivate || post.authorId == _user?.id) post,
     ];
+    int rank(Post post) => switch (relationTo(post.authorId)) {
+      Relation.friend => 0,
+      Relation.following => 1,
+      _ => 2,
+    };
     return [
-      ...visible.where((post) => friends.contains(post.authorId)),
-      ...visible.where((post) => !friends.contains(post.authorId)),
+      for (final group in [0, 1, 2])
+        ...visible.where((post) => rank(post) == group),
     ];
   }
 
@@ -71,8 +135,22 @@ class FeedProvider extends ChangeNotifier {
     _database = database;
     if (modeChanged) {
       _all = [];
+      _users = {};
       _notice = null;
     }
+    // Seguiti cambiati: l'ordine del feed va ricalcolato. Si avvisa dopo,
+    // perché questo metodo viene chiamato mentre si costruisce l'albero.
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<void> load() async {
@@ -91,6 +169,11 @@ class FeedProvider extends ChangeNotifier {
       _notice = error.message;
     }
     _all = [...stored]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    try {
+      _users = {for (final user in await database.fetchUsers()) user.id: user};
+    } on JsonBinException {
+      // Senza profili restano i post: cambia solo l'ordine.
+    }
     _isLoading = false;
     notifyListeners();
   }

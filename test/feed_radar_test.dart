@@ -56,6 +56,7 @@ void main() {
       ),
     );
     await startApp(tester, session);
+    await scrollFeedTo(tester, find.byType(PostCard));
     expect(find.byType(PostCard), findsWidgets);
 
     final first = find.byType(PostCard).first;
@@ -128,6 +129,7 @@ void main() {
     expect(saved.placeId, 'cairoli');
     expect(saved.hashtags, ['granita']);
     expect(saved.imageCredit, contains('Wikimedia'));
+    await scrollFeedTo(tester, find.text('Granita sul mare'));
     expect(find.text('Granita sul mare'), findsOneWidget);
   });
 
@@ -314,7 +316,7 @@ void main() {
     await db.addPost(post('vecchio-amico', 'amico', 1));
     await db.addPost(post('nuovo-altro', 'altro', 20));
     await db.addPost(post('seed-1', 'demo-A', 5));
-    await session.toggleFriend('amico');
+    await session.toggleFollow('amico');
     final feed = FeedProvider(seed: SeedDataService(bundle: DiskBundle()))
       ..setSession(session.user, db);
     await feed.load();
