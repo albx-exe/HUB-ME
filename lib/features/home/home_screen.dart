@@ -177,7 +177,7 @@ class _Header extends StatelessWidget {
             tooltip: 'Nuovo post',
             style: IconButton.styleFrom(
               backgroundColor: decorative
-                  ? AppColors.citrus
+                  ? AppColors.violet
                   : Theme.of(context).colorScheme.primary,
             ),
             onPressed: () => onOpen(const CreatePostScreen()),
@@ -222,7 +222,7 @@ class _Header extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: decorative ? AppColors.sunsetGradient : null,
+                    gradient: decorative ? AppColors.violetGradient : null,
                     color: decorative ? null : context.ink,
                   ),
                   child: UserAvatar(
@@ -347,7 +347,7 @@ class _FloatingBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         gradient: AppColors.seaGradient,
                         border: Border.all(
-                          color: index == 2 ? AppColors.citrus : Colors.white24,
+                          color: index == 2 ? AppColors.violet : Colors.white24,
                           width: 2,
                         ),
                         boxShadow: [

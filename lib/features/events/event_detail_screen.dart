@@ -7,7 +7,10 @@ import '../../core/utils/format_utils.dart';
 import '../../models/event.dart';
 import '../../models/itinerary.dart';
 import '../../providers/catalog_provider.dart';
+import '../../providers/session_provider.dart';
+import '../../services/points_service.dart';
 import '../adventure/add_to_adventure.dart';
+import '../rewards/check_in.dart';
 import '../navigation/navigation_screen.dart';
 import 'events_screen.dart';
 
@@ -72,6 +75,10 @@ class EventDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (isEventLive(event, now)) ...[
+            _ParticipateButton(event: event),
+            const SizedBox(height: 8),
+          ],
           if (!isPast) ...[
             OutlinedButton.icon(
               onPressed: () => addToAdventure(
@@ -115,6 +122,45 @@ class EventDetailScreen extends StatelessWidget {
             for (final review in edition.reviews) _ReviewTile(review),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// "Partecipo": check-in GPS durante l'evento, vale 10 punti.
+class _ParticipateButton extends StatefulWidget {
+  const _ParticipateButton({required this.event});
+
+  final Event event;
+
+  @override
+  State<_ParticipateButton> createState() => _ParticipateButtonState();
+}
+
+class _ParticipateButtonState extends State<_ParticipateButton> {
+  bool _isChecking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = context.select<SessionProvider, bool>(
+      (s) => s.user?.eventCheckIns.containsKey(widget.event.id) ?? false,
+    );
+    return FilledButton.tonalIcon(
+      onPressed: done || _isChecking
+          ? null
+          : () async {
+              setState(() => _isChecking = true);
+              await checkInEvent(context, widget.event);
+              if (mounted) setState(() => _isChecking = false);
+            },
+      icon: Icon(done ? Icons.verified : Icons.where_to_vote_outlined),
+      label: Text(
+        done
+            ? 'Partecipazione registrata'
+            : _isChecking
+            ? 'Verifico la posizione…'
+            : 'Sono qui: partecipo '
+                  '(+${PointsService.eventPoints} punti)',
       ),
     );
   }

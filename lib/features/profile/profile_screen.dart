@@ -11,7 +11,11 @@ import '../onboarding/onboarding_screen.dart';
 import '../feed/post_card.dart';
 import '../../widgets/decor.dart';
 import '../onboarding/user_type_screen.dart';
+import '../../providers/challenge_provider.dart';
+import '../../services/points_service.dart';
+import '../rewards/rewards_screen.dart';
 import 'connections_screen.dart';
+import 'drafts_screen.dart';
 import 'edit_profile_screen.dart';
 import 'social_widgets.dart';
 import 'services_screen.dart';
@@ -66,6 +70,7 @@ class ProfileScreen extends StatelessWidget {
     final photo = user.photoUrl;
     final text = Theme.of(context).textTheme;
     final feed = context.watch<FeedProvider>();
+    final challenges = context.watch<ChallengeProvider>();
     final onHeader = context.decorative;
     void openConnections(int tab) => Navigator.push(
       context,
@@ -170,6 +175,37 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => openConnections(0),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.stars_rounded),
+                  title: const Text('Punti, sconti e sfide'),
+                  subtitle: Text(
+                    '${challenges.myBalance}/${PointsService.maxPoints} punti'
+                    '${challenges.invitations.isEmpty ? '' : ' · ${challenges.invitations.length} inviti'}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RewardsScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.edit_note),
+                  title: const Text('Le mie bozze'),
+                  subtitle: Text(switch (feed.myDrafts.length) {
+                    0 => 'Nessuna bozza',
+                    1 => '1 bozza da finire',
+                    final n => '$n bozze da finire',
+                  }),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DraftsScreen(),
+                    ),
+                  ),
                 ),
                 ListTile(
                   leading: Icon(

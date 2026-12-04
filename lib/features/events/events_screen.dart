@@ -195,7 +195,7 @@ class DemoBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: AppColors.citrus,
+      color: AppColors.violet,
       borderRadius: BorderRadius.circular(8),
     ),
     child: const Text('Dimostrativo', style: TextStyle(fontSize: 12)),

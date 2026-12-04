@@ -59,7 +59,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-place',
-        backgroundColor: AppColors.citrus,
+        backgroundColor: AppColors.violet,
         foregroundColor: Colors.white,
         onPressed: () => Navigator.push(
           context,
@@ -110,6 +110,16 @@ class _PlacesScreenState extends State<PlacesScreen> {
           ),
           _ChipRow(
             children: [
+              // Appena c'è un luogo nascosto il filtro va in prima posizione,
+              // così si ritrova subito.
+              if (hidden.isNotEmpty)
+                FilterChip(
+                  key: const ValueKey('hidden-filter'),
+                  avatar: const Icon(Icons.visibility_off_outlined, size: 16),
+                  label: Text('Nascosti (${hidden.length})'),
+                  selected: _showHidden,
+                  onSelected: (value) => setState(() => _showHidden = value),
+                ),
               for (final (key, (label, icon)) in placeCategories.entries.map(
                 (entry) => (entry.key, entry.value),
               ))
@@ -122,12 +132,6 @@ class _PlacesScreenState extends State<PlacesScreen> {
                       () => _category = _category == key ? null : key,
                     ),
                   ),
-              if (hidden.isNotEmpty)
-                FilterChip(
-                  label: Text('Nascosti (${hidden.length})'),
-                  selected: _showHidden,
-                  onSelected: (value) => setState(() => _showHidden = value),
-                ),
             ],
           ),
           Expanded(
@@ -211,7 +215,7 @@ class _PlacesMap extends StatelessWidget {
                 icon: categoryIcon(place.category),
                 color: place.addedBy == null
                     ? AppColors.strait
-                    : AppColors.citrus,
+                    : AppColors.violet,
                 size: 34,
               ),
             ),

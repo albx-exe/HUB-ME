@@ -5,6 +5,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/format_utils.dart';
 import '../../models/itinerary.dart';
 import '../../providers/adventure_provider.dart';
+import '../../providers/catalog_provider.dart';
+import '../../services/points_service.dart';
+import '../rewards/check_in.dart';
 import '../../services/jsonbin_service.dart';
 import 'itinerary_editor_screen.dart';
 
@@ -138,6 +141,8 @@ class AdventureDetailScreen extends StatelessWidget {
                   context,
                   () => adventure.setDone(id, stop.refId, value ?? false),
                 ),
+                // Check-in GPS: spunta la tappa e assegna i punti.
+                secondary: _GpsCheckIn(stop: stop),
               ),
           const SizedBox(height: 24),
           if (!itinerary.isMemory)
@@ -160,6 +165,59 @@ class AdventureDetailScreen extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "Sono qui" su una tappa: 5 punti per un posto, 10 per un evento.
+class _GpsCheckIn extends StatefulWidget {
+  const _GpsCheckIn({required this.stop});
+
+  final ItineraryStop stop;
+
+  @override
+  State<_GpsCheckIn> createState() => _GpsCheckInState();
+}
+
+class _GpsCheckInState extends State<_GpsCheckIn> {
+  bool _isChecking = false;
+
+  Future<void> _checkIn() async {
+    final catalog = context.read<CatalogProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isChecking = true);
+    switch (widget.stop.type) {
+      case StopType.place:
+        final place = catalog.placeById(widget.stop.refId);
+        if (place != null) await checkInPlace(context, place);
+      case StopType.event:
+        final event = catalog.eventById(widget.stop.refId);
+        if (event != null) await checkInEvent(context, event);
+    }
+    if (!mounted) return;
+    setState(() => _isChecking = false);
+    if (catalog.placeById(widget.stop.refId) == null &&
+        catalog.eventById(widget.stop.refId) == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Tappa non trovata nel catalogo.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final points = widget.stop.type == StopType.place
+        ? PointsService.adventurePlacePoints
+        : PointsService.eventPoints;
+    return IconButton(
+      tooltip: 'Sono qui: verifica con il GPS (+$points punti)',
+      onPressed: _isChecking ? null : _checkIn,
+      icon: _isChecking
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(Icons.where_to_vote_outlined, color: context.warm),
     );
   }
 }

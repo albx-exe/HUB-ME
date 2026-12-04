@@ -29,12 +29,12 @@ class HubImage extends StatelessWidget {
     'card:agrumi': LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [AppColors.citrus, AppColors.messinaRed],
+      colors: [AppColors.violet, AppColors.messinaRed],
     ),
     'card:tramonto': LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [AppColors.strait, AppColors.citrus],
+      colors: [AppColors.strait, AppColors.violet],
     ),
   };
 

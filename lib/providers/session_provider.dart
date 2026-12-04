@@ -163,12 +163,39 @@ class SessionProvider extends ChangeNotifier {
     return synced;
   }
 
-  /// Registra una visita già verificata con il GPS. Falso se il salvataggio
-  /// nel database va ripetuto.
-  Future<bool> recordVisit(String placeId) async {
+  /// Registra una visita già verificata con il GPS. [fromAdventure]: il
+  /// posto è una tappa del "Programma Avventura" (vale 5 punti, una volta).
+  /// Falso se il salvataggio nel database va ripetuto.
+  Future<bool> recordVisit(String placeId, {bool fromAdventure = false}) async {
     final user = _user;
-    if (user == null || user.visits.containsKey(placeId)) return true;
-    _user = user.copyWith(visits: {...user.visits, placeId: DateTime.now()});
+    if (user == null) return true;
+    final now = DateTime.now();
+    _user = user.copyWith(
+      // La prima visita resta quella mostrata nella scheda del posto.
+      visits: user.visits.containsKey(placeId)
+          ? null
+          : {...user.visits, placeId: now},
+      // L'ultima serve alle sfide in corso.
+      placeCheckIns: {...user.placeCheckIns, placeId: now},
+      adventureVisits:
+          fromAdventure && !user.adventureVisits.containsKey(placeId)
+          ? {...user.adventureVisits, placeId: now}
+          : null,
+    );
+    await _saveUserLocally();
+    final synced = await _sync();
+    notifyListeners();
+    return synced;
+  }
+
+  /// Partecipazione a un evento verificata con il GPS (10 punti, una volta
+  /// per evento).
+  Future<bool> checkInEvent(String eventId) async {
+    final user = _user;
+    if (user == null || user.eventCheckIns.containsKey(eventId)) return true;
+    _user = user.copyWith(
+      eventCheckIns: {...user.eventCheckIns, eventId: DateTime.now()},
+    );
     await _saveUserLocally();
     final synced = await _sync();
     notifyListeners();

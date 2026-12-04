@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/audio_guide.dart';
+import '../services/groq_service.dart';
+import '../services/guide_translation_service.dart';
 import '../services/speech_engine.dart';
 import 'decor.dart';
 
@@ -32,9 +35,10 @@ const guideSpeeds = [0.8, 1.0, 1.25, 1.5];
 /// lunghezza del motore vocale, pausa e ripresa precise e salti avanti e
 /// indietro di una frase o di una sezione.
 class AudioGuideController extends ChangeNotifier {
-  AudioGuideController({required this.guide, SpeechEngine? engine})
-    : _engine = engine ?? FlutterSpeechEngine() {
-    _chunks = _split(guide, _chunkLimit);
+  AudioGuideController({required AudioGuide guide, SpeechEngine? engine})
+    : _guide = guide,
+      _engine = engine ?? FlutterSpeechEngine() {
+    _chunks = _split(guide, _limit, _language);
     _engine.onProgress((offset) {
       if (_disposed) return;
       _offsetInChunk = offset;
@@ -42,11 +46,16 @@ class AudioGuideController extends ChangeNotifier {
     });
   }
 
-  final AudioGuide guide;
+  AudioGuide _guide;
+  AudioGuide get guide => _guide;
   final SpeechEngine _engine;
+
+  GuideLanguage _language = GuideLanguage.it;
+  GuideLanguage get language => _language;
 
   /// Lunghezza massima di un blocco: ben sotto il limite di Android.
   static const _chunkLimit = 320;
+  int _limit = _chunkLimit;
 
   late List<GuideChunk> _chunks;
   List<GuideChunk> get chunks => _chunks;
@@ -98,13 +107,17 @@ class AudioGuideController extends ChangeNotifier {
   Duration _duration(double characters) =>
       Duration(seconds: (characters / (14 * _speed)).round());
 
-  static List<GuideChunk> _split(AudioGuide guide, int limit) {
+  static List<GuideChunk> _split(
+    AudioGuide guide,
+    int limit,
+    GuideLanguage language,
+  ) {
     final chunks = <GuideChunk>[];
     var start = 0;
     for (final (index, section) in guide.sections.indexed) {
       // Il titolo della sezione apre la lettura, come in una vera guida.
       for (final text in [
-        '${section.kind.label}.',
+        '${section.kind.labelIn(language)}.',
         ...splitForSpeech(section.text, maxLength: limit),
       ]) {
         chunks.add(GuideChunk(section: index, text: text, start: start));
@@ -120,9 +133,14 @@ class AudioGuideController extends ChangeNotifier {
       await _engine.init();
       final max = await _engine.maxInputLength();
       if (max != null && max > 20 && max < _chunkLimit) {
-        _chunks = _split(guide, max - 10);
+        _limit = max - 10;
+        _chunks = _split(_guide, _limit, _language);
       }
       await _engine.setSpeed(_speed);
+      if (_language != GuideLanguage.it &&
+          !await _engine.setLanguage(_language.ttsCode)) {
+        throw StateError('voce ${_language.ttsCode} assente');
+      }
       _ready = true;
       return true;
     } catch (error) {
@@ -132,6 +150,30 @@ class AudioGuideController extends ChangeNotifier {
       _notify();
       return false;
     }
+  }
+
+  /// Passa alla guida [translated] nella lingua [language], dall'inizio.
+  /// Restituisce un messaggio se il telefono non ha la voce di quella lingua
+  /// (la guida resta allora quella di prima).
+  Future<String?> setLanguage(
+    GuideLanguage language,
+    AudioGuide translated,
+  ) async {
+    if (language == _language && identical(translated, _guide)) return null;
+    final wasPlaying = _isPlaying;
+    await stop();
+    if (_ready && !await _engine.setLanguage(language.ttsCode)) {
+      await _engine.setLanguage(_language.ttsCode);
+      return 'Il telefono non ha una voce in ${language.nativeName}: '
+          'installala dalle impostazioni della sintesi vocale.';
+    }
+    _language = language;
+    _guide = translated;
+    _chunks = _split(translated, _limit, language);
+    _error = null;
+    _notify();
+    if (wasPlaying) await play();
+    return null;
   }
 
   Future<void> play() async {
@@ -281,11 +323,15 @@ class AudioGuideCard extends StatelessWidget {
     super.key,
     required this.guide,
     required this.title,
+    this.placeId,
     this.engineFactory,
   });
 
   final AudioGuide guide;
   final String title;
+
+  /// Per conservare le traduzioni sul telefono.
+  final String? placeId;
 
   /// Nei test: motore vocale finto.
   final SpeechEngine Function()? engineFactory;
@@ -365,6 +411,7 @@ class AudioGuideCard extends StatelessWidget {
                 context,
                 guide: guide,
                 title: title,
+                placeId: placeId,
                 engine: engineFactory?.call(),
               ),
               icon: const Icon(Icons.play_circle_fill),
@@ -382,13 +429,19 @@ Future<void> showAudioGuidePlayer(
   BuildContext context, {
   required AudioGuide guide,
   required String title,
+  String? placeId,
   SpeechEngine? engine,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => AudioGuidePlayer(guide: guide, title: title, engine: engine),
+  builder: (_) => AudioGuidePlayer(
+    guide: guide,
+    title: title,
+    placeId: placeId,
+    engine: engine,
+  ),
 );
 
 class AudioGuidePlayer extends StatefulWidget {
@@ -396,12 +449,19 @@ class AudioGuidePlayer extends StatefulWidget {
     super.key,
     required this.guide,
     required this.title,
+    this.placeId,
     this.engine,
+    this.translator,
   });
 
+  /// Guida originale, in italiano.
   final AudioGuide guide;
   final String title;
+  final String? placeId;
   final SpeechEngine? engine;
+
+  /// Nei test: traduttore finto. Altrimenti si usa Groq dall'app.
+  final GuideTranslationService? translator;
 
   @override
   State<AudioGuidePlayer> createState() => _AudioGuidePlayerState();
@@ -415,6 +475,44 @@ class _AudioGuidePlayerState extends State<AudioGuidePlayer> {
 
   bool _showTranscript = true;
   final _sectionKeys = <int, GlobalKey>{};
+
+  /// Lingua in caricamento (traduzione in corso); null se nessuna.
+  GuideLanguage? _loading;
+
+  /// Avviso sulla lingua (traduzione o voce non disponibili).
+  String? _languageNotice;
+
+  Future<void> _changeLanguage(GuideLanguage language) async {
+    if (_loading != null || language == _controller.language) return;
+    setState(() {
+      _loading = language;
+      _languageNotice = null;
+    });
+    final translator =
+        widget.translator ??
+        GuideTranslationService(context.read<GroqService>());
+    final translated = await translator.translate(
+      widget.placeId ?? widget.title,
+      widget.guide,
+      language,
+    );
+    if (!mounted) return;
+    String? notice;
+    if (translated == null) {
+      notice =
+          'Traduzione in ${language.nativeName} non disponibile: serve la '
+          'connessione la prima volta. La guida resta in '
+          '${_controller.language.nativeName}.';
+    } else {
+      notice = await _controller.setLanguage(language, translated);
+    }
+    if (!mounted) return;
+    setState(() {
+      _loading = null;
+      _languageNotice = notice;
+    });
+  }
+
   int _shownSection = -1;
 
   void _onChange() {
@@ -488,6 +586,25 @@ class _AudioGuidePlayerState extends State<AudioGuidePlayer> {
                 ),
               ),
             Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: _LanguagePicker(
+                selected: _controller.language,
+                loading: _loading,
+                onSelected: _changeLanguage,
+              ),
+            ),
+            if (_languageNotice case final notice?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    notice,
+                    style: TextStyle(color: context.alert, fontSize: 13),
+                  ),
+                ),
+              ),
+            Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
               child: _ProgressBar(controller: _controller),
             ),
@@ -512,6 +629,53 @@ class _AudioGuidePlayerState extends State<AudioGuidePlayer> {
       ),
     );
   }
+}
+
+/// Selettore della lingua: italiano, inglese, francese, spagnolo.
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker({
+    required this.selected,
+    required this.loading,
+    required this.onSelected,
+  });
+
+  final GuideLanguage selected;
+  final GuideLanguage? loading;
+  final ValueChanged<GuideLanguage> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Lingua della guida',
+    child: Row(
+      children: [
+        Icon(Icons.translate, size: 20, color: context.muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final language in GuideLanguage.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Tooltip(
+                      message: language.nativeName,
+                      child: FilterPill(
+                        label: loading == language
+                            ? '${language.short} …'
+                            : language.short,
+                        selected: selected == language,
+                        onTap: () => onSelected(language),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PlayerHeader extends StatelessWidget {
@@ -542,7 +706,7 @@ class _PlayerHeader extends StatelessWidget {
                 liveRegion: true,
                 child: Text(
                   'Capitolo ${controller.currentSection + 1} di '
-                  '${sections.length}: ${section.kind.label}',
+                  '${sections.length}: ${section.kind.labelIn(controller.language)}',
                   style: TextStyle(color: context.muted),
                 ),
               ),
@@ -608,7 +772,7 @@ class _ProgressBarState extends State<_ProgressBar> {
                             child: Container(
                               width: 3,
                               color: context.decorative
-                                  ? AppColors.amber
+                                  ? AppColors.lavender
                                   : context.ink,
                             ),
                           ),
@@ -678,7 +842,7 @@ class _Controls extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: decorative
                       ? (controller.isPlaying
-                            ? AppColors.sunsetGradient
+                            ? AppColors.violetGradient
                             : AppColors.seaGradient)
                       : null,
                   color: decorative ? null : scheme.primary,
@@ -768,7 +932,7 @@ class _Transcript extends StatelessWidget {
   Widget build(BuildContext context) {
     final decorative = context.decorative;
     final highlight = decorative
-        ? AppColors.amber.withValues(alpha: context.isDark ? 0.30 : 0.35)
+        ? AppColors.lavender.withValues(alpha: context.isDark ? 0.30 : 0.35)
         : Theme.of(context).colorScheme.primary;
     final sections = controller.guide.sections;
     return ListView(
@@ -803,7 +967,7 @@ class _Transcript extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          section.kind.label,
+                          section.kind.labelIn(controller.language),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
@@ -818,7 +982,8 @@ class _Transcript extends StatelessWidget {
                   children: [
                     for (final (chunkIndex, chunk) in controller.chunks.indexed)
                       if (chunk.section == index &&
-                          chunk.text != '${section.kind.label}.')
+                          chunk.text !=
+                              '${section.kind.labelIn(controller.language)}.')
                         GestureDetector(
                           onTap: () => controller.jumpTo(chunkIndex),
                           child: Container(

@@ -31,9 +31,9 @@ class LocalFavorite {
 
 /// Classifica dei posti più amati da chi è registrato come messinese.
 ///
-/// Contano solo i messinesi: i loro post su un posto (un consiglio vale 3
-/// punti), i voti che danno ai post di quel posto (da -1 a +2) e i loro
-/// commenti (0,5). Ai punti della community si somma metà del punteggio del
+/// Contano solo i messinesi: i loro post su un posto (3 punti, 5 se nella
+/// categoria "Preferiti dei Messinesi"), i voti che danno ai post di quel
+/// posto (da -1 a +2) e i loro commenti (0,5). Ai punti della community si somma metà del punteggio del
 /// consiglio incluso nell'app ([Place.localPick], da 1 a 10): con pochi dati
 /// la sezione resta piena, e appena la community cresce sono i suoi voti a
 /// decidere l'ordine.
@@ -50,7 +50,7 @@ List<LocalFavorite> rankLocalFavorites({
   final byPlace = <String, List<Post>>{};
   for (final post in posts) {
     final placeId = post.placeId;
-    if (placeId == null || post.isPrivate) continue;
+    if (placeId == null || post.isPrivate || post.isDraft) continue;
     byPlace.putIfAbsent(placeId, () => []).add(post);
   }
 
@@ -63,7 +63,8 @@ List<LocalFavorite> rankLocalFavorites({
     for (final post in placePosts) {
       if (isLocal(post)) {
         recommendations++;
-        score += 3;
+        // Un post nella categoria "Preferiti dei Messinesi" vale di più.
+        score += post.localFavorite ? 5 : 3;
       }
       for (final MapEntry(key: userId, value: value) in post.ratings.entries) {
         if (!localUserIds.contains(userId)) continue;

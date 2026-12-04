@@ -96,7 +96,7 @@ class _LineMapScreenState extends State<LineMapScreen> {
                             height: 40,
                             child: MapDot(
                               icon: atmLineIcon(line.type),
-                              color: AppColors.citrus,
+                              color: AppColors.violet,
                             ),
                           ),
                       ],

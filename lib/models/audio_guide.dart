@@ -2,6 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/utils/json_utils.dart';
 
+/// Lingue dell'audioguida: codice per la sintesi vocale e nome mostrato.
+enum GuideLanguage {
+  it('it-IT', 'Italiano', 'IT'),
+  en('en-GB', 'English', 'EN'),
+  fr('fr-FR', 'Français', 'FR'),
+  es('es-ES', 'Español', 'ES');
+
+  const GuideLanguage(this.ttsCode, this.nativeName, this.short);
+
+  /// Codice BCP-47 passato a flutter_tts (es. "en-GB").
+  final String ttsCode;
+  final String nativeName;
+  final String short;
+}
+
 /// Le quattro parti di ogni audioguida, sempre in questo ordine.
 enum GuideSectionKind {
   history('Storia e contesto', Icons.history_edu, 'history'),
@@ -16,6 +31,29 @@ enum GuideSectionKind {
 
   /// Chiave nel JSON dei luoghi (`audioGuide.history`, …).
   final String jsonKey;
+
+  /// Titolo del capitolo nella lingua indicata.
+  String labelIn(GuideLanguage language) => switch (language) {
+    GuideLanguage.it => label,
+    GuideLanguage.en => const [
+      'History and context',
+      'What to look at',
+      'Curiosities and legends',
+      'Practical tip',
+    ][index],
+    GuideLanguage.fr => const [
+      'Histoire et contexte',
+      'À observer',
+      'Curiosités et légendes',
+      'Conseil pratique',
+    ][index],
+    GuideLanguage.es => const [
+      'Historia y contexto',
+      'Qué observar',
+      'Curiosidades y leyendas',
+      'Consejo práctico',
+    ][index],
+  };
 }
 
 class GuideSection {

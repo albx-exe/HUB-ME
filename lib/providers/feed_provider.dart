@@ -77,17 +77,29 @@ class FeedProvider extends ChangeNotifier {
   /// "I preferiti dai Messinesi" tra i [places] indicati.
   List<LocalFavorite> localFavorites(List<Place> places) => rankLocalFavorites(
     places: places,
-    posts: _all,
+    posts: _all.where((post) => !post.isDraft).toList(),
     localUserIds: localUserIds,
   );
+
+  /// Regola di visibilità: le bozze solo all'autore (e non nel feed), i post
+  /// "solo amici" all'autore e a chi ha con lui un follow reciproco.
+  bool canSee(Post post) {
+    final me = _user?.id;
+    if (post.isDraft) return false;
+    if (!post.isPrivate || post.authorId == me) return true;
+    return relationTo(post.authorId) == Relation.friend;
+  }
+
+  /// Bozze dell'utente attuale, dalla più recente.
+  List<Post> get myDrafts => [
+    for (final post in _all)
+      if (post.isDraft && post.authorId == _user?.id) post,
+  ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   /// Post visibili all'utente: prima quelli degli amici, poi dei seguiti,
   /// poi della community, ciascun gruppo dal più recente.
   List<Post> get posts {
-    final visible = [
-      for (final post in _all)
-        if (!post.isPrivate || post.authorId == _user?.id) post,
-    ];
+    final visible = _all.where(canSee).toList();
     int rank(Post post) => switch (relationTo(post.authorId)) {
       Relation.friend => 0,
       Relation.following => 1,
@@ -183,9 +195,12 @@ class FeedProvider extends ChangeNotifier {
   Iterable<Post> postsOfPlace(String placeId) =>
       posts.where((post) => post.placeId == placeId);
 
+  /// Pubblica un post o salva una bozza; se esiste già (bozza modificata o
+  /// pubblicata) lo sostituisce.
   Future<void> publish(Post post) async {
     await _database!.addPost(post);
-    _all = [post, ..._all];
+    _all = [post, ..._all.where((item) => item.id != post.id)]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     notifyListeners();
   }
 

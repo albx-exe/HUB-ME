@@ -24,6 +24,12 @@ abstract final class ApiConfig {
     'JSONBIN_ITINERARIES_BIN_ID',
   );
 
+  /// Facoltativo: bin `{"challenges": []}` per le sfide tra amici. Senza, le
+  /// sfide restano sul telefono e gli amici non ricevono l'invito.
+  static const challengesBinId = String.fromEnvironment(
+    'JSONBIN_CHALLENGES_BIN_ID',
+  );
+
   // --- Groq (endpoint compatibile OpenAI) ---
   static const groqBaseUrl = 'https://api.groq.com/openai/v1';
   static const groqApiKey = String.fromEnvironment('GROQ_API_KEY');

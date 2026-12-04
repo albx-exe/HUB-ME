@@ -33,7 +33,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
       length: 2,
       child: Scaffold(
         floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: AppColors.citrus,
+          backgroundColor: AppColors.violet,
           foregroundColor: Colors.white,
           onPressed: () => Navigator.push(
             context,
@@ -163,7 +163,7 @@ class _AdventureCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: total == 0 ? 0 : done / total,
-                    color: AppColors.citrus,
+                    color: AppColors.violet,
                     borderRadius: BorderRadius.circular(8),
                     minHeight: 8,
                   ),
@@ -210,7 +210,7 @@ class _QuickActions extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconBubble(icon, color: AppColors.citrus),
+                    IconBubble(icon, color: AppColors.violet),
                     const SizedBox(height: 10),
                     Text(
                       title,

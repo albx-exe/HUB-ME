@@ -12,8 +12,7 @@ import '../../widgets/decor.dart';
 import '../../widgets/hub_map.dart';
 import '../../core/constants/territory.dart';
 import '../../providers/session_provider.dart';
-import '../../services/location_service.dart';
-import '../../services/rewards_service.dart';
+import '../rewards/check_in.dart';
 import '../rewards/rewards_screen.dart';
 
 import 'package:flutter_map/flutter_map.dart';
@@ -135,7 +134,11 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                     _LocalTip(tip: pick.tip),
                   ],
                   const SizedBox(height: 20),
-                  AudioGuideCard(guide: place.guide, title: place.name),
+                  AudioGuideCard(
+                    guide: place.guide,
+                    title: place.name,
+                    placeId: place.id,
+                  ),
                   const SizedBox(height: 20),
                   _SummaryBox(
                     summary: _summary,
@@ -226,12 +229,12 @@ class _LocalTip extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: context.decorative
-          ? AppColors.amber.withValues(alpha: context.isDark ? 0.14 : 0.18)
+          ? AppColors.lavender.withValues(alpha: context.isDark ? 0.14 : 0.18)
           : null,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(
         color: context.decorative
-            ? AppColors.amber.withValues(alpha: 0.5)
+            ? AppColors.lavender.withValues(alpha: 0.5)
             : context.ink,
         width: context.decorative ? 1 : 2,
       ),
@@ -342,7 +345,7 @@ class _PlaceMapCard extends StatelessWidget {
               height: 40,
               child: MapDot(
                 icon: categoryIcon(place.category),
-                color: AppColors.citrus,
+                color: AppColors.violet,
                 size: 40,
               ),
             ),
@@ -367,38 +370,9 @@ class _CheckInCardState extends State<_CheckInCard> {
   bool _isChecking = false;
 
   Future<void> _checkIn() async {
-    final session = context.read<SessionProvider>();
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _isChecking = true);
-    final position = await LocationService().currentPosition(
-      privacyConsent: session.sensorsAllowed,
-      fresh: true,
-    );
-    if (!mounted) return;
-    setState(() => _isChecking = false);
-    if (position == null) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Serve la posizione: attiva il GPS e il consenso '
-            'ai sensori nel profilo.',
-          ),
-        ),
-      );
-      return;
-    }
-    if (!RewardsService.isNear(position, widget.place.position)) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Sembri lontano da qui: avvicinati e riprova.'),
-        ),
-      );
-      return;
-    }
-    await session.recordVisit(widget.place.id);
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Visita registrata! Guarda i tuoi premi.')),
-    );
+    await checkInPlace(context, widget.place);
+    if (mounted) setState(() => _isChecking = false);
   }
 
   @override
@@ -411,27 +385,25 @@ class _CheckInCardState extends State<_CheckInCard> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: IconBubble(
           visitedAt == null ? Icons.where_to_vote_outlined : Icons.verified,
-          color: AppColors.citrus,
+          color: AppColors.violet,
         ),
         title: Text(visitedAt == null ? 'Sei qui?' : 'Visitato'),
         subtitle: Text(
           visitedAt == null
-              ? 'Registra la visita e accumula premi'
-              : 'Il ${visitedAt.day}/${visitedAt.month}/${visitedAt.year}',
+              ? 'Registra la visita: nel Programma Avventura vale 5 punti'
+              : 'Il ${visitedAt.day}/${visitedAt.month}/${visitedAt.year} · '
+                    'tocca per i tuoi punti',
         ),
-        trailing: visitedAt == null
-            ? FilledButton(
-                onPressed: _isChecking ? null : _checkIn,
-                child: Text(_isChecking ? '…' : 'Sono qui'),
-              )
-            : TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const RewardsScreen(),
-                  ),
-                ),
-                child: const Text('Premi'),
+        // Anche dopo la prima visita: conta per le avventure e le sfide.
+        trailing: FilledButton(
+          onPressed: _isChecking ? null : _checkIn,
+          child: Text(_isChecking ? '…' : 'Sono qui'),
+        ),
+        onTap: visitedAt == null
+            ? null
+            : () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
               ),
       ),
     );

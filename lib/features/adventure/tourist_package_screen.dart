@@ -224,7 +224,7 @@ class _TouristPackageScreenState extends State<TouristPackageScreen> {
                     polylines: [
                       Polyline(
                         points: [start, ...tour.map((place) => place.position)],
-                        color: AppColors.citrus,
+                        color: AppColors.violet,
                         strokeWidth: 4,
                       ),
                     ],
@@ -241,7 +241,7 @@ class _TouristPackageScreenState extends State<TouristPackageScreen> {
                           width: 30,
                           height: 30,
                           child: CircleAvatar(
-                            backgroundColor: AppColors.citrus,
+                            backgroundColor: AppColors.violet,
                             child: Text(
                               '${index + 1}',
                               style: const TextStyle(color: Colors.white),

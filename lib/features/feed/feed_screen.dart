@@ -79,6 +79,21 @@ class _FeedScreenState extends State<FeedScreen> {
         subtitle: 'I posti del cuore di chi vive qui',
         icon: Icons.favorite,
         color: context.warm,
+        // Solo i messinesi consigliano: apre la creazione del post con la
+        // categoria "Preferiti dei Messinesi" già scelta.
+        trailing: userType == UserType.messinese
+            ? TextButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        const CreatePostScreen(asLocalFavorite: true),
+                  ),
+                ),
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const Text('Messinese'),
+              )
+            : null,
       ),
       _FavoritesCarousel(favorites: favorites, loading: places.isEmpty),
       const SizedBox(height: 10),
@@ -279,7 +294,7 @@ class _FavoriteCard extends StatelessWidget {
                   child: place.imageRef == null
                       ? DecoratedBox(
                           decoration: const BoxDecoration(
-                            gradient: AppColors.sunsetGradient,
+                            gradient: AppColors.violetGradient,
                           ),
                           child: Icon(
                             categoryIcon(place.category),
@@ -378,7 +393,7 @@ class _ChosenBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        gradient: AppColors.sunsetGradient,
+        gradient: AppColors.violetGradient,
         borderRadius: BorderRadius.circular(40),
         boxShadow: const [
           BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 2)),
@@ -473,7 +488,7 @@ class _Notice extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: context.decorative
-          ? AppColors.amber.withValues(alpha: 0.22)
+          ? AppColors.lavender.withValues(alpha: 0.22)
           : Colors.black,
       borderRadius: BorderRadius.circular(14),
       border: context.decorative

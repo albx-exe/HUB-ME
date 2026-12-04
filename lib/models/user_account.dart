@@ -48,7 +48,22 @@ class UserAccount {
     this.showEmail = false,
     this.following = const {},
     this.userType,
+    this.placeCheckIns = const {},
+    this.adventureVisits = const {},
+    this.eventCheckIns = const {},
   });
+
+  /// Ultimo check-in GPS in ogni posto: serve alle sfide, che contano solo
+  /// le visite fatte mentre la sfida è in corso.
+  final Map<String, DateTime> placeCheckIns;
+
+  /// Posti del "Programma Avventura" raggiunti e verificati con il GPS
+  /// (5 punti ciascuno, una volta per posto).
+  final Map<String, DateTime> adventureVisits;
+
+  /// Eventi a cui l'utente ha partecipato, verificati con il GPS mentre
+  /// l'evento era in corso (10 punti ciascuno).
+  final Map<String, DateTime> eventCheckIns;
 
   /// Email Google: resta sul telefono e va nel database solo se l'utente
   /// sceglie di mostrarla nel profilo ([showEmail]).
@@ -104,12 +119,21 @@ class UserAccount {
       ...readStringList(json, 'friends'),
     },
     userType: UserType.values.asNameMap()[json['userType']],
-    visits: {
-      for (final entry in readMap(json, 'visits').entries)
-        if (entry.value is String && DateTime.tryParse(entry.value) != null)
-          entry.key: DateTime.parse(entry.value as String).toLocal(),
-    },
+    visits: _readDates(json, 'visits'),
+    placeCheckIns: _readDates(json, 'placeCheckIns'),
+    adventureVisits: _readDates(json, 'adventureVisits'),
+    eventCheckIns: _readDates(json, 'eventCheckIns'),
   );
+
+  static Map<String, DateTime> _readDates(JsonMap json, String key) => {
+    for (final entry in readMap(json, key).entries)
+      if (entry.value is String && DateTime.tryParse(entry.value) != null)
+        entry.key: DateTime.parse(entry.value as String).toLocal(),
+  };
+
+  static JsonMap _writeDates(Map<String, DateTime> dates) => {
+    for (final entry in dates.entries) entry.key: writeDate(entry.value),
+  };
 
   JsonMap toJson() => {
     'id': id,
@@ -126,9 +150,10 @@ class UserAccount {
     // Vecchio nome, per le versioni dell'app già installate.
     'friends': following.toList(),
     'userType': userType?.name,
-    'visits': {
-      for (final entry in visits.entries) entry.key: writeDate(entry.value),
-    },
+    'visits': _writeDates(visits),
+    'placeCheckIns': _writeDates(placeCheckIns),
+    'adventureVisits': _writeDates(adventureVisits),
+    'eventCheckIns': _writeDates(eventCheckIns),
   };
 
   /// Versione per il database: senza gli interessi privati.
@@ -152,6 +177,9 @@ class UserAccount {
     bool? showEmail,
     Set<String>? following,
     UserType? userType,
+    Map<String, DateTime>? placeCheckIns,
+    Map<String, DateTime>? adventureVisits,
+    Map<String, DateTime>? eventCheckIns,
   }) => UserAccount(
     id: id,
     displayName: displayName ?? this.displayName,
@@ -166,5 +194,8 @@ class UserAccount {
     showEmail: showEmail ?? this.showEmail,
     following: following ?? this.following,
     userType: userType ?? this.userType,
+    placeCheckIns: placeCheckIns ?? this.placeCheckIns,
+    adventureVisits: adventureVisits ?? this.adventureVisits,
+    eventCheckIns: eventCheckIns ?? this.eventCheckIns,
   );
 }

@@ -9,6 +9,7 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/privacy/privacy_screen.dart';
 import 'providers/adventure_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/challenge_provider.dart';
 import 'providers/feed_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/theme_provider.dart';
@@ -83,6 +84,12 @@ class HubMeApp extends StatelessWidget {
           ),
           update: (_, session, adventure) =>
               adventure!..setUser(session.user, session.store),
+        ),
+        // Sfide e punti: seguono la sessione come gli itinerari.
+        ChangeNotifierProxyProvider<SessionProvider, ChallengeProvider>(
+          create: (_) => ChallengeProvider(database: session.store),
+          update: (_, session, challenges) =>
+              challenges!..setUser(session.user, session.store),
         ),
         Provider.value(value: seed),
         Provider.value(value: media),

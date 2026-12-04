@@ -64,8 +64,8 @@ class _CompassPainter extends CustomPainter {
         ..close(),
       Paint()..color = color,
     );
-    facet(AppColors.citrus, 13, -16, -1);
-    facet(const Color(0xFFD97F36), 13, -16, 1);
+    facet(AppColors.violet, 13, -16, -1);
+    facet(AppColors.violet, 13, -16, 1);
     facet(Colors.white, -13, 16, -1);
     facet(const Color(0xFFC3D6E6), -13, 16, 1);
   }
@@ -86,7 +86,7 @@ class AppIconImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(size * 0.24),
       boxShadow: [
         BoxShadow(
-          color: AppColors.citrus.withValues(alpha: 0.45),
+          color: AppColors.violet.withValues(alpha: 0.45),
           blurRadius: size * 0.4,
         ),
       ],

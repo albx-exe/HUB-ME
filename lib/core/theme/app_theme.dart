@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palette dello Stretto e della Sicilia: blu mare profondo, ciano delle
-/// acque basse, ambra del sole e terracotta delle ceramiche.
+/// Palette: blu dello Stretto e ciano del mare, con il viola come colore
+/// d'accento (pulsanti, icone attive, richiami e premi).
 abstract final class AppColors {
   static const strait = Color(0xFF1D5FD1); // blu dello Stretto
   static const sea = Color(0xFF4C9BFF); // azzurro mare
   static const deepSea = Color(0xFF0B3D91); // blu mare profondo
   static const cyan = Color(0xFF22B5D8); // acqua bassa sulla sabbia
-  static const amber = Color(0xFFF4A62A); // sole e agrumi
 
-  /// Accento caldo terracotta (il nome resta per compatibilità con il resto
-  /// del codice). Il testo bianco sopra ha contrasto 4,9:1.
-  static const citrus = Color(0xFFC2491F);
+  /// Viola d'accento. Il testo bianco sopra ha contrasto 5,7:1.
+  static const violet = Color(0xFF7C3AED);
 
-  /// Ambra chiara, leggibile su foto scure e fondi notturni (11:1).
-  static const violetLight = Color(0xFFFFC56B);
+  /// Viola tenue per fondi, evidenziazioni e tacche.
+  static const lavender = Color(0xFFA78BFA);
+
+  /// Viola chiaro, leggibile su foto scure e fondi notturni.
+  static const violetLight = Color(0xFFC4B5FD);
   static const messinaRed = Color(0xFFE5484D); // rosso Messina
   static const heart = Color(0xFFFF5A5F);
 
@@ -41,11 +42,11 @@ abstract final class AppColors {
     colors: [deepSea, strait, cyan],
   );
 
-  /// Tramonto sullo Stretto: per i richiami caldi (premi, Messinesi).
-  static const sunsetGradient = LinearGradient(
+  /// Gradiente viola: per i richiami (premi, Messinesi, sfide).
+  static const violetGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [citrus, Color(0xFFE07A2F), amber],
+    colors: [Color(0xFF5B21B6), violet, lavender],
   );
 
   /// Riempimento delle card: una luce appena accennata dall'alto.
@@ -100,9 +101,9 @@ extension HubColors on BuildContext {
   bool get decorative =>
       Theme.of(this).extension<HubStyle>()?.decorative ?? true;
 
-  /// Accento caldo leggibile come testo o icona (ambra in alto contrasto).
+  /// Accento viola leggibile come testo o icona (giallo in alto contrasto).
   Color get warm => decorative
-      ? (isDark ? AppColors.violetLight : AppColors.citrus)
+      ? (isDark ? AppColors.violetLight : AppColors.violet)
       : _scheme.primary;
 }
 
@@ -114,7 +115,7 @@ abstract final class AppTheme {
       onPrimary: Colors.white,
       secondary: AppColors.sea,
       // Testo scuro sull'oro: il bianco avrebbe un contrasto insufficiente.
-      tertiary: AppColors.citrus,
+      tertiary: AppColors.violet,
       onTertiary: Colors.white,
       error: AppColors.messinaRed,
       onError: Colors.white,
@@ -135,7 +136,7 @@ abstract final class AppTheme {
       primary: AppColors.nightPrimary,
       onPrimary: const Color(0xFF00214A),
       secondary: AppColors.sea,
-      tertiary: AppColors.citrus,
+      tertiary: AppColors.violet,
       onTertiary: Colors.white,
       error: AppColors.nightRed,
       onError: AppColors.ink,
@@ -286,7 +287,7 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? (decorative ? AppColors.citrus : scheme.primary)
+              ? (decorative ? AppColors.violet : scheme.primary)
               : null,
         ),
         thumbColor: WidgetStateProperty.resolveWith(

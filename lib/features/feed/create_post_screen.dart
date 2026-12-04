@@ -15,12 +15,21 @@ import '../../providers/session_provider.dart';
 import '../../services/groq_service.dart';
 import '../../services/jsonbin_service.dart';
 import '../../services/media_service.dart';
+import '../../widgets/decor.dart';
 import '../../widgets/hub_image.dart';
 import 'location_picker_screen.dart';
 
-/// Creazione di un post: foto o video, posizione, testo e hashtag AI.
+/// Creazione di un post: foto o video (facoltativi), posizione, testo e
+/// hashtag AI. Si può pubblicare subito o salvare come bozza; con [draft]
+/// si riprende una bozza salvata.
 class CreatePostScreen extends StatefulWidget {
-  const CreatePostScreen({super.key});
+  const CreatePostScreen({super.key, this.draft, this.asLocalFavorite = false});
+
+  /// Bozza da modificare; null per un post nuovo.
+  final Post? draft;
+
+  /// Apre il form già nella categoria "Preferiti dei Messinesi".
+  final bool asLocalFavorite;
 
   @override
   State<CreatePostScreen> createState() => _CreatePostScreenState();
@@ -43,6 +52,44 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   String _imageRef = HubImage.cards.keys.first;
 
   bool _isPrivate = false;
+
+  /// Categoria "Preferiti dei Messinesi".
+  late bool _localFavorite = widget.asLocalFavorite;
+
+  /// Foto e video già caricati nella bozza, oltre al primo.
+  List<PostMedia> _keptExtra = const [];
+  bool _isSavingDraft = false;
+
+  /// Valore di [_imageRef] per un post senza foto.
+  static const _noPhoto = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = widget.draft;
+    if (draft == null) return;
+    _description.text = draft.description;
+    _imageRef = draft.imageRef;
+    _keptExtra = draft.extraMedia;
+    _isPrivate = draft.isPrivate;
+    _localFavorite = draft.localFavorite || widget.asLocalFavorite;
+    _hashtags.addAll(draft.hashtags);
+    final placeId = draft.placeId;
+    final place = placeId == null
+        ? null
+        : context.read<CatalogProvider>().placeById(placeId);
+    final position = draft.position;
+    if (place != null) {
+      _place = place;
+    } else if (position != null) {
+      _picked = PickedLocation(
+        position: position,
+        name: draft.placeName ?? 'Punto sulla mappa',
+      );
+    }
+    _placeField.text = _placeName ?? '';
+  }
+
   List<String> _suggestions = [];
   final Set<String> _hashtags = {};
   bool _suggestedByAi = false;
@@ -165,19 +212,28 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     });
   }
 
-  Future<void> _publish() async {
+  /// Pubblica, oppure con [asDraft] salva come bozza.
+  Future<void> _save({required bool asDraft}) async {
     final user = context.read<SessionProvider>().user;
     final text = _description.text.trim();
     if (user == null) return;
-    if (text.isEmpty) {
+    if (text.isEmpty && !asDraft) {
       _show('Scrivi una descrizione.');
+      return;
+    }
+    if (_localFavorite && _place == null && !asDraft) {
+      _show(
+        'Per i Preferiti dei Messinesi scegli un posto dall’elenco in '
+        '“Dove sei?”.',
+      );
       return;
     }
     final feed = context.read<FeedProvider>();
     final media = context.read<MediaService>();
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final place = _place;
-    setState(() => _isPublishing = true);
+    setState(() => asDraft ? _isSavingDraft = true : _isPublishing = true);
     try {
       final uploaded = <PostMedia>[
         for (final (file, isVideo) in _files)
@@ -188,15 +244,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       ];
       final first = uploaded.firstOrNull;
       final ref = first?.ref ?? _imageRef;
+      // Foto della bozza ancora valide se non ne sono state scelte di nuove.
+      final keepDraftMedia =
+          first == null && _imageRef == widget.draft?.imageRef;
       await feed.publish(
         Post(
-          id: const Uuid().v4(),
+          id: widget.draft?.id ?? const Uuid().v4(),
           authorId: user.id,
           authorName: user.displayName,
           authorPhotoUrl: user.photoUrl,
           imageRef: ref,
           mediaType: first?.type ?? MediaType.image,
-          extraMedia: uploaded.skip(1).toList(),
+          extraMedia: keepDraftMedia ? _keptExtra : uploaded.skip(1).toList(),
           imageCredit: first == null && place != null && ref == place.imageRef
               ? place.imageCredit
               : null,
@@ -208,52 +267,113 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           hashtags: _hashtags.toList(),
           isPrivate: _isPrivate,
           authorType: user.userType,
+          isDraft: asDraft,
+          localFavorite: _localFavorite && place != null,
         ),
       );
+      if (asDraft) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Bozza salvata: la trovi nel profilo, in “Le mie bozze”.',
+            ),
+          ),
+        );
+      }
       navigator.pop();
     } on MediaException catch (error) {
       _show(error.message);
     } on JsonBinException catch (error) {
       _show(error.message);
     }
-    if (mounted) setState(() => _isPublishing = false);
+    if (mounted) {
+      setState(() {
+        _isPublishing = false;
+        _isSavingDraft = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final places = context.watch<CatalogProvider>().places;
+    final isLocal = context.select<SessionProvider, bool>(
+      (s) => s.user?.isLocal ?? false,
+    );
     final placePhoto = _place?.imageRef;
     final firstFile = _files.firstOrNull;
+    final noPhoto = firstFile == null && _imageRef == _noPhoto;
+    final busy = _isPublishing || _isSavingDraft;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuovo post')),
+      appBar: AppBar(
+        title: Text(widget.draft == null ? 'Nuovo post' : 'Modifica bozza'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          if (_localFavorite)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: HubPill(
+                  label: 'Categoria: Preferiti dei Messinesi',
+                  icon: Icons.favorite,
+                ),
+              ),
+            ),
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: AspectRatio(
-              aspectRatio: 1.25,
-              child: firstFile == null
-                  ? HubImage(_imageRef)
-                  : firstFile.$2
-                  ? const ColoredBox(
-                      color: Color(0xFF0B1220),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.videocam, size: 48, color: Colors.white),
-                            SizedBox(height: 8),
-                            Text(
-                              'Video pronto',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ],
-                        ),
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              child: noPhoto
+                  ? Container(
+                      height: 72,
+                      color: context.card,
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.notes, color: context.muted),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Post senza foto: solo testo',
+                            style: TextStyle(color: context.muted),
+                          ),
+                        ],
                       ),
                     )
-                  : Image.file(File(firstFile.$1.path), fit: BoxFit.cover),
+                  : AspectRatio(
+                      aspectRatio: 1.25,
+                      child: firstFile == null
+                          ? HubImage(_imageRef)
+                          : firstFile.$2
+                          ? const ColoredBox(
+                              color: Color(0xFF0B1220),
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.videocam,
+                                      size: 48,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'Video pronto',
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : Image.file(
+                              File(firstFile.$1.path),
+                              fit: BoxFit.cover,
+                            ),
+                    ),
             ),
           ),
           if (_files.length > 1) ...[
@@ -340,6 +460,35 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Semantics(
+                    button: true,
+                    selected: noPhoto,
+                    label: 'Nessuna foto',
+                    child: GestureDetector(
+                      onTap: () => setState(() {
+                        _files.clear();
+                        _imageRef = _noPhoto;
+                      }),
+                      child: Container(
+                        width: 60,
+                        decoration: BoxDecoration(
+                          color: context.card,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            width: noPhoto ? 3 : 1,
+                            color: noPhoto ? AppColors.violet : context.outline,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.hide_image_outlined,
+                          color: context.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 for (final ref in [?placePhoto, ...HubImage.cards.keys])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -360,7 +509,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             border: Border.all(
                               width: 3,
                               color: _files.isEmpty && ref == _imageRef
-                                  ? AppColors.citrus
+                                  ? AppColors.violet
                                   : Colors.transparent,
                             ),
                           ),
@@ -440,7 +589,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ),
           OutlinedButton.icon(
             onPressed: _isSuggesting ? null : _suggest,
-            icon: const Icon(Icons.auto_awesome, color: AppColors.citrus),
+            icon: const Icon(Icons.auto_awesome, color: AppColors.violet),
             label: Text(
               _isSuggesting ? 'Sto pensando…' : 'Suggerisci Hashtag con AI',
             ),
@@ -484,16 +633,35 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            secondary: Icon(_isPrivate ? Icons.lock : Icons.public),
-            title: const Text('Post privato'),
-            subtitle: const Text('Nell’app lo vedi solo tu'),
+            secondary: Icon(_isPrivate ? Icons.handshake : Icons.public),
+            title: const Text('Visibile solo agli amici'),
+            subtitle: const Text(
+              'Lo vedono solo le persone che segui e che ti seguono',
+            ),
             value: _isPrivate,
             onChanged: (value) => setState(() => _isPrivate = value),
           ),
+          if (isLocal || _localFavorite)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.favorite_outline),
+              title: const Text('Preferiti dei Messinesi'),
+              subtitle: const Text(
+                'Consiglia questo posto: conta di più nella sezione della Home',
+              ),
+              value: _localFavorite,
+              onChanged: (value) => setState(() => _localFavorite = value),
+            ),
           const SizedBox(height: 12),
           _PostMeButton(
             isBusy: _isPublishing,
-            onPressed: _isPublishing ? null : _publish,
+            onPressed: busy ? null : () => _save(asDraft: false),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: busy ? null : () => _save(asDraft: true),
+            icon: const Icon(Icons.save_outlined),
+            label: Text(_isSavingDraft ? 'Salvataggio…' : 'Salva come bozza'),
           ),
         ],
       ),

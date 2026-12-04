@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config/api_config.dart';
 import '../core/utils/json_utils.dart';
+import '../models/challenge.dart';
 import '../models/itinerary.dart';
 import '../models/place.dart';
 import '../models/post.dart';
@@ -36,6 +37,9 @@ class JsonBinConfig {
             // Facoltativo: senza, i posti aggiunti restano sul telefono.
             if (ApiConfig.placesBinId.isNotEmpty)
               'places': ApiConfig.placesBinId,
+            // Facoltativo: senza, le sfide restano sul telefono.
+            if (ApiConfig.challengesBinId.isNotEmpty)
+              'challenges': ApiConfig.challengesBinId,
           },
         );
 
@@ -212,6 +216,44 @@ class JsonBinService {
     (items) => items.removeWhere((item) => item['id'] == id),
   );
 
+  // --- Sfide tra amici -----------------------------------------------------
+
+  /// Vero se le sfide sono condivise tra telefoni (bin configurato).
+  bool get sharesChallenges => _configFor('challenges') != null;
+
+  Future<List<Challenge>> fetchChallenges() async =>
+      (await _read('challenges')).map(Challenge.fromJson).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  Future<void> saveChallenge(Challenge challenge) =>
+      _upsert('challenges', challenge.toJson());
+
+  /// Modifica una sfida leggendo la versione più recente: due amici che
+  /// rispondono insieme non si sovrascrivono. [change] restituisce null se
+  /// non c'è niente da cambiare (per esempio: risultato già deciso).
+  Future<Challenge> updateChallenge(
+    String id,
+    Challenge? Function(Challenge) change,
+  ) async {
+    Challenge? result;
+    await _modify('challenges', (items) {
+      final index = items.indexWhere((item) => item['id'] == id);
+      if (index < 0) {
+        throw const JsonBinException('Questa sfida non esiste più.');
+      }
+      final current = Challenge.fromJson(items[index]);
+      final changed = change(current);
+      result = changed ?? current;
+      if (changed != null) items[index] = changed.toJson();
+    });
+    return result!;
+  }
+
+  Future<void> deleteChallenge(String id) => _modify(
+    'challenges',
+    (items) => items.removeWhere((item) => item['id'] == id),
+  );
+
   // --- Privacy (GDPR) ------------------------------------------------------
 
   /// Diritto alla cancellazione: elimina tutto ciò che riguarda l'utente.
@@ -234,6 +276,10 @@ class JsonBinService {
             .toJson();
       }
     });
+    await _modify(
+      'challenges',
+      (items) => items.removeWhere((item) => item['creatorId'] == userId),
+    );
     await _modify(
       'users',
       (items) => items.removeWhere((item) => item['id'] == userId),

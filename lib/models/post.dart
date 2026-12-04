@@ -77,7 +77,19 @@ class Post {
     this.isPrivate = false,
     this.extraMedia = const [],
     this.authorType,
+    this.isDraft = false,
+    this.localFavorite = false,
   });
+
+  /// Bozza: la vede solo l'autore, nella schermata "Le mie bozze".
+  final bool isDraft;
+
+  /// Categoria "Preferiti dei Messinesi": il consiglio di un messinese su un
+  /// posto del catalogo. Conta di più nella sezione della Home.
+  final bool localFavorite;
+
+  /// Falso per i post di solo testo (senza foto né video).
+  bool get hasMedia => imageRef.isNotEmpty;
 
   /// Messinese o turista al momento della pubblicazione: serve per "I
   /// preferiti dai Messinesi". Null nei post più vecchi.
@@ -90,7 +102,7 @@ class Post {
   final List<PostMedia> extraMedia;
 
   List<PostMedia> get allMedia => [
-    PostMedia(imageRef, mediaType),
+    if (imageRef.isNotEmpty) PostMedia(imageRef, mediaType),
     ...extraMedia,
   ];
 
@@ -119,7 +131,9 @@ class Post {
   final Map<String, int> ratings;
   final List<Comment> comments;
 
-  /// Visibile solo all'autore nell'app. Non è cifrato nel database.
+  /// "Visibile solo agli amici": nell'app lo vedono l'autore e chi ha con
+  /// lui un follow reciproco. Il nome del campo resta per compatibilità con
+  /// i post già salvati. Non è cifrato nel database.
   final bool isPrivate;
 
   /// L'icona del globo è attiva solo se il post ha una posizione.
@@ -171,6 +185,8 @@ class Post {
         PostMedia.fromJson,
       ).where((item) => item.ref.isNotEmpty).take(maxMedia - 1).toList(),
       authorType: UserType.values.asNameMap()[json['authorType']],
+      isDraft: readBool(json, 'isDraft'),
+      localFavorite: readBool(json, 'localFavorite'),
     );
   }
 
@@ -195,10 +211,17 @@ class Post {
       'isPrivate': isPrivate,
       'extraMedia': extraMedia.map((item) => item.toJson()).toList(),
       'authorType': authorType?.name,
+      'isDraft': isDraft,
+      'localFavorite': localFavorite,
     };
   }
 
-  Post copyWith({Map<String, int>? ratings, List<Comment>? comments}) => Post(
+  Post copyWith({
+    Map<String, int>? ratings,
+    List<Comment>? comments,
+    bool? isDraft,
+    DateTime? createdAt,
+  }) => Post(
     id: id,
     authorId: authorId,
     authorName: authorName,
@@ -207,7 +230,7 @@ class Post {
     mediaType: mediaType,
     imageCredit: imageCredit,
     description: description,
-    createdAt: createdAt,
+    createdAt: createdAt ?? this.createdAt,
     placeId: placeId,
     placeName: placeName,
     position: position,
@@ -217,5 +240,7 @@ class Post {
     isPrivate: isPrivate,
     extraMedia: extraMedia,
     authorType: authorType,
+    isDraft: isDraft ?? this.isDraft,
+    localFavorite: localFavorite,
   );
 }

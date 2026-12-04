@@ -217,18 +217,14 @@ void main() {
       );
     });
 
-    test('premi: soglie, vicinanza e codice stabile', () {
-      expect(RewardsService.unlocked(2), isEmpty);
-      expect(RewardsService.unlocked(6).map((r) => r.visits), [3, 6]);
-      expect(RewardsService.next(6)!.visits, 10);
-      final reward = RewardsService.rewards.first;
+    test('premi: vicinanza e codice stabile', () {
       expect(
-        RewardsService.couponCode('u1', reward),
-        RewardsService.couponCode('u1', reward),
+        RewardsService.couponCode('u1', 'p50-0'),
+        RewardsService.couponCode('u1', 'p50-0'),
       );
       expect(
-        RewardsService.couponCode('u1', reward),
-        isNot(RewardsService.couponCode('u2', reward)),
+        RewardsService.couponCode('u1', 'p50-0'),
+        isNot(RewardsService.couponCode('u2', 'p50-0')),
       );
       const duomo = LatLng(38.192231, 15.555286);
       expect(

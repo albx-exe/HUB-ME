@@ -49,6 +49,17 @@ class FakeSpeech implements SpeechEngine {
   @override
   Future<void> setSpeed(double speed) async => this.speed = speed;
 
+  /// Lingue con una voce installata.
+  Set<String> voices = {'it-IT', 'en-GB', 'fr-FR'};
+  String language = 'it-IT';
+
+  @override
+  Future<bool> setLanguage(String code) async {
+    if (!voices.contains(code)) return false;
+    language = code;
+    return true;
+  }
+
   @override
   void onProgress(void Function(int offset) callback) {}
 

@@ -14,7 +14,7 @@ const radarIcons = {
 
 const radarColors = {
   RadarTargetType.place: AppColors.sea,
-  RadarTargetType.event: AppColors.citrus,
+  RadarTargetType.event: AppColors.violet,
   RadarTargetType.atmStop: Color(0xFF7BD389),
 };
 
@@ -203,7 +203,7 @@ class _RadarPainter extends CustomPainter {
     final text = TextPainter(
       text: const TextSpan(
         text: 'N',
-        style: TextStyle(color: AppColors.citrus, fontWeight: FontWeight.w800),
+        style: TextStyle(color: AppColors.violet, fontWeight: FontWeight.w800),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

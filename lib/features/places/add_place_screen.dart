@@ -126,7 +126,7 @@ class _AddPlaceScreenState extends State<AddPlaceScreen> {
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
                   color: identical(result, chosen)
-                      ? AppColors.citrus
+                      ? AppColors.violet
                       : context.outline,
                   width: identical(result, chosen) ? 2 : 1,
                 ),
@@ -160,7 +160,7 @@ class _AddPlaceScreenState extends State<AddPlaceScreen> {
                       height: 40,
                       child: MapDot(
                         icon: categoryIcon(chosen.category),
-                        color: AppColors.citrus,
+                        color: AppColors.violet,
                         size: 40,
                       ),
                     ),

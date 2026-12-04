@@ -15,6 +15,10 @@ abstract class SpeechEngine {
   /// [speed] 1 = velocità naturale.
   Future<void> setSpeed(double speed);
 
+  /// Voce della lingua indicata (es. "en-GB"). Falso se il telefono non ha
+  /// una voce per quella lingua.
+  Future<bool> setLanguage(String code);
+
   /// Posizione (in caratteri) dentro la frase che si sta leggendo.
   void onProgress(void Function(int offset) callback);
 
@@ -59,6 +63,18 @@ class FlutterSpeechEngine implements SpeechEngine {
 
   @override
   Future<void> stop() => _tts.stop();
+
+  @override
+  Future<bool> setLanguage(String code) async {
+    try {
+      final available = await _tts.isLanguageAvailable(code);
+      if (available == false) return false;
+      await _tts.setLanguage(code);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<void> setSpeed(double speed) =>

@@ -140,93 +140,107 @@ class _PostCardState extends State<PostCard> with PostActions {
                     )
                   : null,
             ),
-            GestureDetector(
-              onTap: _openDetail,
-              onDoubleTap: () {
-                rate(5);
-                setState(() => _showHeart = true);
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        MediaCarousel(
-                          media: post.allMedia,
-                          itemBuilder: mediaPreview,
-                        ),
-                        if (placeName != null) ...[
-                          const IgnorePointer(child: PhotoScrim()),
-                          Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                10,
-                                0,
-                                10,
-                                credit == null ? 10 : 30,
-                              ),
-                              child: HubPill(
-                                label: placeName,
-                                icon: Icons.place,
-                                color: AppColors.violetLight,
-                                onPhoto: true,
-                              ),
-                            ),
+            // Post di solo testo: niente riquadro della foto, layout compatto
+            // con recensione, descrizione, hashtag e commenti.
+            if (post.hasMedia)
+              GestureDetector(
+                onTap: _openDetail,
+                onDoubleTap: () {
+                  rate(5);
+                  setState(() => _showHeart = true);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          MediaCarousel(
+                            media: post.allMedia,
+                            itemBuilder: mediaPreview,
                           ),
-                        ],
-                        if (credit != null)
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Container(
-                              margin: const EdgeInsets.all(8),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                credit,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
+                          if (placeName != null) ...[
+                            const IgnorePointer(child: PhotoScrim()),
+                            Align(
+                              alignment: Alignment.bottomLeft,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  10,
+                                  0,
+                                  10,
+                                  credit == null ? 10 : 30,
+                                ),
+                                child: HubPill(
+                                  label: placeName,
+                                  icon: Icons.place,
+                                  color: AppColors.violetLight,
+                                  onPhoto: true,
                                 ),
                               ),
                             ),
-                          ),
-                        if (_showHeart)
-                          Center(
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0, end: 1),
-                              duration: const Duration(milliseconds: 600),
-                              curve: Curves.elasticOut,
-                              onEnd: () {
-                                if (mounted) setState(() => _showHeart = false);
-                              },
-                              builder: (_, value, child) =>
-                                  Transform.scale(scale: value, child: child),
-                              child: const Icon(
-                                Icons.favorite,
-                                size: 110,
-                                color: Colors.white,
+                          ],
+                          if (credit != null)
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: Container(
+                                margin: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  credit,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                          if (_showHeart)
+                            Center(
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0, end: 1),
+                                duration: const Duration(milliseconds: 600),
+                                curve: Curves.elasticOut,
+                                onEnd: () {
+                                  if (mounted) {
+                                    setState(() => _showHeart = false);
+                                  }
+                                },
+                                builder: (_, value, child) =>
+                                    Transform.scale(scale: value, child: child),
+                                child: const Icon(
+                                  Icons.favorite,
+                                  size: 110,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            if (!post.hasMedia)
+              InkWell(
+                onTap: _openDetail,
+                onDoubleTap: () => rate(5),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: PostText(post: post, maxLines: 6),
+                ),
+              ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              padding: EdgeInsets.fromLTRB(4, 4, 4, post.hasMedia ? 0 : 6),
               child: Row(
                 children: [
                   Flexible(
@@ -244,7 +258,7 @@ class _PostCardState extends State<PostCard> with PostActions {
                   ),
                   Text('${post.comments.length}'),
                   const Spacer(),
-                  if (post.canNavigate)
+                  if (post.canNavigate && post.hasMedia)
                     IconButton(
                       tooltip: 'Naviga verso il luogo',
                       onPressed: openNavigation,
@@ -253,13 +267,14 @@ class _PostCardState extends State<PostCard> with PostActions {
                 ],
               ),
             ),
-            InkWell(
-              onTap: _openDetail,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: PostText(post: post, maxLines: 3),
+            if (post.hasMedia)
+              InkWell(
+                onTap: _openDetail,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: PostText(post: post, maxLines: 3),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -267,7 +282,7 @@ class _PostCardState extends State<PostCard> with PostActions {
   }
 }
 
-/// Autore, luogo, data e lucchetto se privato.
+/// Autore, luogo, data e badge (solo amici, preferito, amico, seguito).
 class PostHeader extends StatelessWidget {
   const PostHeader({super.key, required this.post, this.trailing});
 
@@ -302,7 +317,20 @@ class PostHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          if (post.isPrivate) Icon(Icons.lock, size: 16, color: context.muted),
+          if (post.isPrivate)
+            HubPill(
+              label: 'Solo amici',
+              icon: Icons.lock_outline,
+              color: context.muted,
+              dense: true,
+            ),
+          if (post.localFavorite)
+            HubPill(
+              label: 'Preferito dei Messinesi',
+              icon: Icons.favorite,
+              color: context.warm,
+              dense: true,
+            ),
           // Discreto: "Amico" o "Seguito" accanto al nome.
           if (relation == Relation.friend || relation == Relation.following)
             HubPill(

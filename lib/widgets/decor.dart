@@ -431,7 +431,7 @@ class EmptyState extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: decorative
                                 ? (index.isEven
-                                      ? AppColors.amber
+                                      ? AppColors.lavender
                                       : AppColors.cyan)
                                 : Colors.black,
                             border: decorative

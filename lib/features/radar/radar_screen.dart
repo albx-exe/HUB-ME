@@ -376,7 +376,7 @@ class _RadarScreenState extends State<RadarScreen> with WidgetsBindingObserver {
       SegmentedButton<_ViewMode>(
         style: SegmentedButton.styleFrom(
           backgroundColor: context.card,
-          selectedBackgroundColor: AppColors.citrus,
+          selectedBackgroundColor: AppColors.violet,
           selectedForegroundColor: Colors.white,
           visualDensity: VisualDensity.compact,
         ),

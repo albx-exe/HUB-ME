@@ -89,7 +89,7 @@ class _UserTypeScreenState extends State<UserTypeScreen> {
                       Icons.restaurant,
                       Icons.sailing,
                     ],
-                    gradient: AppColors.sunsetGradient,
+                    gradient: AppColors.violetGradient,
                     selected: _selected == UserType.messinese,
                     onTap: () => setState(() => _selected = UserType.messinese),
                   ),

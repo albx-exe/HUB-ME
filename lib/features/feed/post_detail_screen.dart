@@ -61,24 +61,25 @@ class _PostDetailScreenState extends State<PostDetailScreen> with PostActions {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           PostHeader(post: post),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: MediaCarousel(
-                  media: post.allMedia,
-                  itemBuilder: (item) => item.isVideo
-                      ? Center(child: PostVideo(source: item.ref))
-                      : InteractiveViewer(
-                          maxScale: 4,
-                          child: HubImage(item.ref, fit: BoxFit.contain),
-                        ),
+          if (post.hasMedia)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: MediaCarousel(
+                    media: post.allMedia,
+                    itemBuilder: (item) => item.isVideo
+                        ? Center(child: PostVideo(source: item.ref))
+                        : InteractiveViewer(
+                            maxScale: 4,
+                            child: HubImage(item.ref, fit: BoxFit.contain),
+                          ),
+                  ),
                 ),
               ),
             ),
-          ),
           if (post.imageCredit case final credit?)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
