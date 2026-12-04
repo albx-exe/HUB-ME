@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Hub-ME – Scheda di progetto</title>
+<style>
+  @font-face { font-family: Sora; src: url("../assets/fonts/Sora.ttf"); font-weight: 100 900; }
+  @font-face { font-family: Manrope; src: url("../assets/fonts/Manrope.ttf"); font-weight: 200 800; }
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  :root {
+    --ink: #14213d; --muted: #55607a; --violet: #7C3AED; --violet-dark: #5B21B6;
+    --sea: #0B3D91; --cyan: #22B5D8; --line: #dfe3ee; --soft: #f4f1fd; --soft-sea: #eef5fb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font-family: Manrope, "Segoe UI", sans-serif; font-size: 9.6pt; line-height: 1.42; }
+  h1, h2, h3 { font-family: Sora, "Segoe UI", sans-serif; margin: 0; }
+  p { margin: 0 0 4pt; }
+  ul { margin: 2pt 0 4pt; padding-left: 13pt; }
+  li { margin: 0 0 2.2pt; }
+  b { font-weight: 700; }
+
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  header.hero {
+    display: flex; align-items: center; gap: 12pt;
+    padding: 12pt 14pt; border-radius: 12pt; color: #fff;
+    background: linear-gradient(120deg, var(--sea) 0%, var(--violet-dark) 58%, var(--violet) 100%);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header.hero img { width: 54pt; height: 54pt; border-radius: 12pt; background: #fff; }
+  header.hero h1 { font-size: 23pt; letter-spacing: -0.3pt; line-height: 1.05; }
+  header.hero .tag { font-size: 10.5pt; opacity: .95; margin-top: 3pt; }
+  header.hero .meta { margin-left: auto; white-space: nowrap; text-align: right; font-size: 8.4pt; opacity: .92; line-height: 1.5; }
+
+  section { margin-top: 9pt; }
+  h2 {
+    font-size: 11.6pt; color: var(--violet-dark); padding-bottom: 2.5pt; margin-bottom: 4pt;
+    border-bottom: 1.4pt solid var(--violet);
+    display: flex; align-items: baseline; gap: 6pt;
+  }
+  h2 .n {
+    font-size: 8.5pt; color: #fff; background: var(--violet); border-radius: 50%;
+    width: 13pt; height: 13pt; display: inline-flex; align-items: center; justify-content: center;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h3 { font-size: 9.8pt; color: var(--sea); margin: 5pt 0 2pt; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .card {
+    background: var(--soft); border-radius: 8pt; padding: 7pt 9pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .card.sea { background: var(--soft-sea); }
+  .card h3 { margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.9pt; }
+  th, td { text-align: left; vertical-align: top; padding: 2.4pt 5pt; border-bottom: .7pt solid var(--line); }
+  th { font-family: Sora, sans-serif; font-size: 8.4pt; color: var(--violet-dark); font-weight: 600; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  .sensors td:first-child { color: var(--sea); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 3pt 4pt; margin-top: 2pt; }
+  .pill {
+    font-size: 8.2pt; padding: 1.2pt 6pt; border-radius: 20pt;
+    background: #fff; border: .8pt solid #c9b8f7; color: var(--violet-dark);
+  }
+  .note { color: var(--muted); font-size: 8.4pt; }
+  footer { margin-top: 7pt; color: var(--muted); font-size: 7.8pt; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGINA 1 ======================= -->
+<div class="page">
+  <header class="hero">
+    <img src="../assets/images/app_icon.png" alt="">
+    <div>
+      <h1>Hub-ME</h1>
+      <div class="tag">Messina e provincia in tasca: social, territorio, mobilità e audioguide</div>
+    </div>
+    <div class="meta">Hackathon “Messina in Tasca”<br>App Android · Flutter<br>Scheda di progetto</div>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>Nome dell’app</h2>
+    <p><b>Hub-ME</b>: “hub” perché riunisce in un’unica app ciò che oggi è sparso tra siti, social e
+    passaparola; “ME” come la sigla di Messina e come “me”, perché ogni utente costruisce la propria
+    esperienza del territorio.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Problema affrontato</h2>
+    <p>Le informazioni su Messina e provincia sono frammentate: luoghi, feste tradizionali, orari degli
+    autobus ATM e consigli di chi vive il territorio si trovano in fonti diverse, spesso non aggiornate
+    e poco accessibili. Il turista fatica a scoprire i posti meno noti e a muoversi con i mezzi pubblici;
+    il residente non ha uno spazio dove consigliare i “suoi” luoghi; chi ha difficoltà visive trova
+    contenuti poco leggibili. Manca inoltre un incentivo a visitare davvero i luoghi e a partecipare
+    agli eventi del territorio.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>A chi si rivolge</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Turisti e visitatori</h3>
+        <p>Scoprono 54 luoghi in circa 35 comuni (Eolie, Nebrodi, costa ionica e tirrenica), seguono
+        i consigli dei messinesi, ascoltano le audioguide nella propria lingua e si muovono in autobus.</p>
+      </div>
+      <div class="card sea">
+        <h3>Residenti (“Messinesi”)</h3>
+        <p>Consigliano i posti del cuore, che alimentano la sezione “I preferiti dai Messinesi”,
+        organizzano avventure, partecipano agli eventi e sfidano gli amici.</p>
+      </div>
+    </div>
+    <p style="margin-top:4pt">Al primo accesso l’utente sceglie se è <b>messinese</b> o <b>turista</b>.
+    L’app è pensata anche per <b>persone ipovedenti</b> (modalità ad alto contrasto, testi più grandi,
+    audioguide con trascrizione) e per <b>esercenti ed enti locali</b>, che possono offrire sconti a
+    chi visita il territorio.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Come funziona</h2>
+    <div class="two">
+      <div>
+        <h3>Social</h3>
+        <ul>
+          <li>Feed con foto e video (fino a 10 per post), voto a cuore da 1 a 5, commenti, hashtag suggeriti.</li>
+          <li>Post senza foto in formato compatto; <b>bozze</b> salvabili e pubblicabili in seguito.</li>
+          <li><b>Seguiti e Amici</b>: chi si segue a vicenda diventa amico; i post “visibili solo agli amici” li vedono solo loro.</li>
+          <li><b>“I preferiti dai Messinesi”</b>: classifica calcolata solo sui post e sui voti dei residenti.</li>
+        </ul>
+        <h3>Territorio e audioguide</h3>
+        <ul>
+          <li>Schede dei luoghi con foto, mappa e indicazioni; nuovi posti aggiungibili da OpenStreetMap.</li>
+          <li><b>Audioguida in 4 capitoli</b> (storia, cosa osservare, curiosità e leggende, consiglio pratico) in
+          italiano, inglese, francese e spagnolo, con velocità regolabile e trascrizione.</li>
+          <li>Eventi e feste tradizionali con filtro per comune.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Mobilità</h3>
+        <ul>
+          <li>Navigazione a piedi, in auto o in autobus: fermata ATM più vicina, orario, durata e mezzi sulla mappa (24 linee).</li>
+          <li><b>Radar Bussola</b>: puntando il telefono si vedono luoghi, eventi e fermate davanti a sé.</li>
+        </ul>
+        <h3>Avventure, punti e sfide</h3>
+        <ul>
+          <li>Programma Avventura: itinerari con date, promemoria e tappe; i Ricordi conservano le avventure concluse.</li>
+          <li><b>Punti</b> (max 200): 10 per ogni evento e 5 per ogni tappa dell’avventura, solo se il GPS conferma la presenza.</li>
+          <li><b>Sconti</b> a 50, 100, 150 e 200 punti, con codice da mostrare all’esercente.</li>
+          <li><b>Sfida i tuoi amici</b>: chi visita più posti o eventi concordati vince i punti puntati (max 20).</li>
+        </ul>
+        <h3>Privacy e accessibilità</h3>
+        <ul>
+          <li>Consenso esplicito (GDPR), sensori facoltativi e revocabili, dati sensibili solo sul telefono, cancellazione dei dati.</li>
+          <li>Modalità ipovedenti, tema chiaro e scuro.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGINA 2 ======================= -->
+<div class="page">
+  <section style="margin-top:0">
+    <h2><span class="n">5</span>Sensori usati e perché</h2>
+    <table class="sensors">
+      <tr><th>Sensore</th><th>Uso nell’app</th><th>Perché</th></tr>
+      <tr><td>GPS</td>
+        <td>Posizione dell’utente nel Radar, fermata ATM più vicina, percorso del Pacchetto Turista,
+        verifica “Sono qui” entro 150 m da un luogo o dal luogo di un evento in corso.</td>
+        <td>Dare indicazioni a partire da dove si trova l’utente e assegnare punti e vittorie nelle
+        sfide solo per visite reali.</td></tr>
+      <tr><td>Bussola<br>(magnetometro)</td>
+        <td>Direzione verso cui punta il telefono nel Radar Bussola.</td>
+        <td>Mostrare i luoghi e le fermate che l’utente ha davanti, come una “lente” sul territorio.</td></tr>
+      <tr><td>Giroscopio</td>
+        <td>Rotazione rapida del telefono.</td>
+        <td>Rende il Radar fluido: risponde subito ai movimenti.</td></tr>
+      <tr><td>Accelerometro</td>
+        <td>Inclinazione del telefono: in verticale si vede il Radar, in orizzontale la mappa.</td>
+        <td>Corregge la deriva del giroscopio con un filtro complementare e cambia vista senza tocchi.</td></tr>
+      <tr><td>Fotocamera</td>
+        <td>Foto e video scattati al momento per i post.</td>
+        <td>Raccontare i luoghi con immagini autentiche della community.</td></tr>
+    </table>
+    <p class="note" style="margin-top:3pt">I sensori si usano solo dopo il consenso dell’utente, revocabile dal profilo.
+    La posizione non viene mai salvata nel database: si salva solo l’identificativo del luogo visitato.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Possibili sviluppi futuri</h2>
+    <div class="two">
+      <ul>
+        <li><b>Dati ATM reali</b>: oggi orari e mezzi sono simulati; l’app è già divisa in modo che basti
+        sostituire il simulatore con le API ufficiali.</li>
+        <li><b>Server dedicato</b>: verifica dei check-in e dei punti lato server (la posizione del telefono si
+        può falsificare), database con transazioni al posto di JSONBin, notifiche push per gli inviti alle sfide.</li>
+        <li><b>Accordi con esercenti ed enti</b> per sconti reali, verificabili con il codice o un QR.</li>
+      </ul>
+      <ul>
+        <li><b>Versione iOS</b> (stesso codice Flutter; serve un Mac e un account Apple Developer).</li>
+        <li>Audioguide registrate da guide locali, altre lingue, mappe e guide scaricabili offline.</li>
+        <li>Classifiche tra amici e sfide di gruppo a tema (es. “estate alle Eolie”).</li>
+        <li>Statistiche anonime per il Comune su luoghi ed eventi più visitati.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>Risorse esterne usate</h2>
+    <table>
+      <tr><th>Risorsa</th><th>Uso</th></tr>
+      <tr><td>Flutter / Dart</td><td>Sviluppo dell’app Android (Material 3, <i>provider</i>); pacchetti <i>geolocator, flutter_compass, sensors_plus, flutter_map, flutter_tts, image_picker, flutter_local_notifications</i>.</td></tr>
+      <tr><td>JSONBin.io</td><td>Database online: utenti, post, itinerari, sfide e posti aggiunti, con copia offline sul telefono.</td></tr>
+      <tr><td>Groq</td><td>Hashtag suggeriti, sintesi dei commenti della community e traduzione delle audioguide.</td></tr>
+      <tr><td>Google Sign-In</td><td>Accesso con l’account Google.</td></tr>
+      <tr><td>Cloudinary</td><td>Archiviazione di foto e video dei post.</td></tr>
+      <tr><td>OpenStreetMap</td><td>Mappe, ricerca di nuovi luoghi (Nominatim), percorsi delle linee ATM (Overpass, OSRM).</td></tr>
+      <tr><td>Wikimedia Commons</td><td>Foto dei luoghi, con autore e licenza indicati.</td></tr>
+      <tr><td>Sintesi vocale del telefono</td><td>Lettura delle audioguide, anche senza rete.</td></tr>
+      <tr><td>Sito ATM Messina</td><td>Verifica di linee e percorsi (es. linea 1 “Shuttle 100”, tram sospeso per lavori).</td></tr>
+      <tr><td>GitHub Actions</td><td>Compilazione e firma automatica dell’APK a ogni aggiornamento.</td></tr>
+      <tr><td>Font Sora e Manrope</td><td>Caratteri dell’interfaccia (licenza OFL), inclusi nell’app.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>Come è stato realizzato</h2>
+    <p>Dati del territorio da OpenStreetMap e Wikimedia, verificati a mano; audioguide scritte per 38 luoghi.
+    APK compilato e firmato su GitHub Actions, con le chiavi inserite solo in compilazione. Qualità controllata
+    con l’analisi statica di Flutter e <b>70 test automatici</b>.</p>
+  </section>
+  <footer>Hub-ME · Scheda di progetto · dicembre 2026</footer>
+</div>
+
+</body>
+</html>
